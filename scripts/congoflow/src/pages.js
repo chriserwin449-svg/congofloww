@@ -1,5 +1,5 @@
 // CongoFlow — Mes événements, Activité (notifications + messages), Profil + Paramètres
-import { t, tx, state, save, ev, userById, hypeScore, fmtDate, fmtTime, relTime, plural, submitReport, uid, IMG, setLang } from './core.js';
+import { t, tx, state, save, ev, userById, avatarHTML, hypeScore, fmtDate, fmtTime, relTime, plural, submitReport, uid, IMG, setLang } from './core.js';
 import { eventCardHTML, sheet, reportSheet, ILLU } from './feed.js';
 import { deletePostFlow } from './publish.js';
 
@@ -7,11 +7,17 @@ import { deletePostFlow } from './publish.js';
 export function renderMine(root, nav) {
   const s = state();
   let showPast = false;
+  let tab = 'liked'; // liked | published
   const filters = { q: '', date: 'all', area: 'all', type: 'all' };
 
   root.innerHTML = `
   <div class="mine-page">
     <h1 class="page-title">${t('mine.title')}</h1>
+    <div class="tabs two" id="mineTabs">
+      <span class="tab-ink" id="mineInk"></span>
+      <button class="on" data-tab="liked">${t('mine.tabLiked')}</button>
+      <button data-tab="published">${t('mine.tabPublished')}</button>
+    </div>
     <div class="search-bar">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <input id="mineQ" placeholder="${t('mine.searchPlaceholder')}">
@@ -28,9 +34,15 @@ export function renderMine(root, nav) {
   const list = $('#mineList');
 
   function render() {
-    const liked = s.myLikes.map(ev).filter(Boolean).filter(e => e.status !== 'removed');
+    root.querySelectorAll('#mineTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    $('#mineInk').classList.toggle('right', tab !== 'liked');
+
+    // source : événements aimés OU publiés par moi
+    const base = tab === 'liked'
+      ? s.myLikes.map(ev).filter(Boolean).filter(e => e.status !== 'removed')
+      : s.events.filter(e => e.organizer === 'me' && e.status === 'ok');
     const now = Date.now();
-    let items = liked.filter(e => showPast ? new Date(e.date) < now : new Date(e.date) >= now);
+    let items = base.filter(e => showPast ? new Date(e.date) < now : new Date(e.date) >= now);
     if (filters.q) items = items.filter(e => (tx(e.title) + ' ' + e.area + ' ' + e.commune).toLowerCase().includes(filters.q.toLowerCase()));
     if (filters.date !== 'all') {
       const lim = filters.date === 'week' ? 7 : 30;
@@ -41,20 +53,20 @@ export function renderMine(root, nav) {
     items.sort((a, b) => new Date(a.date) - new Date(b.date));
 
     // options quartiers dynamiques
-    const areas = [...new Set(liked.map(e => e.commune))];
+    const areas = [...new Set(base.map(e => e.commune))];
     const sel = $('#f-area');
     if (sel.options.length - 1 !== areas.length) {
       sel.innerHTML = `<option value="all">${t('mine.filterArea')} · ${t('mine.filterAll')}</option>` + areas.map(a => `<option ${filters.area === a ? 'selected' : ''}>${a}</option>`).join('');
     }
 
-    if (!liked.length) {
+    if (!base.length) {
       list.innerHTML = `
       <div class="state-box card">
         <div class="state-illu">${ILLU.seenall()}</div>
-        <p class="t-body">${t('mine.empty')}</p>
-        <button class="btn btn-primary mt-16" id="goFeed">${t('mine.emptyCta')}</button>
+        <p class="t-body">${tab === 'liked' ? t('mine.empty') : t('mine.emptyPublished')}</p>
+        <button class="btn btn-primary mt-16" id="goFeed">${tab === 'liked' ? t('mine.emptyCta') : t('profile.addPost')}</button>
       </div>`;
-      $('#goFeed').addEventListener('click', () => nav('feed'));
+      $('#goFeed').addEventListener('click', () => nav(tab === 'liked' ? 'feed' : 'publish'));
       return;
     }
     if (!items.length) {
@@ -74,13 +86,16 @@ export function renderMine(root, nav) {
           <div class="mi-actions">
             <button class="btn btn-sm ${s.myReminders.includes(e.id) ? 'btn-dark' : 'btn-ghost'}" data-rem="${e.id}">${s.myReminders.includes(e.id) ? '🔔' : '🔕'} ${t('mine.reminder')}</button>
             <button class="btn btn-sm btn-ghost" data-open="${e.id}">${t('feed.viewDetails')}</button>
-            <button class="btn btn-sm btn-ghost danger" data-rm="${e.id}" aria-label="${t('mine.remove')}">🗑️</button>
+            ${tab === 'liked'
+              ? `<button class="btn btn-sm btn-ghost danger" data-rm="${e.id}" aria-label="${t('mine.remove')}">🗑️</button>`
+              : `<button class="btn btn-sm btn-ghost" data-edit="${e.id}">✏️ ${t('common.edit')}</button>`}
           </div>
         </div>
       </div>`).join('')}
       <button class="link-btn center" id="togglePast">${showPast ? t('mine.hidePast') : t('mine.viewPast')}</button>`;
 
     list.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => import('./feed.js').then(m => m.openDetail(b.dataset.open, nav))));
+    list.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => nav('publish', b.dataset.edit)));
     list.querySelectorAll('[data-rem]').forEach(b => b.addEventListener('click', function () {
       const id = this.dataset.rem;
       if (s.myReminders.includes(id)) { s.myReminders = s.myReminders.filter(x => x !== id); toast(t('mine.reminderOffToast')); }
@@ -96,6 +111,7 @@ export function renderMine(root, nav) {
     $('#togglePast')?.addEventListener('click', () => { showPast = !showPast; render(); });
   }
 
+  root.querySelectorAll('#mineTabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));
   $('#mineQ').addEventListener('input', e => { filters.q = e.target.value; render(); });
   $('#f-date').addEventListener('change', e => { filters.date = e.target.value; render(); });
   $('#f-area').addEventListener('change', e => { filters.area = e.target.value; render(); });
@@ -111,11 +127,24 @@ export function renderActivity(root, nav, initialTab = 'notif') {
 
   root.innerHTML = `
   <div class="act-page">
-    <h1 class="page-title">${t('activity.title')}</h1>
-    <div class="tabs two" id="actTabs">
+    <div class="act-head">
+      <h1 class="page-title">${t('activity.title')}</h1>
+      <div class="flex gap-8">
+        <button class="act-plus" id="actPlus" aria-label="${t('activity.addLabel')}" title="${t('activity.addLabel')}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+        <a href="#/app/profile" class="act-set" aria-label="${t('profile.settings')}" title="${t('profile.settings')}">⚙️</a>
+      </div>
+    </div>
+
+    <!-- Stories (disparaissent après 24 h) -->
+    <div class="stories-row" id="storiesRow"></div>
+
+    <div class="tabs three" id="actTabs">
       <span class="tab-ink" id="actInk"></span>
       <button class="${tab === 'notif' ? 'on' : ''}" data-tab="notif">${t('activity.tabNotifications')}${s.notifs.some(n => !n.read) ? ' <span class="notif-dot inline"></span>' : ''}</button>
       <button class="${tab === 'msg' ? 'on' : ''}" data-tab="msg">${t('activity.tabMessages')}</button>
+      <button class="${tab === 'stories' ? 'on' : ''}" data-tab="stories">${t('activity.tabMyStories')}</button>
     </div>
     <div id="actBody"></div>
   </div>`;
@@ -123,11 +152,179 @@ export function renderActivity(root, nav, initialTab = 'notif') {
   const $ = (q) => root.querySelector(q);
   const body = $('#actBody');
 
+  // ————— Stories : files de ceux que je suis + ma propre storie —————
+  // s.stories : [{ id, by, img, ts, caption }] — visibles 24 h
+  const STORIES_MS = 24 * 3600e3;
+  const liveStories = () => (s.stories || []).filter(st => Date.now() - st.ts < STORIES_MS);
+  const followedStories = () => liveStories().filter(st => st.by !== (s.user && s.user.id));
+
+  function renderStoriesRow() {
+    const mine = liveStories().filter(st => st.by === (s.user && s.user.id));
+    const others = followedStories();
+    const seen = new Set((s.seenStories || []));
+    $('#storiesRow').innerHTML = `
+      <button class="story-bubble me ${mine.length ? 'has' : ''}" id="storyMe">
+        ${mine.length
+          ? `<img src="${mine[mine.length - 1].img}" alt="">`
+          : `<span class="sb-plus">＋</span>`}
+        <span class="sb-name">${t('activity.storyMine')}</span>
+      </button>
+      ${others.map(st => {
+        const u = userById(st.by);
+        return `<button class="story-bubble ${seen.has(st.id) ? 'seen' : ''}" data-story="${st.id}">
+          <img src="${st.img}" alt="">
+          <span class="sb-name">${(u?.name || '?').split(' ')[0]}</span>
+        </button>`;
+      }).join('')}`;
+    $('#storyMe').addEventListener('click', () => {
+      if (mine.length) openStoryViewer(mine.map(st => st.id), 0);
+      else createSheet('story');
+    });
+    root.querySelectorAll('[data-story]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.story;
+      s.seenStories = [...new Set([...(s.seenStories || []), id])]; save();
+      openStoryViewer(others.map(st => st.id), others.findIndex(st => st.id === id));
+    }));
+  }
+
+  // Visionneuse plein écran façon Instagram : progression, tap gauche/droite, auto-close
+  function openStoryViewer(ids, start) {
+    let i = Math.max(0, start), timer = null;
+    const backdrop = document.createElement('div');
+    backdrop.className = 'story-viewer';
+    document.body.appendChild(backdrop);
+    const render = () => {
+      const st = liveStories().find(x => x.id === ids[i]);
+      if (!st) return close();
+      const u = userById(st.by);
+      const left = Math.max(0, STORIES_MS - (Date.now() - st.ts));
+      backdrop.innerHTML = `
+        <div class="sv-bars">${ids.map((_, k) => `<span class="${k < i ? 'done' : k === i ? 'run' : ''}"></span>`).join('')}</div>
+        <div class="sv-head">
+          ${avatarHTML(u)}
+          <strong>${u?.name || '?'}</strong>
+          <span class="t-small" style="color:rgba(255,255,255,.8)">${relTime(st.ts)}</span>
+          <span class="sv-exp t-small" style="color:rgba(255,255,255,.6)">· ${Math.ceil(left / 3600e3)} h</span>
+          <button class="sv-close" aria-label="${t('common.close')}">✕</button>
+        </div>
+        <img class="sv-img" src="${st.img}" alt="">
+        ${st.caption ? `<p class="sv-caption">${st.caption.replace(/</g, '&lt;')}</p>` : ''}
+        <button class="sv-tap left" aria-label="${t('common.back')}"></button>
+        <button class="sv-tap right" aria-label="${t('common.next')}"></button>`;
+      backdrop.querySelector('.sv-close').addEventListener('click', close);
+      backdrop.querySelector('.sv-tap.left').addEventListener('click', () => { if (i > 0) { i--; render(); } });
+      backdrop.querySelector('.sv-tap.right').addEventListener('click', next);
+      clearTimeout(timer);
+      timer = setTimeout(next, 5000);
+    };
+    function next() { if (i < ids.length - 1) { i++; render(); } else close(); }
+    function close() { clearTimeout(timer); backdrop.classList.remove('show'); setTimeout(() => backdrop.remove(), 200); }
+    render();
+    requestAnimationFrame(() => backdrop.classList.add('show'));
+  }
+
+  // ————— Bouton + : storie (24 h) / post / à la une —————
+  function createSheet(kind) {
+    const labels = { story: 'activity.addStory', post: 'activity.addPost', feature: 'activity.addFeature' };
+    const hints = { story: 'activity.addStoryHint', post: 'activity.addPostHint', feature: 'activity.addFeatureHint' };
+    const icons = { story: '⭕', post: '📣', feature: '⭐' };
+    const close = sheet(`
+      <h2 class="t-h3">${t('activity.addLabel')}</h2>
+      <div class="stack-list mt-16">
+        ${['story', 'post', 'feature'].map(k => `
+        <button class="perm-row as-btn" data-k="${k}">
+          <strong>${icons[k]} ${t(labels[k])}</strong>
+          <span class="t-small">${t(hints[k])}</span>
+        </button>`).join('')}
+      </div>`);
+    const sc = () => [...document.querySelectorAll('.sheet-backdrop')].pop();
+    sc().querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.k;
+      close();
+      if (k === 'story') storyComposer();
+      if (k === 'post') nav('publish');
+      if (k === 'feature') nav('publish', '', 'feature');
+    }));
+  }
+
+  // Composeur de storie : photo + légende, expire dans 24 h
+  function storyComposer() {
+    let imgData = null;
+    const close = sheet(`
+      <h2 class="t-h3">${t('activity.storyNew')}</h2>
+      <div class="pub-cover" id="stCover" tabindex="0" role="button" aria-label="${t('activity.storyPick')}">
+        <span class="pc-empty">📷<br>${t('activity.storyPick')}</span>
+      </div>
+      <div class="field mt-16"><label for="stCap">${t('activity.storyCaption')}</label>
+        <input id="stCap" maxlength="120" placeholder="${t('activity.storyCaptionPh')}"></div>
+      <p class="t-small mt-8">${t('activity.story24h')}</p>
+      <button class="btn btn-primary btn-block btn-lg mt-16" id="stGo" disabled>${t('activity.storyPublish')}</button>`);
+    const sc = () => [...document.querySelectorAll('.sheet-backdrop')].pop();
+    const cover = sc().querySelector('#stCover'), go = sc().querySelector('#stGo');
+    cover.addEventListener('click', () => {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'image/*';
+      inp.addEventListener('change', () => {
+        const f = inp.files[0]; if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          imgData = rd.result; go.disabled = false;
+          cover.classList.add('has');
+          cover.innerHTML = `<img src="${imgData}" alt="">`;
+        };
+        rd.readAsDataURL(f);
+      });
+      inp.click();
+    });
+    go.addEventListener('click', () => {
+      if (!imgData) return;
+      s.stories = s.stories || [];
+      s.stories.push({ id: uid('st'), by: s.user.id, img: imgData, caption: sc().querySelector('#stCap').value.trim(), ts: Date.now() });
+      save(); close(); toast(t('activity.storyPublished'), 'ok');
+      renderStoriesRow();
+    });
+  }
+
+  // Mes stories actuelles (gestion : voir / supprimer)
+  function renderMyStories() {
+    const mine = liveStories().filter(st => st.by === (s.user && s.user.id));
+    if (!mine.length) {
+      body.innerHTML = `
+      <div class="state-box card">
+        <div class="state-illu">${ILLU.seenall()}</div>
+        <p class="t-body">${t('activity.myStoriesEmpty')}</p>
+        <button class="btn btn-primary mt-16" id="msAdd">${t('activity.storyNew')}</button>
+      </div>`;
+      body.querySelector('#msAdd').addEventListener('click', () => storyComposer());
+      return;
+    }
+    body.innerHTML = `<div class="stack-list">
+      ${mine.map(st => `
+      <div class="mine-item card">
+        <div class="mi-media"><img src="${st.img}" alt=""></div>
+        <div class="mi-body">
+          <strong>${st.caption || t('activity.storyMine')}</strong>
+          <span class="t-small">${relTime(st.ts)} · ${t('activity.storyExpires', { h: Math.ceil((STORIES_MS - (Date.now() - st.ts)) / 3600e3) })}</span>
+          <div class="mi-actions">
+            <button class="btn btn-sm btn-ghost" data-view="${st.id}">${t('common.see')}</button>
+            <button class="btn btn-sm btn-ghost danger" data-del="${st.id}">🗑️</button>
+          </div>
+        </div>
+      </div>`).join('')}
+    </div>`;
+    body.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => openStoryViewer(mine.map(x => x.id), mine.findIndex(x => x.id === b.dataset.view))));
+    body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+      s.stories = s.stories.filter(x => x.id !== b.dataset.del); save();
+      renderStoriesRow(); renderTab();
+    }));
+  }
+
   function renderTab() {
     root.querySelectorAll('#actTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-    $('#actInk').style.transform = tab === 'notif' ? 'translateX(0)' : 'translateX(100%)';
+    const k = tab === 'notif' ? 0 : tab === 'msg' ? 1 : 2;
+    $('#actInk').style.transform = `translateX(${k * 100}%)`;
     body.classList.remove('tab-in'); void body.offsetWidth; body.classList.add('tab-in');
-    if (tab === 'notif') renderNotifs(); else renderMsgs();
+    if (tab === 'notif') renderNotifs(); else if (tab === 'msg') renderMsgs(); else renderMyStories();
   }
 
   function notifText(n) {
@@ -153,7 +350,7 @@ export function renderActivity(root, nav, initialTab = 'notif') {
       <div class="stack-list">
       ${s.notifs.map((n, i) => `
         <div class="notif-item card ${n.read ? '' : 'unread'}">
-          <span class="ev-avatar" style="background:${userById(n.user)?.color || '#9B1C28'}">${(userById(n.user)?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>
+          ${avatarHTML(userById(n.user))}
           <div class="ni-body"><span>${notifText(n)}</span><span class="t-small">${relTime(Date.now() - n.ago * 3600e3)} · · ·</span></div>
           ${n.read ? '' : `<span class="notif-dot ${i === 0 ? 'pulse' : ''}"></span>`}
         </div>`).join('')}
@@ -168,7 +365,7 @@ export function renderActivity(root, nav, initialTab = 'notif') {
       const last = c.messages[c.messages.length - 1];
       return `
       <button class="conv-item card" data-conv="${c.id}">
-        <span class="ev-avatar big" style="background:${u?.color}">${(u?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>
+        ${avatarHTML(u, 'big')}
         <div class="ci-body">
           <strong>${u?.name}</strong>
           <span class="t-small">${tx(last?.text).slice(0, 46)}${tx(last?.text).length > 46 ? '…' : ''}</span>
@@ -184,7 +381,7 @@ export function renderActivity(root, nav, initialTab = 'notif') {
     const u = userById(c.user);
     const close = sheet(`
       <div class="conv-head">
-        <span class="ev-avatar big" style="background:${u?.color}">${(u?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>
+        ${avatarHTML(u, 'big')}
         <div><strong>${u?.name}</strong><br><span class="t-small">${t('activity.seen')}</span></div>
         <div class="flex gap-8">
           <button class="icon-btn" id="convReport" aria-label="${t('activity.msgReport')}" title="${t('activity.msgReport')}">⚠️</button>
@@ -237,7 +434,9 @@ export function renderActivity(root, nav, initialTab = 'notif') {
     scopeC().querySelector('#convReport').addEventListener('click', () => { close(); reportSheet('message', c.id); });
   }
 
+  root.querySelector('#actPlus').addEventListener('click', () => createSheet());
   root.querySelectorAll('#actTabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; renderTab(); }));
+  renderStoriesRow();
   // point rouge qui pulse une fois à l'arrivée si non lues
   if (tab === 'notif' && s.notifs.some(n => !n.read)) setTimeout(() => root.querySelector('.notif-dot.pulse')?.classList.remove('pulse'), 950);
   renderTab();
@@ -255,7 +454,9 @@ export function renderProfile(root, nav) {
   <div class="prof-page">
     <div class="prof-head card">
       <div class="ph-top">
-        <span class="prof-avatar" style="background:${me?.color || '#9B1C28'}">${(me?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>
+        ${me?.photo
+          ? `<span class="prof-avatar has-photo"><img src="${me.photo}" alt=""></span>`
+          : `<span class="prof-avatar" style="background:${me?.color || '#9B1C28'}">${(me?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>`}
         <div class="prof-stats">
           <div><strong>${myPosts.filter(e => e.status === 'ok').length}</strong><span>${t('profile.posts')}</span></div>
           <div><strong>${(me?.followers || 0).toLocaleString()}</strong><span>${t('profile.followers')}</span></div>

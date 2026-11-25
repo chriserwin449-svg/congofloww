@@ -108,9 +108,13 @@ export function renderLanding(root, opts = {}) {
       </div>
     </section>
 
-    <!-- Pourquoi CongoFlow : grandes images défilantes plein écran (2 rangées opposées) -->
+    <!-- Pourquoi CongoFlow : images défilantes en ARRIÈRE-PLAN derrière les 4 cases -->
     <section class="why" id="features">
-      <div class="why-head">
+      <div class="marquee-band" aria-hidden="true">
+        <div class="mrow mrow-top"><div class="mtrack">${marqueeImgs(0)}${marqueeImgs(0)}</div></div>
+        <div class="mrow mrow-bottom"><div class="mtrack rev">${marqueeImgs(4)}${marqueeImgs(4)}</div></div>
+      </div>
+      <div class="why-content">
         <h2 class="t-h2 reveal">${t('landing.whyTitleLead')} <span class="serif-accent">${t('landing.whyTitleAccent')}</span> ?</h2>
         <p class="t-body reveal">${t('landing.whySubtitle')}</p>
         <div class="benefits benefits-row" id="benefits">
@@ -120,10 +124,6 @@ export function renderLanding(root, opts = {}) {
             <div><h3 class="t-h3">${b.title}</h3><p class="t-body">${b.text}</p></div>
           </article>`).join('')}
         </div>
-      </div>
-      <div class="marquee-band" aria-hidden="true">
-        <div class="mrow mrow-top"><div class="mtrack">${marqueeImgs(0)}${marqueeImgs(0)}</div></div>
-        <div class="mrow mrow-bottom"><div class="mtrack rev">${marqueeImgs(4)}${marqueeImgs(4)}</div></div>
       </div>
     </section>
 
@@ -143,7 +143,6 @@ export function renderLanding(root, opts = {}) {
 
     <!-- CTA finale -->
     <section class="cta-final reveal">
-      <span class="mono-label">${t('landing.ctaKicker')}</span>
       <h2 class="t-display">${t('landing.ctaTitleLead')} <span class="serif-accent">${t('landing.ctaTitleAccent')}</span>${t('landing.ctaTitleEnd')}</h2>
       <p class="t-body cta-sub">${t('landing.ctaSubtitle')}</p>
       <a href="#/auth" class="btn btn-primary btn-lg btn-magnet cta-btn">${t('landing.ctaButton')}</a>

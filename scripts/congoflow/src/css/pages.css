@@ -36,7 +36,71 @@
 .state-box { padding: 30px 20px; text-align: center; }
 
 /* ——— Activité ——— */
+.act-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.act-plus, .act-set {
+  width: 42px; height: 42px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--card); border: 1px solid rgba(14,14,16,.1); font-size: 1.05rem;
+  transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast) var(--cf-ease);
+}
+.act-plus { background: var(--red); color: #fff; border: 0; box-shadow: 0 6px 16px rgba(155,28,40,.35); }
+.act-plus:hover { background: var(--red-hover); transform: translateY(-1px); }
+.act-set:hover { border-color: rgba(14,14,16,.3); }
 .act-page .tabs { margin-bottom: 16px; }
+
+/* Stories : rangée de bulles façon Instagram */
+.stories-row { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 14px; scrollbar-width: none; }
+.stories-row::-webkit-scrollbar { display: none; }
+.story-bubble {
+  flex: 0 0 auto; width: 68px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.story-bubble::before {
+  content: ''; display: block; width: 64px; height: 64px; border-radius: 50%; padding: 2.5px;
+  background: conic-gradient(var(--red), #D4A857, var(--red));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.story-bubble.seen::before { background: rgba(14,14,16,.18); }
+.story-bubble.me::before { background: rgba(14,14,16,.18); }
+.story-bubble.me.has::before { background: conic-gradient(var(--red), #D4A857, var(--red)); }
+.story-bubble img {
+  width: 58px; height: 58px; border-radius: 50%; object-fit: cover;
+  margin-top: -61px; border: 3px solid var(--bg); position: relative;
+  background: var(--card);
+}
+.story-bubble .sb-plus {
+  width: 58px; height: 58px; border-radius: 50%; margin-top: -61px; position: relative;
+  border: 3px solid var(--bg); background: var(--card); color: var(--red);
+  display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 700;
+}
+.sb-name { font-size: .68rem; color: var(--gray); font-weight: 600; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Visionneuse de storie (plein écran) */
+.story-viewer {
+  position: fixed; inset: 0; z-index: 200; background: #0A0A0C;
+  opacity: 0; transition: opacity .2s ease; display: flex; align-items: center; justify-content: center;
+}
+.story-viewer.show { opacity: 1; }
+.sv-img { max-width: 100%; max-height: 100vh; object-fit: contain; }
+.sv-bars { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 5px; z-index: 3; }
+.sv-bars span { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; position: relative; }
+.sv-bars span.done { background: rgba(255,255,255,.85); }
+.sv-bars span.run::after {
+  content: ''; position: absolute; inset: 0; background: #fff; transform-origin: left;
+  animation: sv-progress 5s linear forwards;
+}
+@keyframes sv-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.sv-head { position: absolute; top: 30px; left: 16px; right: 16px; z-index: 3; display: flex; align-items: center; gap: 9px; color: #fff; }
+.sv-head .ev-avatar { width: 34px; height: 34px; font-size: .7rem; }
+.sv-close { margin-left: auto; color: #fff; font-size: 1.05rem; padding: 8px; border-radius: 50%; background: rgba(255,255,255,.14); }
+.sv-caption {
+  position: absolute; bottom: 70px; left: 20px; right: 20px; z-index: 3; color: #fff; font-weight: 600;
+  text-shadow: 0 2px 10px rgba(0,0,0,.6); text-align: center;
+}
+.sv-tap { position: absolute; top: 0; bottom: 0; width: 34%; z-index: 2; }
+.sv-tap.left { left: 0; }
+.sv-tap.right { right: 0; }
+
 .notif-dot.inline { display: inline-block; width: 7px; height: 7px; margin-left: 4px; vertical-align: middle; }
 .notif-item { display: flex; align-items: center; gap: 12px; padding: 13px 14px; }
 .notif-item.unread { border-color: rgba(155,28,40,.25); background: rgba(155,28,40,.04); }

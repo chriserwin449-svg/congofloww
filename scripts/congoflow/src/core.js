@@ -53,8 +53,12 @@ export function state() { return S; }
 
 // Initialise ou rafraîchit les événements démo (dates relatives au jour actuel)
 export function ensureDemoEvents() {
-  if (!S.events.length || !S.events.some(e => e.id === 'e1')) {
-    S.events = demoEvents().map(e => ({ ...e, status: 'ok' }));
+  // seed si vide OU si les ids démo ont disparu (ex. compte supprimé puis recréé)
+  const demoIds = demoEvents().map(e => e.id);
+  const missing = demoIds.filter(id => !S.events.some(e => e.id === id));
+  if (!S.events.length || (missing.length && !S.events.some(e => e.organizer === 'me'))) {
+    const existing = S.events.filter(e => e.organizer === 'me' || !demoIds.includes(e.id));
+    S.events = [...demoEvents().map(e => ({ ...e, status: 'ok' })), ...existing];
     save();
   }
   // garantie : tout événement sans statut est visible
@@ -176,6 +180,13 @@ export function feedOrder() {
 
 export function ev(id) { return S.events.find(e => e.id === id); }
 export function userById(id) { return id === (S.user && S.user.id) ? S.user : S.users.find(u => u.id === id); }
+
+// Avatar HTML : photo de profil si présente, sinon initiales sur fond couleur
+export function avatarHTML(u, cls = '') {
+  if (!u) return `<span class="ev-avatar ${cls}">?</span>`;
+  if (u.photo) return `<span class="ev-avatar has-photo ${cls}" style="background:${u.color || '#9B1C28'}"><img src="${u.photo}" alt=""></span>`;
+  return `<span class="ev-avatar ${cls}" style="background:${u.color || '#0E0E10'}">${(u.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>`;
+}
 
 // Tendances : hashtags des événements avec la plus forte hype
 export function trendingHashtags(n = 6) {

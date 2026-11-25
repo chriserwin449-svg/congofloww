@@ -5,6 +5,7 @@ export default {
 
   // ——— Global
   common: {
+  see: 'Voir',
     appName: 'CongoFlow',
     tagline: 'Le flow des événements de Kin',
     loading: 'Chargement…',
@@ -89,7 +90,6 @@ export default {
       { q: 'Y aura-t-il une application mobile ?', a: 'Oui. La version web arrive d\u2019abord, l\u2019application mobile suit juste après, avec le même compte.' },
     ],
     // CTA finale
-    ctaKicker: 'Kinshasa · RDC',
     ctaTitleLead: 'Prêt à suivre le',
     ctaTitleAccent: 'flow',
     ctaTitleEnd: ' ?',
@@ -232,6 +232,10 @@ export default {
   feed: {
     titleLead: 'Le fil du',
     titleAccent: 'moment',
+    greetNight: 'Bonne nuit {name} 🌙',
+    greetMorning: 'Bonjour {name} ☀️',
+    greetAfternoon: 'Bon après-midi {name}',
+    greetEvening: 'Bonsoir {name} 🌆',
     like: 'J\u2019aime',
     likeShort: 'J\u2019aime',
     pass: 'Passer',
@@ -319,6 +323,9 @@ export default {
   // ——— Mes événements
   mine: {
     title: 'Mes événements',
+    tabLiked: 'Aimés',
+    tabPublished: 'Publiés',
+    emptyPublished: 'Tu n\u2019as pas encore publié d\u2019événement.',
     upcoming: 'À venir',
     past: 'Passés',
     empty: 'Tu n\u2019as encore aimé aucun événement. Va swiper dans le fil !',
@@ -433,6 +440,24 @@ export default {
     title: 'Activité',
     tabNotifications: 'Notifications',
     tabMessages: 'Messages',
+    tabMyStories: 'Mes stories',
+    storyMine: 'Ma storie',
+    storyNew: 'Nouvelle storie',
+    storyPick: 'Choisir une photo',
+    storyCaption: 'Légende',
+    storyCaptionPh: 'Dis quelque chose…',
+    story24h: 'Ta storie disparaîtra automatiquement après 24 h.',
+    storyPublish: 'Publier la storie',
+    storyPublished: 'Storie publiée ! Elle expire dans 24 h.',
+    storyExpires: 'expire dans {h} h',
+    myStoriesEmpty: 'Pas de storie en cours. Publie-en une, elle restera visible 24 h.',
+    addLabel: 'Créer',
+    addStory: 'Une storie (24 h)',
+    addStoryHint: 'Photo éphémère visible 24 h par tes abonnés',
+    addPost: 'Un post',
+    addPostHint: 'Événement complet avec affiche, prix, règles',
+    addFeature: 'À la une',
+    addFeatureHint: 'Met en avant un événement sur ton profil',
     notifFollow: '{name} t\u2019a suivi·e.',
     notifLike: '{name} aime ton événement « {event} ».',
     notifComment: '{name} a commenté « {event} » : « {text} »',

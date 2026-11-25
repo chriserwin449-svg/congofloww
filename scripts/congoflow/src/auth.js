@@ -13,17 +13,19 @@ export function renderAuth(root, nav) {
 
   root.innerHTML = `
   <div class="auth-page">
-    <span class="auth-brand">
-      <span class="logo-lockup" role="img" aria-label="CongoFlow">
+    <button class="auth-back" id="authBack" aria-label="${t('common.back')}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>${t('common.back')}</span>
+    </button>
+    <div class="auth-visual">
+      <span class="av-logo" role="img" aria-label="CongoFlow">
         <img src="${IMG('logo-cream')}" alt="" class="logo-mark" style="height:30px">
         <span class="logo-word cream">CongoFlow</span>
       </span>
-    </span>
-    <div class="auth-visual" aria-hidden="true">
-      <div class="av-slides">
+      <div class="av-slides" aria-hidden="true">
         ${authImgs.map((im, i) => `<div class="av-slide ${i === 0 ? 'on' : ''}" data-i="${i}">${imgAuth('w-authm-' + im)}</div>`).join('')}
       </div>
-      <div class="av-msgs">
+      <div class="av-msgs" aria-hidden="true">
         ${t('auth.authMsgs').map((m, i) => `<div class="av-msg ${i === 0 ? 'on' : ''}" data-i="${i}">${m}</div>`).join('')}
       </div>
     </div>
@@ -43,6 +45,9 @@ export function renderAuth(root, nav) {
   const $ = (q) => root.querySelector(q);
   const body = $('#authBody');
 
+  // Bouton retour (haut gauche de la page)
+  $('#authBack').addEventListener('click', () => { location.hash = '#/'; });
+
   // Rotation des images (6 s) + messages forts
   let si = 0;
   const rot = setInterval(() => {
@@ -51,12 +56,12 @@ export function renderAuth(root, nav) {
     root.querySelectorAll('.av-msg').forEach(el => el.classList.toggle('on', +el.dataset.i === si));
   }, 6000);
 
-  // Basculage login/signup
+  // Basculage login/signup (la charnière glisse via la classe .right)
   root.querySelectorAll('.am-btn').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.mode === mode) return;
     mode = b.dataset.mode;
     root.querySelectorAll('.am-btn').forEach(x => x.classList.toggle('on', x === b));
-    $('.am-ink').style.transform = mode === 'login' ? 'translateX(0)' : 'translateX(100%)';
+    $('.am-ink').classList.toggle('right', mode !== 'login');
     renderForm();
   }));
 
@@ -81,6 +86,13 @@ export function renderAuth(root, nav) {
     const isSignup = mode === 'signup';
     body.innerHTML = `
       <h1 class="t-h2 auth-title">${isSignup ? t('auth.signupTitle') : t('auth.loginTitle')}</h1>
+
+      <button class="btn btn-google btn-block" id="googleBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.2-2.2H12v4.1h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.02.15 3.5 2.7.24.02c2.2-2 3.5-5 3.5-8.6z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.2 0-5.9-2.1-6.9-5l-.14.01-3.6 2.8-.05.13C3.4 21.3 7.4 24 12 24z"/><path fill="#FBBC05" d="M5.1 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.01-.16-3.7-2.8-.12.06C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l3.8-3z"/><path fill="#EA4335" d="M12 4.6c2.2 0 3.7.9 4.6 1.7l3.3-3.2C17.9 1.2 15.2 0 12 0 7.4 0 3.4 2.7 1.3 6.6l3.8 3c1-2.9 3.7-5 6.9-5z"/></svg>
+        <span>${t('auth.googleBtn')}</span>
+      </button>
+      <p class="google-hint t-small hidden" id="googleHint">${t('auth.googleHint')}</p>
+      <div class="auth-or"><span>${t('common.or')}</span></div>
 
       ${isSignup ? `
       <div class="field" data-field="name">
@@ -134,14 +146,7 @@ export function renderAuth(root, nav) {
         <span class="ago-label">${isSignup ? t('auth.signupBtn') : t('auth.loginBtn')}</span>
       </button>
       <p class="terms-note t-small">${t('auth.termsNote')}</p>
-      <p class="slow-hint t-small" id="slowHint">${t('auth.errSlowNetwork')}</p>
-
-      <div class="auth-or"><span>${t('common.or')}</span></div>
-      <button class="btn btn-google btn-block" id="googleBtn">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.2-2.2H12v4.1h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.02.15 3.5 2.7.24.02c2.2-2 3.5-5 3.5-8.6z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.2 0-5.9-2.1-6.9-5l-.14.01-3.6 2.8-.05.13C3.4 21.3 7.4 24 12 24z"/><path fill="#FBBC05" d="M5.1 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.01-.16-3.7-2.8-.12.06C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l3.8-3z"/><path fill="#EA4335" d="M12 4.6c2.2 0 3.7.9 4.6 1.7l3.3-3.2C17.9 1.2 15.2 0 12 0 7.4 0 3.4 2.7 1.3 6.6l3.8 3c1-2.9 3.7-5 6.9-5z"/></svg>
-        <span>${t('auth.googleBtn')}</span>
-      </button>
-      <p class="google-hint t-small hidden" id="googleHint">${t('auth.googleHint')}</p>`;
+      <p class="slow-hint t-small" id="slowHint">${t('auth.errSlowNetwork')}</p>`;
 
     // Afficher/masquer le mot de passe — sans re-rendre le formulaire :
     // la saisie (et le focus) sont conservés tels quels.

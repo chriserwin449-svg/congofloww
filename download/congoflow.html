@@ -313,11 +313,11 @@ button.tag-chip:active { transform: scale(.94); }
 .lang-fading { animation: lang-fade 260ms var(--cf-ease); }
 @keyframes lang-fade { from { opacity: 0; } to { opacity: 1; } }
 
-/* ——— Onglets coulissants (Activité) ——— */
+/* ——— Onglets coulissants (Activité / Mes événements) ——— */
 .tabs { position: relative; display: flex; background: rgba(14,14,16,.06); border-radius: var(--r-pill); padding: 4px; }
 .tabs button {
-  flex: 1; padding: 9px 6px; border-radius: var(--r-pill); font-size: .9rem; font-weight: 600; color: var(--gray);
-  transition: color var(--t-fast); position: relative; z-index: 1;
+  flex: 1; padding: 9px 4px; border-radius: var(--r-pill); font-size: .84rem; font-weight: 600; color: var(--gray);
+  transition: color var(--t-fast); position: relative; z-index: 1; white-space: nowrap; min-width: 0;
 }
 .tabs button.on { color: var(--ink); }
 .tabs .tab-ink {
@@ -326,6 +326,7 @@ button.tag-chip:active { transform: scale(.94); }
   transition: transform var(--t-med) var(--cf-ease); z-index: 0;
 }
 .tabs.two .tab-ink { width: calc(50% - 4px); }
+.tabs.three .tab-ink { width: calc(33.333% - 3px); }
 
 /* ——— Coche qui se dessine ——— */
 .check-draw { stroke-dasharray: 30; stroke-dashoffset: 30; }
@@ -564,31 +565,43 @@ button.tag-chip:active { transform: scale(.94); }
 .logo-word.cream { color: var(--bg); }
 .lnav-logo .logo-word { color: var(--bg); }
 
-/* ——— Pourquoi : bandeau défilant plein écran (2 rangées opposées) ——— */
-.why { position: relative; padding: 80px 0 0; overflow: hidden; }
-.why-head { max-width: 640px; margin: 0 auto; padding: 0 18px; }
+/* ——— Pourquoi : images défilantes en ARRIÈRE-PLAN, contenu au-dessus ——— */
+.why { position: relative; padding: 90px 0 80px; overflow: hidden; isolation: isolate; }
+.marquee-band {
+  position: absolute; inset: 0; z-index: -1;
+  display: flex; flex-direction: column; justify-content: space-evenly; gap: 14px;
+  pointer-events: none;
+}
+/* voile clair : le texte reste lisible par-dessus les images */
+.why::after {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(rgba(247,244,239,.86), rgba(247,244,239,.7) 45%, rgba(247,244,239,.9));
+}
+.why-content { position: relative; max-width: 780px; margin: 0 auto; padding: 0 18px; }
 .benefits-row { display: grid; gap: 14px; margin-top: 34px; }
 @media (min-width: 940px) { .benefits-row { grid-template-columns: repeat(2, 1fr); } }
-.benefit { display: flex; gap: 16px; padding: 20px 20px; align-items: flex-start; }
+.benefit {
+  display: flex; gap: 16px; padding: 20px 20px; align-items: flex-start;
+  background: rgba(255,253,249,.93); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(14,14,16,.08);
+}
 .benefit-num {
   font-family: var(--serif); font-style: italic; font-size: 1.5rem; color: var(--red); flex-shrink: 0;
   width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(155,28,40,.3);
-  display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: center; justify-content: center; background: var(--card);
 }
 .benefit .t-body { margin-top: 4px; font-size: .95rem; }
 
-/* Marquee : grande image = pleine largeur, défilement continu (GPU) */
-.marquee-band { margin-top: 60px; display: flex; flex-direction: column; gap: 14px; }
+/* rangées du bandeau (fond plein écran) */
 .mrow { overflow: hidden; width: 100%; }
 .mtrack {
   display: flex; gap: 14px; width: max-content; will-change: transform;
   animation: m-scroll 46s linear infinite;
 }
 .mtrack.rev { animation-name: m-scroll-rev; animation-duration: 54s; }
-.mrow:hover .mtrack { animation-play-state: paused; }
 .mcell {
-  flex: 0 0 auto; width: min(72vw, 460px); aspect-ratio: 3/2; border-radius: var(--r-lg);
-  overflow: hidden; box-shadow: var(--sh-2); background: rgba(14,14,16,.05);
+  flex: 0 0 auto; width: min(44vw, 420px); aspect-ratio: 3/2; border-radius: var(--r-lg);
+  overflow: hidden; background: rgba(14,14,16,.05);
 }
 .mcell img { width: 100%; height: 100%; object-fit: cover; }
 @keyframes m-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -662,16 +675,34 @@ button.tag-chip:active { transform: scale(.94); }
 
 .auth-page { min-height: 100vh; display: grid; }
 
-/* Logo officiel en haut à droite (là où se trouvait le bouton retour) */
-.auth-brand {
-  position: fixed; top: 18px; right: 18px; z-index: 50;
-  background: rgba(14,14,16,.42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  border-radius: 999px; padding: 8px 14px 8px 10px; border: 1px solid rgba(247,244,239,.22);
+/* Bouton retour : haut gauche de la page */
+.auth-back {
+  position: fixed; top: 16px; left: 16px; z-index: 60;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(14,14,16,.42); color: var(--bg);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(247,244,239,.22); border-radius: 999px;
+  padding: 9px 16px; font-weight: 600; font-size: .86rem;
+  transition: background var(--t-fast);
 }
-.auth-brand .logo-mark { filter: brightness(0) invert(1); }
-.auth-brand .logo-word { color: var(--bg); }
+.auth-back:hover { background: rgba(14,14,16,.6); }
 @media (min-width: 900px) {
-  .auth-brand { position: absolute; top: 22px; right: 26px; }
+  .auth-back { background: var(--card); color: var(--ink); border-color: rgba(14,14,16,.08); box-shadow: var(--sh-1); }
+  .auth-back:hover { background: #fff; }
+}
+
+/* Logo officiel : en haut À DROITE DU PANNEAU IMAGES */
+.av-logo {
+  position: absolute; top: 22px; right: 22px; z-index: 3;
+  display: inline-flex; align-items: center; gap: 9px;
+  background: rgba(14,14,16,.42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(247,244,239,.22); border-radius: 999px;
+  padding: 8px 14px 8px 10px;
+}
+.av-logo .logo-word { color: var(--bg); }
+@media (max-width: 899px) {
+  .av-logo { top: auto; bottom: 14px; right: 16px; padding: 6px 12px 6px 8px; }
+  .av-logo .logo-mark { height: 24px !important; }
 }
 
 /* Mobile : images de fond + panneau */
@@ -716,11 +747,20 @@ button.tag-chip:active { transform: scale(.94); }
 
 .auth-title { font-size: 1.55rem; margin: 18px 0 6px; }
 
-/* Basculateur login/signup */
+/* Basculateur login/signup — la charnière reste DANS la pilule :
+   elle fait exactement la moitié moins une marge, et se translate
+   de sa propre largeur (jamais au-delà du bord droit). */
 .auth-mode { position: relative; display: flex; background: rgba(14,14,16,.06); border-radius: 999px; padding: 4px; }
-.am-btn { flex: 1; padding: 9px; border-radius: 999px; font-weight: 600; font-size: .92rem; color: var(--gray); position: relative; z-index: 1; transition: color var(--t-fast); }
+.am-btn { flex: 1 1 50%; min-width: 0; padding: 9px; border-radius: 999px; font-weight: 600; font-size: .92rem; color: var(--gray); position: relative; z-index: 1; transition: color var(--t-fast); white-space: nowrap; }
 .am-btn.on { color: var(--ink); }
-.am-ink { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); background: var(--card); border-radius: 999px; box-shadow: var(--sh-1); transition: transform var(--t-med) var(--cf-ease); }
+.am-ink {
+  position: absolute; top: 4px; bottom: 4px; left: 4px;
+  width: calc(50% - 4px);
+  background: var(--card); border-radius: 999px; box-shadow: var(--sh-1);
+  transition: transform var(--t-med) var(--cf-ease);
+  transform: translateX(0);
+}
+.am-ink.right { transform: translateX(100%); }
 
 /* Mot de passe */
 .pwd-wrap { position: relative; }
@@ -782,7 +822,20 @@ button.tag-chip:active { transform: scale(.94); }
 
 .feed-page { padding: 16px 14px 110px; max-width: 560px; margin: 0 auto; }
 .feed-head { text-align: center; margin-bottom: 12px; }
+.feed-greet { color: var(--red); font-weight: 600; letter-spacing: .02em; }
 .feed-title { font-size: 1.35rem; }
+.feed-search {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  background: var(--card); border: 1px solid rgba(14,14,16,.09); border-radius: 999px;
+  padding: 10px 16px; color: var(--gray); font-size: .88rem; margin-top: 12px;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+.feed-search:hover { border-color: rgba(155,28,40,.4); box-shadow: var(--sh-1); }
+
+/* Avatars avec photo de profil */
+.ev-avatar { position: relative; overflow: hidden; }
+.ev-avatar.has-photo { background: none !important; }
+.ev-avatar.has-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 /* ——— Zone de swipe ——— */
 .swipe-zone { position: relative; height: min(66vh, 560px); min-height: 420px; touch-action: pan-y; }
@@ -851,11 +904,40 @@ button.tag-chip:active { transform: scale(.94); }
 .tut-step { padding: 26px 20px; margin-top: 14px; }
 .tut-ico { font-size: 2rem; margin-bottom: 10px; text-align: center; }
 
-/* ——— Fiche détaillée ——— */
+/* ——— Fiche détaillée — PAGE ENTIÈRE (#/ev/:id) ——— */
+.ev-page { max-width: 720px; margin: 0 auto; padding-bottom: 130px; }
+.evp-hero { position: relative; border-radius: 0 0 var(--r-lg) var(--r-lg); overflow: hidden; margin: 0 -14px; }
+.evp-hero img { width: 100%; max-height: 52vh; object-fit: cover; aspect-ratio: 16/10; }
+.evp-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(14,14,16,.35), transparent 30%, transparent 60%, rgba(14,14,16,.3)); }
+.evp-back, .evp-share {
+  position: absolute; top: 14px; z-index: 2;
+  width: 42px; height: 42px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(14,14,16,.55); color: #fff;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(247,244,239,.25);
+  transition: background var(--t-fast);
+}
+.evp-back { left: 14px; }
+.evp-share { right: 14px; }
+.evp-back:hover, .evp-share:hover { background: rgba(14,14,16,.8); }
+.evp-body { padding: 18px 4px 0; }
+.evp-title { font-size: clamp(1.5rem, 5vw, 2.1rem); margin-top: 10px; }
+.evp-actions {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+  display: flex; gap: 8px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(247,244,239,.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(14,14,16,.07);
+}
+.evp-actions .btn { flex: 1 1 auto; }
+.evp-actions .btn:first-child { flex: 1.4 1 auto; }
+.evp-actions .danger { color: var(--err); border-color: rgba(179,38,30,.35); }
+@media (min-width: 900px) {
+  .evp-actions { left: 50%; right: auto; transform: translateX(-50%); width: min(720px, 94vw); bottom: 18px; border-radius: 999px; border: 1px solid rgba(14,14,16,.07); box-shadow: var(--sh-2); }
+}
+
+/* (ancienne fiche en sheet — conservée pour le style .org-row/.detail-info réutilisé) */
 .sheet-wide { max-width: 720px; }
-.detail-media { border-radius: var(--r-md); overflow: hidden; margin-bottom: 16px; max-height: 42vh; }
-.detail-media img { width: 100%; object-fit: cover; aspect-ratio: 4/5; }
-.detail-title { font-size: 1.5rem; margin-top: 6px; }
 .org-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
 .detail-info { margin-top: 16px; display: grid; gap: 12px; }
 .detail-info dt { font-weight: 700; font-size: .88rem; }
@@ -1019,7 +1101,71 @@ button.tag-chip:active { transform: scale(.94); }
 .state-box { padding: 30px 20px; text-align: center; }
 
 /* ——— Activité ——— */
+.act-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.act-plus, .act-set {
+  width: 42px; height: 42px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--card); border: 1px solid rgba(14,14,16,.1); font-size: 1.05rem;
+  transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast) var(--cf-ease);
+}
+.act-plus { background: var(--red); color: #fff; border: 0; box-shadow: 0 6px 16px rgba(155,28,40,.35); }
+.act-plus:hover { background: var(--red-hover); transform: translateY(-1px); }
+.act-set:hover { border-color: rgba(14,14,16,.3); }
 .act-page .tabs { margin-bottom: 16px; }
+
+/* Stories : rangée de bulles façon Instagram */
+.stories-row { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 14px; scrollbar-width: none; }
+.stories-row::-webkit-scrollbar { display: none; }
+.story-bubble {
+  flex: 0 0 auto; width: 68px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.story-bubble::before {
+  content: ''; display: block; width: 64px; height: 64px; border-radius: 50%; padding: 2.5px;
+  background: conic-gradient(var(--red), #D4A857, var(--red));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.story-bubble.seen::before { background: rgba(14,14,16,.18); }
+.story-bubble.me::before { background: rgba(14,14,16,.18); }
+.story-bubble.me.has::before { background: conic-gradient(var(--red), #D4A857, var(--red)); }
+.story-bubble img {
+  width: 58px; height: 58px; border-radius: 50%; object-fit: cover;
+  margin-top: -61px; border: 3px solid var(--bg); position: relative;
+  background: var(--card);
+}
+.story-bubble .sb-plus {
+  width: 58px; height: 58px; border-radius: 50%; margin-top: -61px; position: relative;
+  border: 3px solid var(--bg); background: var(--card); color: var(--red);
+  display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 700;
+}
+.sb-name { font-size: .68rem; color: var(--gray); font-weight: 600; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Visionneuse de storie (plein écran) */
+.story-viewer {
+  position: fixed; inset: 0; z-index: 200; background: #0A0A0C;
+  opacity: 0; transition: opacity .2s ease; display: flex; align-items: center; justify-content: center;
+}
+.story-viewer.show { opacity: 1; }
+.sv-img { max-width: 100%; max-height: 100vh; object-fit: contain; }
+.sv-bars { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 5px; z-index: 3; }
+.sv-bars span { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; position: relative; }
+.sv-bars span.done { background: rgba(255,255,255,.85); }
+.sv-bars span.run::after {
+  content: ''; position: absolute; inset: 0; background: #fff; transform-origin: left;
+  animation: sv-progress 5s linear forwards;
+}
+@keyframes sv-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.sv-head { position: absolute; top: 30px; left: 16px; right: 16px; z-index: 3; display: flex; align-items: center; gap: 9px; color: #fff; }
+.sv-head .ev-avatar { width: 34px; height: 34px; font-size: .7rem; }
+.sv-close { margin-left: auto; color: #fff; font-size: 1.05rem; padding: 8px; border-radius: 50%; background: rgba(255,255,255,.14); }
+.sv-caption {
+  position: absolute; bottom: 70px; left: 20px; right: 20px; z-index: 3; color: #fff; font-weight: 600;
+  text-shadow: 0 2px 10px rgba(0,0,0,.6); text-align: center;
+}
+.sv-tap { position: absolute; top: 0; bottom: 0; width: 34%; z-index: 2; }
+.sv-tap.left { left: 0; }
+.sv-tap.right { right: 0; }
+
 .notif-dot.inline { display: inline-block; width: 7px; height: 7px; margin-left: 4px; vertical-align: middle; }
 .notif-item { display: flex; align-items: center; gap: 12px; padding: 13px 14px; }
 .notif-item.unread { border-color: rgba(155,28,40,.25); background: rgba(155,28,40,.04); }
@@ -1207,6 +1353,7 @@ const I18N ={
 
   // ——— Global
   common: {
+  see: 'Voir',
     appName: 'CongoFlow',
     tagline: 'Le flow des événements de Kin',
     loading: 'Chargement…',
@@ -1291,7 +1438,6 @@ const I18N ={
       { q: 'Y aura-t-il une application mobile ?', a: 'Oui. La version web arrive d\u2019abord, l\u2019application mobile suit juste après, avec le même compte.' },
     ],
     // CTA finale
-    ctaKicker: 'Kinshasa · RDC',
     ctaTitleLead: 'Prêt à suivre le',
     ctaTitleAccent: 'flow',
     ctaTitleEnd: ' ?',
@@ -1434,6 +1580,10 @@ const I18N ={
   feed: {
     titleLead: 'Le fil du',
     titleAccent: 'moment',
+    greetNight: 'Bonne nuit {name} 🌙',
+    greetMorning: 'Bonjour {name} ☀️',
+    greetAfternoon: 'Bon après-midi {name}',
+    greetEvening: 'Bonsoir {name} 🌆',
     like: 'J\u2019aime',
     likeShort: 'J\u2019aime',
     pass: 'Passer',
@@ -1521,6 +1671,9 @@ const I18N ={
   // ——— Mes événements
   mine: {
     title: 'Mes événements',
+    tabLiked: 'Aimés',
+    tabPublished: 'Publiés',
+    emptyPublished: 'Tu n\u2019as pas encore publié d\u2019événement.',
     upcoming: 'À venir',
     past: 'Passés',
     empty: 'Tu n\u2019as encore aimé aucun événement. Va swiper dans le fil !',
@@ -1635,6 +1788,24 @@ const I18N ={
     title: 'Activité',
     tabNotifications: 'Notifications',
     tabMessages: 'Messages',
+    tabMyStories: 'Mes stories',
+    storyMine: 'Ma storie',
+    storyNew: 'Nouvelle storie',
+    storyPick: 'Choisir une photo',
+    storyCaption: 'Légende',
+    storyCaptionPh: 'Dis quelque chose…',
+    story24h: 'Ta storie disparaîtra automatiquement après 24 h.',
+    storyPublish: 'Publier la storie',
+    storyPublished: 'Storie publiée ! Elle expire dans 24 h.',
+    storyExpires: 'expire dans {h} h',
+    myStoriesEmpty: 'Pas de storie en cours. Publie-en une, elle restera visible 24 h.',
+    addLabel: 'Créer',
+    addStory: 'Une storie (24 h)',
+    addStoryHint: 'Photo éphémère visible 24 h par tes abonnés',
+    addPost: 'Un post',
+    addPostHint: 'Événement complet avec affiche, prix, règles',
+    addFeature: 'À la une',
+    addFeatureHint: 'Met en avant un événement sur ton profil',
     notifFollow: '{name} t\u2019a suivi·e.',
     notifLike: '{name} aime ton événement « {event} ».',
     notifComment: '{name} a commenté « {event} » : « {text} »',
@@ -1817,6 +1988,7 @@ const I18N_EN ={
   meta: { code: 'en', name: 'English' },
 
   common: {
+  see: 'View',
     appName: 'CongoFlow',
     tagline: 'The flow of Kinshasa events',
     loading: 'Loading…',
@@ -1894,7 +2066,6 @@ const I18N_EN ={
       { q: 'How do I report a suspicious event?', a: 'A “Report” button is on every event, every profile and every message. It only takes a few seconds.' },
       { q: 'Will there be a mobile app?', a: 'Yes. The web version comes first, the mobile app follows right after, with the same account.' },
     ],
-    ctaKicker: 'Kinshasa · DRC',
     ctaTitleLead: 'Ready to follow the',
     ctaTitleAccent: 'flow',
     ctaTitleEnd: '?',
@@ -2029,6 +2200,10 @@ const I18N_EN ={
   feed: {
     titleLead: 'The feed of the',
     titleAccent: 'moment',
+    greetNight: 'Good night {name} 🌙',
+    greetMorning: 'Good morning {name} ☀️',
+    greetAfternoon: 'Good afternoon {name}',
+    greetEvening: 'Good evening {name} 🌆',
     like: 'Like',
     likeShort: 'LIKE',
     pass: 'Pass',
@@ -2111,6 +2286,9 @@ const I18N_EN ={
 
   mine: {
     title: 'My events',
+    tabLiked: 'Liked',
+    tabPublished: 'Posted',
+    emptyPublished: 'You haven\u2019t posted an event yet.',
     upcoming: 'Upcoming',
     past: 'Past',
     empty: 'You haven\u2019t liked any event yet. Go swipe the feed!',
@@ -2219,6 +2397,24 @@ const I18N_EN ={
     title: 'Activity',
     tabNotifications: 'Notifications',
     tabMessages: 'Messages',
+    tabMyStories: 'My stories',
+    storyMine: 'My story',
+    storyNew: 'New story',
+    storyPick: 'Pick a photo',
+    storyCaption: 'Caption',
+    storyCaptionPh: 'Say something…',
+    story24h: 'Your story disappears automatically after 24 h.',
+    storyPublish: 'Publish story',
+    storyPublished: 'Story posted! It expires in 24 h.',
+    storyExpires: 'expires in {h} h',
+    myStoriesEmpty: 'No story yet. Post one, it stays visible for 24 h.',
+    addLabel: 'Create',
+    addStory: 'A story (24 h)',
+    addStoryHint: 'Ephemeral photo visible 24 h to your followers',
+    addPost: 'A post',
+    addPostHint: 'Full event with poster, price, rules',
+    addFeature: 'Featured',
+    addFeatureHint: 'Highlight an event on your profile',
     notifFollow: '{name} followed you.',
     notifLike: '{name} liked your event “{event}”.',
     notifComment: '{name} commented on “{event}”: “{text}”',
@@ -2394,6 +2590,7 @@ const I18N_LN ={
   meta: { code: 'ln', name: 'Lingala', needsReview: true },
 
   common: {
+  see: 'Tala',
     appName: 'CongoFlow',
     tagline: 'Makita ya milulu ya Kin',
     loading: 'Kotángama…',
@@ -2471,7 +2668,6 @@ const I18N_LN ={
       { q: 'Ndenge nini nakoki kosignaler lulu ya mabe ?', a: 'Bouton « Signaler » ezali na lulu nyonso, profil nyonso mpe message nyonso. Sekunde minke olingi.' },
       { q: 'App ya mobile ekoya ?', a: 'Iyo. Version web eyaka liboso, app ya mobile elandaka nsika moko, na compte moko.' },
     ],
-    ctaKicker: 'Kinshasa · RDC',
     ctaTitleLead: 'Presti kolanda',
     ctaTitleAccent: 'flow',
     ctaTitleEnd: ' ?',
@@ -2606,6 +2802,10 @@ const I18N_LN ={
   feed: {
     titleLead: 'Fil ya',
     titleAccent: 'ntango ya sika',
+    greetNight: 'Butu elamu {name} 🌙',
+    greetMorning: 'Mbote {name} ☀️',
+    greetAfternoon: 'Nsima ya midi elamu {name}',
+    greetEvening: 'Mpweza elamu {name} 🌆',
     like: 'Nalingi',
     likeShort: 'NALINGI',
     pass: 'Pasa',
@@ -2688,6 +2888,9 @@ const I18N_LN ={
 
   mine: {
     title: 'Milulu na ngai',
+    tabLiked: 'Olingi',
+    tabPublished: 'Opesi',
+    emptyPublished: 'Okabaki événement te encore.',
     upcoming: 'Ekoya',
     past: 'Ekotama',
     empty: 'Olingi lulu moko te sikoyo. Kai swipe na fil !',
@@ -2796,6 +2999,24 @@ const I18N_LN ={
     title: 'Activité',
     tabNotifications: 'Bayebisi',
     tabMessages: 'Messages',
+    tabMyStories: 'Stories na ngai',
+    storyMine: 'Storie na ngai',
+    storyNew: 'Storie ya sika',
+    storyPick: 'Pona foto',
+    storyCaption: 'Maloba',
+    storyCaptionPh: 'Loba eloko…',
+    story24h: 'Storie na yo ekwekaka yende na 24 h.',
+    storyPublish: 'Tinda storie',
+    storyPublished: 'Storie etindami ! Ekweka na 24 h.',
+    storyExpires: 'ekweka na {h} h',
+    myStoriesEmpty: 'Storie ezali te sikoyo. Tinda moko, ekokanaka monotyka 24 h.',
+    addLabel: 'Salá',
+    addStory: 'Storie (24 h)',
+    addStoryHint: 'Foto ya ntango moko, emonanaka 24 h',
+    addPost: 'Post',
+    addPostHint: 'Événement mobimba na affiche, prix, mibeko',
+    addFeature: 'Na liboso',
+    addFeatureHint: 'Salísá événement moko na profil na yo',
     notifFollow: '{name} alandi yo.',
     notifLike: '{name} alingi lulu na yo « {event} ».',
     notifComment: '{name} acommenté « {event} » : « {text} »',
@@ -3209,8 +3430,12 @@ function state() { return S; }
 
 // Initialise ou rafraîchit les événements démo (dates relatives au jour actuel)
 function ensureDemoEvents() {
-  if (!S.events.length || !S.events.some(e => e.id === 'e1')) {
-    S.events = demoEvents().map(e => ({ ...e, status: 'ok' }));
+  // seed si vide OU si les ids démo ont disparu (ex. compte supprimé puis recréé)
+  const demoIds = demoEvents().map(e => e.id);
+  const missing = demoIds.filter(id => !S.events.some(e => e.id === id));
+  if (!S.events.length || (missing.length && !S.events.some(e => e.organizer === 'me'))) {
+    const existing = S.events.filter(e => e.organizer === 'me' || !demoIds.includes(e.id));
+    S.events = [...demoEvents().map(e => ({ ...e, status: 'ok' })), ...existing];
     save();
   }
   // garantie : tout événement sans statut est visible
@@ -3332,6 +3557,13 @@ function feedOrder() {
 
 function ev(id) { return S.events.find(e => e.id === id); }
 function userById(id) { return id === (S.user && S.user.id) ? S.user : S.users.find(u => u.id === id); }
+
+// Avatar HTML : photo de profil si présente, sinon initiales sur fond couleur
+function avatarHTML(u, cls = '') {
+  if (!u) return `<span class="ev-avatar ${cls}">?</span>`;
+  if (u.photo) return `<span class="ev-avatar has-photo ${cls}" style="background:${u.color || '#9B1C28'}"><img src="${u.photo}" alt=""></span>`;
+  return `<span class="ev-avatar ${cls}" style="background:${u.color || '#0E0E10'}">${(u.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>`;
+}
 
 // Tendances : hashtags des événements avec la plus forte hype
 function trendingHashtags(n = 6) {
@@ -3532,9 +3764,13 @@ function renderLanding(root, opts = {}) {
       </div>
     </section>
 
-    <!-- Pourquoi CongoFlow : grandes images défilantes plein écran (2 rangées opposées) -->
+    <!-- Pourquoi CongoFlow : images défilantes en ARRIÈRE-PLAN derrière les 4 cases -->
     <section class="why" id="features">
-      <div class="why-head">
+      <div class="marquee-band" aria-hidden="true">
+        <div class="mrow mrow-top"><div class="mtrack">${marqueeImgs(0)}${marqueeImgs(0)}</div></div>
+        <div class="mrow mrow-bottom"><div class="mtrack rev">${marqueeImgs(4)}${marqueeImgs(4)}</div></div>
+      </div>
+      <div class="why-content">
         <h2 class="t-h2 reveal">${t('landing.whyTitleLead')} <span class="serif-accent">${t('landing.whyTitleAccent')}</span> ?</h2>
         <p class="t-body reveal">${t('landing.whySubtitle')}</p>
         <div class="benefits benefits-row" id="benefits">
@@ -3544,10 +3780,6 @@ function renderLanding(root, opts = {}) {
             <div><h3 class="t-h3">${b.title}</h3><p class="t-body">${b.text}</p></div>
           </article>`).join('')}
         </div>
-      </div>
-      <div class="marquee-band" aria-hidden="true">
-        <div class="mrow mrow-top"><div class="mtrack">${marqueeImgs(0)}${marqueeImgs(0)}</div></div>
-        <div class="mrow mrow-bottom"><div class="mtrack rev">${marqueeImgs(4)}${marqueeImgs(4)}</div></div>
       </div>
     </section>
 
@@ -3567,7 +3799,6 @@ function renderLanding(root, opts = {}) {
 
     <!-- CTA finale -->
     <section class="cta-final reveal">
-      <span class="mono-label">${t('landing.ctaKicker')}</span>
       <h2 class="t-display">${t('landing.ctaTitleLead')} <span class="serif-accent">${t('landing.ctaTitleAccent')}</span>${t('landing.ctaTitleEnd')}</h2>
       <p class="t-body cta-sub">${t('landing.ctaSubtitle')}</p>
       <a href="#/auth" class="btn btn-primary btn-lg btn-magnet cta-btn">${t('landing.ctaButton')}</a>
@@ -3763,17 +3994,19 @@ function renderAuth(root, nav) {
 
   root.innerHTML = `
   <div class="auth-page">
-    <span class="auth-brand">
-      <span class="logo-lockup" role="img" aria-label="CongoFlow">
+    <button class="auth-back" id="authBack" aria-label="${t('common.back')}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>${t('common.back')}</span>
+    </button>
+    <div class="auth-visual">
+      <span class="av-logo" role="img" aria-label="CongoFlow">
         <img src="${IMG('logo-cream')}" alt="" class="logo-mark" style="height:30px">
         <span class="logo-word cream">CongoFlow</span>
       </span>
-    </span>
-    <div class="auth-visual" aria-hidden="true">
-      <div class="av-slides">
+      <div class="av-slides" aria-hidden="true">
         ${authImgs.map((im, i) => `<div class="av-slide ${i === 0 ? 'on' : ''}" data-i="${i}">${imgAuth('w-authm-' + im)}</div>`).join('')}
       </div>
-      <div class="av-msgs">
+      <div class="av-msgs" aria-hidden="true">
         ${t('auth.authMsgs').map((m, i) => `<div class="av-msg ${i === 0 ? 'on' : ''}" data-i="${i}">${m}</div>`).join('')}
       </div>
     </div>
@@ -3793,6 +4026,9 @@ function renderAuth(root, nav) {
   const $ = (q) => root.querySelector(q);
   const body = $('#authBody');
 
+  // Bouton retour (haut gauche de la page)
+  $('#authBack').addEventListener('click', () => { location.hash = '#/'; });
+
   // Rotation des images (6 s) + messages forts
   let si = 0;
   const rot = setInterval(() => {
@@ -3801,12 +4037,12 @@ function renderAuth(root, nav) {
     root.querySelectorAll('.av-msg').forEach(el => el.classList.toggle('on', +el.dataset.i === si));
   }, 6000);
 
-  // Basculage login/signup
+  // Basculage login/signup (la charnière glisse via la classe .right)
   root.querySelectorAll('.am-btn').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.mode === mode) return;
     mode = b.dataset.mode;
     root.querySelectorAll('.am-btn').forEach(x => x.classList.toggle('on', x === b));
-    $('.am-ink').style.transform = mode === 'login' ? 'translateX(0)' : 'translateX(100%)';
+    $('.am-ink').classList.toggle('right', mode !== 'login');
     renderForm();
   }));
 
@@ -3831,6 +4067,13 @@ function renderAuth(root, nav) {
     const isSignup = mode === 'signup';
     body.innerHTML = `
       <h1 class="t-h2 auth-title">${isSignup ? t('auth.signupTitle') : t('auth.loginTitle')}</h1>
+
+      <button class="btn btn-google btn-block" id="googleBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.2-2.2H12v4.1h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.02.15 3.5 2.7.24.02c2.2-2 3.5-5 3.5-8.6z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.2 0-5.9-2.1-6.9-5l-.14.01-3.6 2.8-.05.13C3.4 21.3 7.4 24 12 24z"/><path fill="#FBBC05" d="M5.1 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.01-.16-3.7-2.8-.12.06C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l3.8-3z"/><path fill="#EA4335" d="M12 4.6c2.2 0 3.7.9 4.6 1.7l3.3-3.2C17.9 1.2 15.2 0 12 0 7.4 0 3.4 2.7 1.3 6.6l3.8 3c1-2.9 3.7-5 6.9-5z"/></svg>
+        <span>${t('auth.googleBtn')}</span>
+      </button>
+      <p class="google-hint t-small hidden" id="googleHint">${t('auth.googleHint')}</p>
+      <div class="auth-or"><span>${t('common.or')}</span></div>
 
       ${isSignup ? `
       <div class="field" data-field="name">
@@ -3884,14 +4127,7 @@ function renderAuth(root, nav) {
         <span class="ago-label">${isSignup ? t('auth.signupBtn') : t('auth.loginBtn')}</span>
       </button>
       <p class="terms-note t-small">${t('auth.termsNote')}</p>
-      <p class="slow-hint t-small" id="slowHint">${t('auth.errSlowNetwork')}</p>
-
-      <div class="auth-or"><span>${t('common.or')}</span></div>
-      <button class="btn btn-google btn-block" id="googleBtn">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.2-2.2H12v4.1h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.02.15 3.5 2.7.24.02c2.2-2 3.5-5 3.5-8.6z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.2 0-5.9-2.1-6.9-5l-.14.01-3.6 2.8-.05.13C3.4 21.3 7.4 24 12 24z"/><path fill="#FBBC05" d="M5.1 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.01-.16-3.7-2.8-.12.06C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l3.8-3z"/><path fill="#EA4335" d="M12 4.6c2.2 0 3.7.9 4.6 1.7l3.3-3.2C17.9 1.2 15.2 0 12 0 7.4 0 3.4 2.7 1.3 6.6l3.8 3c1-2.9 3.7-5 6.9-5z"/></svg>
-        <span>${t('auth.googleBtn')}</span>
-      </button>
-      <p class="google-hint t-small hidden" id="googleHint">${t('auth.googleHint')}</p>`;
+      <p class="slow-hint t-small" id="slowHint">${t('auth.errSlowNetwork')}</p>`;
 
     // Afficher/masquer le mot de passe — sans re-rendre le formulaire :
     // la saisie (et le focus) sont conservés tels quels.
@@ -4122,7 +4358,7 @@ function eventCardHTML(e, opts = {}) {
       ${e.sub ? `<p class="ev-sub">${tx(e.sub)}</p>` : ''}
       <div class="ev-meta">
         <span class="ev-org">
-          <span class="ev-avatar" style="background:${u?.color || '#0E0E10'}">${(u?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>
+          ${avatarHTML(u)}
           <span>${u?.name || ''}</span>${u?.verified ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-label="${t('common.verified')}"><circle cx="12" cy="12" r="10" fill="#2E7D5B"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ''}
         </span>
         <span class="ev-when">📅 ${fmtDate(e.date)} · ${fmtTime(e.date)}</span>
@@ -4139,10 +4375,21 @@ function renderFeed(root, nav) {
   let queue = feedOrder();
   let idx = 0;
 
+  // Salutation personnalisée : prénom seul + moment de la journée
+  const first = (s.user?.name || '').split(' ')[0] || '';
+  const h = new Date().getHours();
+  const greetKey = h < 5 ? 'feed.greetNight' : h < 12 ? 'feed.greetMorning' : h < 18 ? 'feed.greetAfternoon' : 'feed.greetEvening';
+  const greeting = t(greetKey, { name: first });
+
   root.innerHTML = `
   <div class="feed-page">
     <div class="feed-head">
+      <p class="feed-greet t-small" id="feedGreet">${greeting}</p>
       <h1 class="feed-title">${t('feed.titleLead')} <span class="serif-accent">${t('feed.titleAccent')}</span></h1>
+      <button class="search-bar feed-search" id="feedSearchBtn" aria-label="${t('common.search')}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span>${t('nav.searchPlaceholder')}</span>
+      </button>
     </div>
     <div class="swipe-zone" id="swipeZone">
       <div class="card-stack" id="cardStack" aria-live="polite"></div>
@@ -4169,6 +4416,9 @@ function renderFeed(root, nav) {
   const $ = (q) => root.querySelector(q);
   const stack = $('#cardStack');
   const empty = $('#feedEmpty');
+
+  // La barre de recherche de l'accueil mène directement à la page recherche
+  $('#feedSearchBtn').addEventListener('click', () => { location.hash = '#/app/search'; });
 
   function renderStack() {
     if (idx >= queue.length) { showEmpty(); return; }
@@ -4343,16 +4593,24 @@ function renderFeed(root, nav) {
   return () => removeEventListener('keydown', onKey);
 }
 
-// ———————————————————— Fiche détaillée ————————————————————
+// ———————————————————— Fiche détaillée — PAGE ENTIÈRE (#/ev/:id) ————————————————————
 function openDetail(id, nav) {
+  // navigation par URL : page entière dédiée
+  location.hash = '#/ev/' + id;
+}
+
+function renderEventPage(root, nav, id) {
   const s = state();
   const e = ev(id);
   if (!e || e.status === 'removed') {
-    sheet(`
-      <h2 class="t-h3">${t('report.blockedTitle')}</h2>
-      <p class="t-body mt-8">${t('report.blockedText')}</p>
-      <button class="link-btn mt-12" id="appealBtn">${t('report.appeal')}</button>`);
-    [...document.querySelectorAll('.sheet-backdrop')].pop()?.querySelector('#appealBtn')?.addEventListener('click', () => appealForm(id));
+    root.innerHTML = `
+    <div class="notfound">
+      <div class="state-illu card-drop">${ILLU.notfound()}</div>
+      <h1 class="t-h2">${t('report.blockedTitle')}</h1>
+      <p class="t-body">${t('report.blockedText')}</p>
+      <button class="link-btn mt-16" id="appealBtn">${t('report.appeal')}</button>
+    </div>`;
+    root.querySelector('#appealBtn').addEventListener('click', () => appealForm(id));
     return;
   }
   const u = userById(e.organizer);
@@ -4360,100 +4618,106 @@ function openDetail(id, nav) {
   const liked = s.myLikes.includes(e.id);
   const inAgenda = s.myReminders.includes(e.id);
   const comments = [...(e._demoComments || []), ...(s.myComments[id] || [])];
+  bumpStat(e.id, 'views', 0); // sans incrément inutile à chaque re-render
 
-  const html = `
-    <div class="detail">
-      <div class="detail-media"><img src="${e.img.startsWith('data:') ? e.img : IMG('w-poster-' + e.img)}" class="img-prog" alt="${tx(e.title)}" loading="lazy" decoding="async" onload="this.classList.add('loaded')"></div>
-      <div class="detail-body">
-        <div class="flex ai-c gap-8 wrap">
-          <span class="badge-hype">🔥 ${hs.toLocaleString()} · ${t('hype.levels')[lvl]}</span>
-          ${e.price?.on ? `<span class="ev-price">${fmtPrice(e.price)}</span>` : `<span class="ev-price free">${t('common.free')}</span>`}
-        </div>
-        <h2 class="detail-title">${tx(e.title)}</h2>
-        ${e.sub ? `<p class="ev-sub">${tx(e.sub)}</p>` : ''}
+  root.innerHTML = `
+  <div class="ev-page">
+    <div class="evp-hero">
+      <img src="${e.img.startsWith('data:') ? e.img : IMG('w-poster-' + e.img)}" class="img-prog" alt="${tx(e.title)}" loading="eager" decoding="async" onload="this.classList.add('loaded')">
+      <button class="evp-back" id="evpBack" aria-label="${t('common.back')}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="evp-share" id="evpShareBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 15V4M8 8l4-4 4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
 
-        <div class="org-row">
-          <span class="ev-avatar big" style="background:${u?.color}">${(u?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>
-          <div><strong>${u?.name}</strong>${u?.verified ? ` <span class="badge-verified">✓ ${t('common.verified')}</span>` : ''}<br><span class="t-small">${u?.followers?.toLocaleString()} ${t('profile.followers')}</span></div>
-        </div>
+    <div class="evp-body">
+      <div class="flex ai-c gap-8 wrap">
+        <span class="badge-hype">🔥 ${hs.toLocaleString()} · ${t('hype.levels')[lvl]}</span>
+        ${e.price?.on ? `<span class="ev-price">${fmtPrice(e.price)}</span>` : `<span class="ev-price free">${t('common.free')}</span>`}
+      </div>
+      <h1 class="evp-title">${tx(e.title)}</h1>
+      ${e.sub ? `<p class="ev-sub">${tx(e.sub)}</p>` : ''}
 
-        <dl class="detail-info">
-          <div><dt>📅 ${t('detail.date')}</dt><dd>${fmtDate(e.date, { weekday: 'long', day: 'numeric', month: 'long' })} · ${fmtTime(e.date)}</dd></div>
-          <div><dt>📍 ${t('detail.place')}</dt><dd>${e.addr}<br>${e.area}, ${e.commune} · Kinshasa</dd>
-            <div class="map-box" aria-hidden="true"><div class="map-pin">📍</div></div>
-            <a class="link-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(e.addr + ', ' + e.commune + ', Kinshasa')}">${t('detail.route')} ↗</a>
-          </div>
-          <div><dt>🎟️ ${t('detail.price')}</dt><dd>${e.price?.on ? fmtPrice(e.price) : t('common.free')}</dd></div>
-        </dl>
-
-        <h3 class="t-h3 mt-16">${t('detail.description')}</h3>
-        <p class="t-body">${tx(e.desc)}</p>
-        ${e.program ? `<h3 class="t-h3 mt-16">${t('detail.program')}</h3><p class="t-body">${tx(e.program).replace(/\n/g, '<br>')}</p>` : ''}
-        ${e.practical ? `<h3 class="t-h3 mt-16">${t('detail.practical')}</h3><p class="t-body">${tx(e.practical)}</p>` : ''}
-
-        <h3 class="t-h3 mt-16">${t('detail.hashtags')}</h3>
-        <div class="ev-tags">${(e.hashtags || []).map(h => `<a href="#/tag/${h}" class="tag-chip">#${h}</a>`).join('')}</div>
-
-        <h3 class="t-h3 mt-16">${t('detail.comments')} (${e.allowComments ? comments.length : '—'})</h3>
-        ${e.allowComments ? `
-          <div class="comments" id="comments">
-            ${comments.length ? comments.map(c => `
-              <div class="comment">
-                <span class="ev-avatar" style="background:${userById(c.user)?.color || '#9B1C28'}">${(userById(c.user)?.name || 'Me').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>
-                <div><strong>${c.user === 'me' ? (s.user?.name || 'Moi') : userById(c.user)?.name}</strong><br><span>${c.text}</span></div>
-              </div>`).join('') : `<p class="t-small">${t('detail.comments')} — 0</p>`}
-          </div>
-          <div class="comment-form">
-            <input type="text" id="cInput" placeholder="${t('detail.addComment')}" maxlength="280">
-            <button class="btn btn-primary btn-sm" id="cSend">${t('detail.postComment')}</button>
-          </div>` : `<p class="t-small">🔒 ${t('detail.commentsOff')}</p>`}
-
-        ${e.showLikes ? `<p class="t-small mt-16">♥ ${(e.stats?.likes || 0).toLocaleString()} ${t('detail.likesCount')}</p>` : `<p class="t-small mt-16">🔒 ${t('detail.likesHidden')}</p>`}
+      <div class="org-row">
+        ${avatarHTML(u, 'big')}
+        <div><strong>${u?.name}</strong>${u?.verified ? ` <span class="badge-verified">✓ ${t('common.verified')}</span>` : ''}<br><span class="t-small">${u?.followers?.toLocaleString()} ${t('profile.followers')}</span></div>
       </div>
 
-      <div class="detail-actions">
-        <button class="btn ${liked ? 'btn-dark' : 'btn-primary'}" id="dLike">${liked ? '♥ ' + t('detail.likedEvent') : '♡ ' + t('detail.likeEvent')}</button>
-        <button class="btn btn-ghost" id="dAgenda">${inAgenda ? '🔔 ' + t('mine.reminderOn') : '📅 ' + t('detail.addToAgenda')}</button>
-        <button class="btn btn-ghost" id="dShare">${t('detail.share')}</button>
-        ${e.allowMessages && e.organizer !== 'me' ? `<button class="btn btn-ghost" id="dMsg">✉️ ${t('detail.message')}</button>` : ''}
-        <button class="btn btn-ghost danger" id="dReport">⚠️ ${t('detail.report')}</button>
-      </div>
-    </div>`;
+      <dl class="detail-info">
+        <div><dt>📅 ${t('detail.date')}</dt><dd>${fmtDate(e.date, { weekday: 'long', day: 'numeric', month: 'long' })} · ${fmtTime(e.date)}</dd></div>
+        <div><dt>📍 ${t('detail.place')}</dt><dd>${e.addr}<br>${e.area}, ${e.commune} · Kinshasa</dd>
+          <div class="map-box" aria-hidden="true"><div class="map-pin">📍</div></div>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(e.addr + ', ' + e.commune + ', Kinshasa')}">${t('detail.route')} ↗</a>
+        </div>
+        <div><dt>🎟️ ${t('detail.price')}</dt><dd>${e.price?.on ? fmtPrice(e.price) : t('common.free')}</dd></div>
+      </dl>
 
-  const cleanup = sheet(html, { wide: true });
-  const dScope = () => [...document.querySelectorAll('.sheet-backdrop')].pop();
+      <h2 class="t-h3 mt-16">${t('detail.description')}</h2>
+      <p class="t-body">${tx(e.desc)}</p>
+      ${e.program ? `<h2 class="t-h3 mt-16">${t('detail.program')}</h2><p class="t-body">${tx(e.program).replace(/\n/g, '<br>')}</p>` : ''}
+      ${e.practical ? `<h2 class="t-h3 mt-16">${t('detail.practical')}</h2><p class="t-body">${tx(e.practical)}</p>` : ''}
 
-  dScope().querySelector('#dLike')?.addEventListener('click', function () {
+      <h2 class="t-h3 mt-16">${t('detail.hashtags')}</h2>
+      <div class="ev-tags">${(e.hashtags || []).map(h => `<a href="#/tag/${h}" class="tag-chip">#${h}</a>`).join('')}</div>
+
+      <h2 class="t-h3 mt-16">${t('detail.comments')} (${e.allowComments ? comments.length : '—'})</h2>
+      ${e.allowComments ? `
+        <div class="comments" id="comments">
+          ${comments.length ? comments.map(c => `
+            <div class="comment">
+              ${avatarHTML(userById(c.user))}
+              <div><strong>${c.user === 'me' ? (s.user?.name || 'Moi') : userById(c.user)?.name}</strong><br><span>${c.text}</span></div>
+            </div>`).join('') : `<p class="t-small">${t('detail.comments')} — 0</p>`}
+        </div>
+        <div class="comment-form">
+          <input type="text" id="cInput" placeholder="${t('detail.addComment')}" maxlength="280">
+          <button class="btn btn-primary btn-sm" id="cSend">${t('detail.postComment')}</button>
+        </div>` : `<p class="t-small">🔒 ${t('detail.commentsOff')}</p>`}
+
+      ${e.showLikes ? `<p class="t-small mt-16">♥ ${(e.stats?.likes || 0).toLocaleString()} ${t('detail.likesCount')}</p>` : `<p class="t-small mt-16">🔒 ${t('detail.likesHidden')}</p>`}
+    </div>
+
+    <div class="evp-actions">
+      <button class="btn ${liked ? 'btn-dark' : 'btn-primary'}" id="dLike">${liked ? '♥ ' + t('detail.likedEvent') : '♡ ' + t('detail.likeEvent')}</button>
+      <button class="btn btn-ghost" id="dAgenda">${inAgenda ? '🔔 ' + t('mine.reminderOn') : '📅 ' + t('detail.addToAgenda')}</button>
+      ${e.allowMessages && e.organizer !== 'me' ? `<button class="btn btn-ghost" id="dMsg">✉️ ${t('detail.message')}</button>` : ''}
+      <button class="btn btn-ghost danger" id="dReport">⚠️ ${t('detail.report')}</button>
+    </div>
+  </div>`;
+
+  root.querySelector('#evpBack').addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = '#/app/feed'));
+  root.querySelector('#evpShareBtn').addEventListener('click', () => shareSheet(e));
+  root.querySelector('#dLike').addEventListener('click', function () {
     if (s.myLikes.includes(e.id)) { s.myLikes = s.myLikes.filter(x => x !== e.id); bumpStat(e.id, 'likes', -1); this.textContent = '♡ ' + t('detail.likeEvent'); this.classList.replace('btn-dark', 'btn-primary'); toast(t('mine.removed')); }
     else { s.myLikes.push(e.id); bumpStat(e.id, 'likes'); this.innerHTML = '♥ ' + t('detail.likedEvent'); this.classList.replace('btn-primary', 'btn-dark'); this.classList.add('heart-pop'); toast(t('feed.addedToMine') + ' ♥', 'ok'); }
     save();
   });
-  dScope().querySelector('#dAgenda')?.addEventListener('click', function () {
+  root.querySelector('#dAgenda').addEventListener('click', function () {
     if (s.myReminders.includes(e.id)) { s.myReminders = s.myReminders.filter(x => x !== e.id); this.textContent = '📅 ' + t('detail.addToAgenda'); toast(t('mine.reminderOffToast')); }
     else { s.myReminders.push(e.id); this.textContent = '🔔 ' + t('mine.reminderOn'); toast(t('mine.reminderToast'), 'ok'); }
     save();
   });
-  dScope().querySelector('#dShare')?.addEventListener('click', () => shareSheet(e));
-  dScope().querySelector('#dMsg')?.addEventListener('click', () => {
+  root.querySelector('#dMsg')?.addEventListener('click', () => {
     // conversation avec l'organisateur
     let conv = s.convs.find(c => c.user === e.organizer);
     if (!conv) { conv = { id: uid('c'), user: e.organizer, messages: [] }; s.convs.unshift(conv); save(); }
-    cleanup(); nav('activity', 'messages');
+    nav('activity', 'messages');
   });
-  dScope().querySelector('#dReport')?.addEventListener('click', () => reportSheet('event', e.id));
-  dScope().querySelector('#cSend')?.addEventListener('click', () => {
-    const inp = dScope().querySelector('#cInput');
+  root.querySelector('#dReport').addEventListener('click', () => reportSheet('event', e.id));
+  root.querySelector('#cSend')?.addEventListener('click', () => {
+    const inp = root.querySelector('#cInput');
     const v = (inp.value || '').trim();
     if (!v) return;
     (s.myComments[id] = s.myComments[id] || []).push({ id: uid('cm'), user: 'me', text: v, ts: Date.now() });
     if (e.allowComments) bumpStat(e.id, 'comments');
     save();
-    dScope().querySelector('#comments').insertAdjacentHTML('beforeend', `
-      <div class="comment"><span class="ev-avatar" style="background:#9B1C28">${(s.user?.name || 'M').split(' ').map(x => x[0]).slice(0, 2).join('')}</span><div><strong>${s.user?.name}</strong><br><span>${v.replace(/</g, '&lt;')}</span></div></div>`);
+    root.querySelector('#comments').insertAdjacentHTML('beforeend', `
+      <div class="comment">${avatarHTML(s.user)}<div><strong>${s.user?.name}</strong><br><span>${v.replace(/</g, '&lt;')}</span></div></div>`);
     inp.value = '';
     toast(t('detail.commentPosted'), 'ok');
   });
-  return cleanup;
 }
 
 // ————— Partage (dont WhatsApp) —————
@@ -4934,11 +5198,17 @@ function deletePostFlow(id, nav) {
 function renderMine(root, nav) {
   const s = state();
   let showPast = false;
+  let tab = 'liked'; // liked | published
   const filters = { q: '', date: 'all', area: 'all', type: 'all' };
 
   root.innerHTML = `
   <div class="mine-page">
     <h1 class="page-title">${t('mine.title')}</h1>
+    <div class="tabs two" id="mineTabs">
+      <span class="tab-ink" id="mineInk"></span>
+      <button class="on" data-tab="liked">${t('mine.tabLiked')}</button>
+      <button data-tab="published">${t('mine.tabPublished')}</button>
+    </div>
     <div class="search-bar">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <input id="mineQ" placeholder="${t('mine.searchPlaceholder')}">
@@ -4955,9 +5225,15 @@ function renderMine(root, nav) {
   const list = $('#mineList');
 
   function render() {
-    const liked = s.myLikes.map(ev).filter(Boolean).filter(e => e.status !== 'removed');
+    root.querySelectorAll('#mineTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    $('#mineInk').classList.toggle('right', tab !== 'liked');
+
+    // source : événements aimés OU publiés par moi
+    const base = tab === 'liked'
+      ? s.myLikes.map(ev).filter(Boolean).filter(e => e.status !== 'removed')
+      : s.events.filter(e => e.organizer === 'me' && e.status === 'ok');
     const now = Date.now();
-    let items = liked.filter(e => showPast ? new Date(e.date) < now : new Date(e.date) >= now);
+    let items = base.filter(e => showPast ? new Date(e.date) < now : new Date(e.date) >= now);
     if (filters.q) items = items.filter(e => (tx(e.title) + ' ' + e.area + ' ' + e.commune).toLowerCase().includes(filters.q.toLowerCase()));
     if (filters.date !== 'all') {
       const lim = filters.date === 'week' ? 7 : 30;
@@ -4968,20 +5244,20 @@ function renderMine(root, nav) {
     items.sort((a, b) => new Date(a.date) - new Date(b.date));
 
     // options quartiers dynamiques
-    const areas = [...new Set(liked.map(e => e.commune))];
+    const areas = [...new Set(base.map(e => e.commune))];
     const sel = $('#f-area');
     if (sel.options.length - 1 !== areas.length) {
       sel.innerHTML = `<option value="all">${t('mine.filterArea')} · ${t('mine.filterAll')}</option>` + areas.map(a => `<option ${filters.area === a ? 'selected' : ''}>${a}</option>`).join('');
     }
 
-    if (!liked.length) {
+    if (!base.length) {
       list.innerHTML = `
       <div class="state-box card">
         <div class="state-illu">${ILLU.seenall()}</div>
-        <p class="t-body">${t('mine.empty')}</p>
-        <button class="btn btn-primary mt-16" id="goFeed">${t('mine.emptyCta')}</button>
+        <p class="t-body">${tab === 'liked' ? t('mine.empty') : t('mine.emptyPublished')}</p>
+        <button class="btn btn-primary mt-16" id="goFeed">${tab === 'liked' ? t('mine.emptyCta') : t('profile.addPost')}</button>
       </div>`;
-      $('#goFeed').addEventListener('click', () => nav('feed'));
+      $('#goFeed').addEventListener('click', () => nav(tab === 'liked' ? 'feed' : 'publish'));
       return;
     }
     if (!items.length) {
@@ -5001,13 +5277,16 @@ function renderMine(root, nav) {
           <div class="mi-actions">
             <button class="btn btn-sm ${s.myReminders.includes(e.id) ? 'btn-dark' : 'btn-ghost'}" data-rem="${e.id}">${s.myReminders.includes(e.id) ? '🔔' : '🔕'} ${t('mine.reminder')}</button>
             <button class="btn btn-sm btn-ghost" data-open="${e.id}">${t('feed.viewDetails')}</button>
-            <button class="btn btn-sm btn-ghost danger" data-rm="${e.id}" aria-label="${t('mine.remove')}">🗑️</button>
+            ${tab === 'liked'
+              ? `<button class="btn btn-sm btn-ghost danger" data-rm="${e.id}" aria-label="${t('mine.remove')}">🗑️</button>`
+              : `<button class="btn btn-sm btn-ghost" data-edit="${e.id}">✏️ ${t('common.edit')}</button>`}
           </div>
         </div>
       </div>`).join('')}
       <button class="link-btn center" id="togglePast">${showPast ? t('mine.hidePast') : t('mine.viewPast')}</button>`;
 
     list.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openDetail(b.dataset.open, nav)));
+    list.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => nav('publish', b.dataset.edit)));
     list.querySelectorAll('[data-rem]').forEach(b => b.addEventListener('click', function () {
       const id = this.dataset.rem;
       if (s.myReminders.includes(id)) { s.myReminders = s.myReminders.filter(x => x !== id); toast(t('mine.reminderOffToast')); }
@@ -5023,6 +5302,7 @@ function renderMine(root, nav) {
     $('#togglePast')?.addEventListener('click', () => { showPast = !showPast; render(); });
   }
 
+  root.querySelectorAll('#mineTabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));
   $('#mineQ').addEventListener('input', e => { filters.q = e.target.value; render(); });
   $('#f-date').addEventListener('change', e => { filters.date = e.target.value; render(); });
   $('#f-area').addEventListener('change', e => { filters.area = e.target.value; render(); });
@@ -5038,11 +5318,24 @@ function renderActivity(root, nav, initialTab = 'notif') {
 
   root.innerHTML = `
   <div class="act-page">
-    <h1 class="page-title">${t('activity.title')}</h1>
-    <div class="tabs two" id="actTabs">
+    <div class="act-head">
+      <h1 class="page-title">${t('activity.title')}</h1>
+      <div class="flex gap-8">
+        <button class="act-plus" id="actPlus" aria-label="${t('activity.addLabel')}" title="${t('activity.addLabel')}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+        <a href="#/app/profile" class="act-set" aria-label="${t('profile.settings')}" title="${t('profile.settings')}">⚙️</a>
+      </div>
+    </div>
+
+    <!-- Stories (disparaissent après 24 h) -->
+    <div class="stories-row" id="storiesRow"></div>
+
+    <div class="tabs three" id="actTabs">
       <span class="tab-ink" id="actInk"></span>
       <button class="${tab === 'notif' ? 'on' : ''}" data-tab="notif">${t('activity.tabNotifications')}${s.notifs.some(n => !n.read) ? ' <span class="notif-dot inline"></span>' : ''}</button>
       <button class="${tab === 'msg' ? 'on' : ''}" data-tab="msg">${t('activity.tabMessages')}</button>
+      <button class="${tab === 'stories' ? 'on' : ''}" data-tab="stories">${t('activity.tabMyStories')}</button>
     </div>
     <div id="actBody"></div>
   </div>`;
@@ -5050,11 +5343,179 @@ function renderActivity(root, nav, initialTab = 'notif') {
   const $ = (q) => root.querySelector(q);
   const body = $('#actBody');
 
+  // ————— Stories : files de ceux que je suis + ma propre storie —————
+  // s.stories : [{ id, by, img, ts, caption }] — visibles 24 h
+  const STORIES_MS = 24 * 3600e3;
+  const liveStories = () => (s.stories || []).filter(st => Date.now() - st.ts < STORIES_MS);
+  const followedStories = () => liveStories().filter(st => st.by !== (s.user && s.user.id));
+
+  function renderStoriesRow() {
+    const mine = liveStories().filter(st => st.by === (s.user && s.user.id));
+    const others = followedStories();
+    const seen = new Set((s.seenStories || []));
+    $('#storiesRow').innerHTML = `
+      <button class="story-bubble me ${mine.length ? 'has' : ''}" id="storyMe">
+        ${mine.length
+          ? `<img src="${mine[mine.length - 1].img}" alt="">`
+          : `<span class="sb-plus">＋</span>`}
+        <span class="sb-name">${t('activity.storyMine')}</span>
+      </button>
+      ${others.map(st => {
+        const u = userById(st.by);
+        return `<button class="story-bubble ${seen.has(st.id) ? 'seen' : ''}" data-story="${st.id}">
+          <img src="${st.img}" alt="">
+          <span class="sb-name">${(u?.name || '?').split(' ')[0]}</span>
+        </button>`;
+      }).join('')}`;
+    $('#storyMe').addEventListener('click', () => {
+      if (mine.length) openStoryViewer(mine.map(st => st.id), 0);
+      else createSheet('story');
+    });
+    root.querySelectorAll('[data-story]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.story;
+      s.seenStories = [...new Set([...(s.seenStories || []), id])]; save();
+      openStoryViewer(others.map(st => st.id), others.findIndex(st => st.id === id));
+    }));
+  }
+
+  // Visionneuse plein écran façon Instagram : progression, tap gauche/droite, auto-close
+  function openStoryViewer(ids, start) {
+    let i = Math.max(0, start), timer = null;
+    const backdrop = document.createElement('div');
+    backdrop.className = 'story-viewer';
+    document.body.appendChild(backdrop);
+    const render = () => {
+      const st = liveStories().find(x => x.id === ids[i]);
+      if (!st) return close();
+      const u = userById(st.by);
+      const left = Math.max(0, STORIES_MS - (Date.now() - st.ts));
+      backdrop.innerHTML = `
+        <div class="sv-bars">${ids.map((_, k) => `<span class="${k < i ? 'done' : k === i ? 'run' : ''}"></span>`).join('')}</div>
+        <div class="sv-head">
+          ${avatarHTML(u)}
+          <strong>${u?.name || '?'}</strong>
+          <span class="t-small" style="color:rgba(255,255,255,.8)">${relTime(st.ts)}</span>
+          <span class="sv-exp t-small" style="color:rgba(255,255,255,.6)">· ${Math.ceil(left / 3600e3)} h</span>
+          <button class="sv-close" aria-label="${t('common.close')}">✕</button>
+        </div>
+        <img class="sv-img" src="${st.img}" alt="">
+        ${st.caption ? `<p class="sv-caption">${st.caption.replace(/</g, '&lt;')}</p>` : ''}
+        <button class="sv-tap left" aria-label="${t('common.back')}"></button>
+        <button class="sv-tap right" aria-label="${t('common.next')}"></button>`;
+      backdrop.querySelector('.sv-close').addEventListener('click', close);
+      backdrop.querySelector('.sv-tap.left').addEventListener('click', () => { if (i > 0) { i--; render(); } });
+      backdrop.querySelector('.sv-tap.right').addEventListener('click', next);
+      clearTimeout(timer);
+      timer = setTimeout(next, 5000);
+    };
+    function next() { if (i < ids.length - 1) { i++; render(); } else close(); }
+    function close() { clearTimeout(timer); backdrop.classList.remove('show'); setTimeout(() => backdrop.remove(), 200); }
+    render();
+    requestAnimationFrame(() => backdrop.classList.add('show'));
+  }
+
+  // ————— Bouton + : storie (24 h) / post / à la une —————
+  function createSheet(kind) {
+    const labels = { story: 'activity.addStory', post: 'activity.addPost', feature: 'activity.addFeature' };
+    const hints = { story: 'activity.addStoryHint', post: 'activity.addPostHint', feature: 'activity.addFeatureHint' };
+    const icons = { story: '⭕', post: '📣', feature: '⭐' };
+    const close = sheet(`
+      <h2 class="t-h3">${t('activity.addLabel')}</h2>
+      <div class="stack-list mt-16">
+        ${['story', 'post', 'feature'].map(k => `
+        <button class="perm-row as-btn" data-k="${k}">
+          <strong>${icons[k]} ${t(labels[k])}</strong>
+          <span class="t-small">${t(hints[k])}</span>
+        </button>`).join('')}
+      </div>`);
+    const sc = () => [...document.querySelectorAll('.sheet-backdrop')].pop();
+    sc().querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.k;
+      close();
+      if (k === 'story') storyComposer();
+      if (k === 'post') nav('publish');
+      if (k === 'feature') nav('publish', '', 'feature');
+    }));
+  }
+
+  // Composeur de storie : photo + légende, expire dans 24 h
+  function storyComposer() {
+    let imgData = null;
+    const close = sheet(`
+      <h2 class="t-h3">${t('activity.storyNew')}</h2>
+      <div class="pub-cover" id="stCover" tabindex="0" role="button" aria-label="${t('activity.storyPick')}">
+        <span class="pc-empty">📷<br>${t('activity.storyPick')}</span>
+      </div>
+      <div class="field mt-16"><label for="stCap">${t('activity.storyCaption')}</label>
+        <input id="stCap" maxlength="120" placeholder="${t('activity.storyCaptionPh')}"></div>
+      <p class="t-small mt-8">${t('activity.story24h')}</p>
+      <button class="btn btn-primary btn-block btn-lg mt-16" id="stGo" disabled>${t('activity.storyPublish')}</button>`);
+    const sc = () => [...document.querySelectorAll('.sheet-backdrop')].pop();
+    const cover = sc().querySelector('#stCover'), go = sc().querySelector('#stGo');
+    cover.addEventListener('click', () => {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'image/*';
+      inp.addEventListener('change', () => {
+        const f = inp.files[0]; if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          imgData = rd.result; go.disabled = false;
+          cover.classList.add('has');
+          cover.innerHTML = `<img src="${imgData}" alt="">`;
+        };
+        rd.readAsDataURL(f);
+      });
+      inp.click();
+    });
+    go.addEventListener('click', () => {
+      if (!imgData) return;
+      s.stories = s.stories || [];
+      s.stories.push({ id: uid('st'), by: s.user.id, img: imgData, caption: sc().querySelector('#stCap').value.trim(), ts: Date.now() });
+      save(); close(); toast(t('activity.storyPublished'), 'ok');
+      renderStoriesRow();
+    });
+  }
+
+  // Mes stories actuelles (gestion : voir / supprimer)
+  function renderMyStories() {
+    const mine = liveStories().filter(st => st.by === (s.user && s.user.id));
+    if (!mine.length) {
+      body.innerHTML = `
+      <div class="state-box card">
+        <div class="state-illu">${ILLU.seenall()}</div>
+        <p class="t-body">${t('activity.myStoriesEmpty')}</p>
+        <button class="btn btn-primary mt-16" id="msAdd">${t('activity.storyNew')}</button>
+      </div>`;
+      body.querySelector('#msAdd').addEventListener('click', () => storyComposer());
+      return;
+    }
+    body.innerHTML = `<div class="stack-list">
+      ${mine.map(st => `
+      <div class="mine-item card">
+        <div class="mi-media"><img src="${st.img}" alt=""></div>
+        <div class="mi-body">
+          <strong>${st.caption || t('activity.storyMine')}</strong>
+          <span class="t-small">${relTime(st.ts)} · ${t('activity.storyExpires', { h: Math.ceil((STORIES_MS - (Date.now() - st.ts)) / 3600e3) })}</span>
+          <div class="mi-actions">
+            <button class="btn btn-sm btn-ghost" data-view="${st.id}">${t('common.see')}</button>
+            <button class="btn btn-sm btn-ghost danger" data-del="${st.id}">🗑️</button>
+          </div>
+        </div>
+      </div>`).join('')}
+    </div>`;
+    body.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => openStoryViewer(mine.map(x => x.id), mine.findIndex(x => x.id === b.dataset.view))));
+    body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+      s.stories = s.stories.filter(x => x.id !== b.dataset.del); save();
+      renderStoriesRow(); renderTab();
+    }));
+  }
+
   function renderTab() {
     root.querySelectorAll('#actTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-    $('#actInk').style.transform = tab === 'notif' ? 'translateX(0)' : 'translateX(100%)';
+    const k = tab === 'notif' ? 0 : tab === 'msg' ? 1 : 2;
+    $('#actInk').style.transform = `translateX(${k * 100}%)`;
     body.classList.remove('tab-in'); void body.offsetWidth; body.classList.add('tab-in');
-    if (tab === 'notif') renderNotifs(); else renderMsgs();
+    if (tab === 'notif') renderNotifs(); else if (tab === 'msg') renderMsgs(); else renderMyStories();
   }
 
   function notifText(n) {
@@ -5080,7 +5541,7 @@ function renderActivity(root, nav, initialTab = 'notif') {
       <div class="stack-list">
       ${s.notifs.map((n, i) => `
         <div class="notif-item card ${n.read ? '' : 'unread'}">
-          <span class="ev-avatar" style="background:${userById(n.user)?.color || '#9B1C28'}">${(userById(n.user)?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>
+          ${avatarHTML(userById(n.user))}
           <div class="ni-body"><span>${notifText(n)}</span><span class="t-small">${relTime(Date.now() - n.ago * 3600e3)} · · ·</span></div>
           ${n.read ? '' : `<span class="notif-dot ${i === 0 ? 'pulse' : ''}"></span>`}
         </div>`).join('')}
@@ -5095,7 +5556,7 @@ function renderActivity(root, nav, initialTab = 'notif') {
       const last = c.messages[c.messages.length - 1];
       return `
       <button class="conv-item card" data-conv="${c.id}">
-        <span class="ev-avatar big" style="background:${u?.color}">${(u?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>
+        ${avatarHTML(u, 'big')}
         <div class="ci-body">
           <strong>${u?.name}</strong>
           <span class="t-small">${tx(last?.text).slice(0, 46)}${tx(last?.text).length > 46 ? '…' : ''}</span>
@@ -5111,7 +5572,7 @@ function renderActivity(root, nav, initialTab = 'notif') {
     const u = userById(c.user);
     const close = sheet(`
       <div class="conv-head">
-        <span class="ev-avatar big" style="background:${u?.color}">${(u?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>
+        ${avatarHTML(u, 'big')}
         <div><strong>${u?.name}</strong><br><span class="t-small">${t('activity.seen')}</span></div>
         <div class="flex gap-8">
           <button class="icon-btn" id="convReport" aria-label="${t('activity.msgReport')}" title="${t('activity.msgReport')}">⚠️</button>
@@ -5164,7 +5625,9 @@ function renderActivity(root, nav, initialTab = 'notif') {
     scopeC().querySelector('#convReport').addEventListener('click', () => { close(); reportSheet('message', c.id); });
   }
 
+  root.querySelector('#actPlus').addEventListener('click', () => createSheet());
   root.querySelectorAll('#actTabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; renderTab(); }));
+  renderStoriesRow();
   // point rouge qui pulse une fois à l'arrivée si non lues
   if (tab === 'notif' && s.notifs.some(n => !n.read)) setTimeout(() => root.querySelector('.notif-dot.pulse')?.classList.remove('pulse'), 950);
   renderTab();
@@ -5182,7 +5645,9 @@ function renderProfile(root, nav) {
   <div class="prof-page">
     <div class="prof-head card">
       <div class="ph-top">
-        <span class="prof-avatar" style="background:${me?.color || '#9B1C28'}">${(me?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>
+        ${me?.photo
+          ? `<span class="prof-avatar has-photo"><img src="${me.photo}" alt=""></span>`
+          : `<span class="prof-avatar" style="background:${me?.color || '#9B1C28'}">${(me?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>`}
         <div class="prof-stats">
           <div><strong>${myPosts.filter(e => e.status === 'ok').length}</strong><span>${t('profile.posts')}</span></div>
           <div><strong>${(me?.followers || 0).toLocaleString()}</strong><span>${t('profile.followers')}</span></div>
@@ -5612,9 +6077,11 @@ function router() {
   }
 
   // ——— App (connexion requise) ———
-  if (hash.startsWith('#/app') || hash.startsWith('#/tag/')) {
+  if (hash.startsWith('#/app') || hash.startsWith('#/tag/') || hash.startsWith('#/ev/')) {
     if (!s.user) return location.hash = '#/auth';
-    const sub = (hash.startsWith('#/tag/') ? '/tag/' + hash.split('/')[2] : (hash.replace('#/app', '') || '/feed'));
+    const sub = hash.startsWith('#/tag/') ? '/tag/' + hash.split('/')[2]
+      : hash.startsWith('#/ev/') ? '/ev/' + hash.split('/')[2]
+      : (hash.replace('#/app', '') || '/feed');
     const parts = sub.split('/').filter(Boolean);
     const view = parts[0] || 'feed';
 
@@ -5629,10 +6096,10 @@ function router() {
       case 'mine': inner = () => renderMine(main, nav); title = t('nav.mine'); break;
       case 'publish': inner = () => renderPublish(main, nav, parts[1]); title = t('nav.publish'); break;
       case 'activity': inner = () => renderActivity(main, nav, sessionStorage.getItem('cf_tab') === 'msg' ? 'msg' : 'notif'); sessionStorage.removeItem('cf_tab'); break;
-      case 'profile': inner = () => renderProfile(main, nav); break;
-      case 'search': inner = () => renderSearch(main, nav); break;
+      case 'profile': inner = () => renderProfile(main, nav); title = t('nav.profile'); break;
+      case 'search': inner = () => renderSearch(main, nav); title = t('common.search'); break;
       case 'tag': inner = () => renderTag(main, nav, parts[1] || ''); break;
-      case 'ev': openDetail(parts[1], nav); inner = () => renderFeed(main, nav); break;
+      case 'ev': inner = () => { renderEventPage(main, nav, parts[1] || ''); }; break;
       default:
         app.innerHTML = `
         <div class="notfound">
@@ -5671,15 +6138,9 @@ function renderShell() {
   header.id = 'appHeader';
   header.innerHTML = `
     <a href="#/app/feed" class="ah-logo" aria-label="CongoFlow">${LOGO_RED}</a>
-    <button class="ah-search" id="ahSearch" aria-label="${t('common.search')}">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-      <span>${t('nav.searchPlaceholder')}</span>
-    </button>
-    <div class="flex ai-c gap-8">
+    <div class="flex ai-c gap-8" style="margin-left:auto">
       <div class="lang-menu" id="langApp"></div>
-      <a href="#/app/profile" class="ah-me" aria-label="${t('nav.profile')}">
-        <span class="ev-avatar" style="background:${s.user?.color || '#9B1C28'}">${(s.user?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>
-      </a>
+      <a href="#/app/profile" class="ah-me" aria-label="${t('nav.profile')}">${avatarHTML(s.user)}</a>
     </div>`;
   document.body.prepend(header);
 
@@ -5687,7 +6148,7 @@ function renderShell() {
   bar.className = 'app-nav';
   bar.id = 'appNav';
   bar.setAttribute('aria-label', t('common.appName'));
-  const cur = ((location.hash.startsWith('#/tag/') ? 'search' : (location.hash.replace('#/app', '') || '/feed')).split('/')[1]) || 'feed';
+  const cur = ((location.hash.startsWith('#/tag/') ? 'search' : location.hash.startsWith('#/ev/') ? 'feed' : (location.hash.replace('#/app', '') || '/feed')).split('/')[1]) || 'feed';
   const items = [
     ['feed', t('nav.home'), 'M3 10.5L12 3l9 7.5V21h-6v-6h-6v6H3z'],
     ['mine', t('nav.mine'), 'M4 5h16v2H4zM4 10h10v2H4zM4 15h13v2H4z'],
@@ -5706,7 +6167,6 @@ function renderShell() {
   }).join('');
   document.body.appendChild(bar);
 
-  header.querySelector('#ahSearch').addEventListener('click', () => location.hash = '#/app/search');
   renderLangPicker(header.querySelector('#langApp'), () => router());
 }
 

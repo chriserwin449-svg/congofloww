@@ -140,31 +140,43 @@
 .logo-word.cream { color: var(--bg); }
 .lnav-logo .logo-word { color: var(--bg); }
 
-/* ——— Pourquoi : bandeau défilant plein écran (2 rangées opposées) ——— */
-.why { position: relative; padding: 80px 0 0; overflow: hidden; }
-.why-head { max-width: 640px; margin: 0 auto; padding: 0 18px; }
+/* ——— Pourquoi : images défilantes en ARRIÈRE-PLAN, contenu au-dessus ——— */
+.why { position: relative; padding: 90px 0 80px; overflow: hidden; isolation: isolate; }
+.marquee-band {
+  position: absolute; inset: 0; z-index: -1;
+  display: flex; flex-direction: column; justify-content: space-evenly; gap: 14px;
+  pointer-events: none;
+}
+/* voile clair : le texte reste lisible par-dessus les images */
+.why::after {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(rgba(247,244,239,.86), rgba(247,244,239,.7) 45%, rgba(247,244,239,.9));
+}
+.why-content { position: relative; max-width: 780px; margin: 0 auto; padding: 0 18px; }
 .benefits-row { display: grid; gap: 14px; margin-top: 34px; }
 @media (min-width: 940px) { .benefits-row { grid-template-columns: repeat(2, 1fr); } }
-.benefit { display: flex; gap: 16px; padding: 20px 20px; align-items: flex-start; }
+.benefit {
+  display: flex; gap: 16px; padding: 20px 20px; align-items: flex-start;
+  background: rgba(255,253,249,.93); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(14,14,16,.08);
+}
 .benefit-num {
   font-family: var(--serif); font-style: italic; font-size: 1.5rem; color: var(--red); flex-shrink: 0;
   width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(155,28,40,.3);
-  display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: center; justify-content: center; background: var(--card);
 }
 .benefit .t-body { margin-top: 4px; font-size: .95rem; }
 
-/* Marquee : grande image = pleine largeur, défilement continu (GPU) */
-.marquee-band { margin-top: 60px; display: flex; flex-direction: column; gap: 14px; }
+/* rangées du bandeau (fond plein écran) */
 .mrow { overflow: hidden; width: 100%; }
 .mtrack {
   display: flex; gap: 14px; width: max-content; will-change: transform;
   animation: m-scroll 46s linear infinite;
 }
 .mtrack.rev { animation-name: m-scroll-rev; animation-duration: 54s; }
-.mrow:hover .mtrack { animation-play-state: paused; }
 .mcell {
-  flex: 0 0 auto; width: min(72vw, 460px); aspect-ratio: 3/2; border-radius: var(--r-lg);
-  overflow: hidden; box-shadow: var(--sh-2); background: rgba(14,14,16,.05);
+  flex: 0 0 auto; width: min(44vw, 420px); aspect-ratio: 3/2; border-radius: var(--r-lg);
+  overflow: hidden; background: rgba(14,14,16,.05);
 }
 .mcell img { width: 100%; height: 100%; object-fit: cover; }
 @keyframes m-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }

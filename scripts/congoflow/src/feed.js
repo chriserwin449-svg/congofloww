@@ -1,5 +1,5 @@
 // CongoFlow — Fil à swiper + fiche détaillée
-import { t, tx, state, save, ev, userById, feedOrder, hypeScore, hypeLevel, todayBoosts, bumpStat, fmtDate, fmtTime, fmtPrice, plural, submitReport, uid, IMG } from './core.js';
+import { t, tx, state, save, ev, userById, avatarHTML, feedOrder, hypeScore, hypeLevel, todayBoosts, bumpStat, fmtDate, fmtTime, fmtPrice, plural, submitReport, uid, IMG } from './core.js';
 
 const imgFeed = (id, cls = '', alt = '') => `<img src="${IMG(id)}" class="${cls} img-prog" alt="${alt}" loading="lazy" decoding="async" onload="this.classList.add('loaded')">`;
 
@@ -21,7 +21,7 @@ export function eventCardHTML(e, opts = {}) {
       ${e.sub ? `<p class="ev-sub">${tx(e.sub)}</p>` : ''}
       <div class="ev-meta">
         <span class="ev-org">
-          <span class="ev-avatar" style="background:${u?.color || '#0E0E10'}">${(u?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>
+          ${avatarHTML(u)}
           <span>${u?.name || ''}</span>${u?.verified ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-label="${t('common.verified')}"><circle cx="12" cy="12" r="10" fill="#2E7D5B"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ''}
         </span>
         <span class="ev-when">📅 ${fmtDate(e.date)} · ${fmtTime(e.date)}</span>
@@ -38,10 +38,21 @@ export function renderFeed(root, nav) {
   let queue = feedOrder();
   let idx = 0;
 
+  // Salutation personnalisée : prénom seul + moment de la journée
+  const first = (s.user?.name || '').split(' ')[0] || '';
+  const h = new Date().getHours();
+  const greetKey = h < 5 ? 'feed.greetNight' : h < 12 ? 'feed.greetMorning' : h < 18 ? 'feed.greetAfternoon' : 'feed.greetEvening';
+  const greeting = t(greetKey, { name: first });
+
   root.innerHTML = `
   <div class="feed-page">
     <div class="feed-head">
+      <p class="feed-greet t-small" id="feedGreet">${greeting}</p>
       <h1 class="feed-title">${t('feed.titleLead')} <span class="serif-accent">${t('feed.titleAccent')}</span></h1>
+      <button class="search-bar feed-search" id="feedSearchBtn" aria-label="${t('common.search')}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span>${t('nav.searchPlaceholder')}</span>
+      </button>
     </div>
     <div class="swipe-zone" id="swipeZone">
       <div class="card-stack" id="cardStack" aria-live="polite"></div>
@@ -68,6 +79,9 @@ export function renderFeed(root, nav) {
   const $ = (q) => root.querySelector(q);
   const stack = $('#cardStack');
   const empty = $('#feedEmpty');
+
+  // La barre de recherche de l'accueil mène directement à la page recherche
+  $('#feedSearchBtn').addEventListener('click', () => { location.hash = '#/app/search'; });
 
   function renderStack() {
     if (idx >= queue.length) { showEmpty(); return; }
@@ -242,16 +256,24 @@ export function renderFeed(root, nav) {
   return () => removeEventListener('keydown', onKey);
 }
 
-// ———————————————————— Fiche détaillée ————————————————————
+// ———————————————————— Fiche détaillée — PAGE ENTIÈRE (#/ev/:id) ————————————————————
 export function openDetail(id, nav) {
+  // navigation par URL : page entière dédiée
+  location.hash = '#/ev/' + id;
+}
+
+export function renderEventPage(root, nav, id) {
   const s = state();
   const e = ev(id);
   if (!e || e.status === 'removed') {
-    sheet(`
-      <h2 class="t-h3">${t('report.blockedTitle')}</h2>
-      <p class="t-body mt-8">${t('report.blockedText')}</p>
-      <button class="link-btn mt-12" id="appealBtn">${t('report.appeal')}</button>`);
-    [...document.querySelectorAll('.sheet-backdrop')].pop()?.querySelector('#appealBtn')?.addEventListener('click', () => appealForm(id));
+    root.innerHTML = `
+    <div class="notfound">
+      <div class="state-illu card-drop">${ILLU.notfound()}</div>
+      <h1 class="t-h2">${t('report.blockedTitle')}</h1>
+      <p class="t-body">${t('report.blockedText')}</p>
+      <button class="link-btn mt-16" id="appealBtn">${t('report.appeal')}</button>
+    </div>`;
+    root.querySelector('#appealBtn').addEventListener('click', () => appealForm(id));
     return;
   }
   const u = userById(e.organizer);
@@ -259,100 +281,106 @@ export function openDetail(id, nav) {
   const liked = s.myLikes.includes(e.id);
   const inAgenda = s.myReminders.includes(e.id);
   const comments = [...(e._demoComments || []), ...(s.myComments[id] || [])];
+  bumpStat(e.id, 'views', 0); // sans incrément inutile à chaque re-render
 
-  const html = `
-    <div class="detail">
-      <div class="detail-media"><img src="${e.img.startsWith('data:') ? e.img : IMG('w-poster-' + e.img)}" class="img-prog" alt="${tx(e.title)}" loading="lazy" decoding="async" onload="this.classList.add('loaded')"></div>
-      <div class="detail-body">
-        <div class="flex ai-c gap-8 wrap">
-          <span class="badge-hype">🔥 ${hs.toLocaleString()} · ${t('hype.levels')[lvl]}</span>
-          ${e.price?.on ? `<span class="ev-price">${fmtPrice(e.price)}</span>` : `<span class="ev-price free">${t('common.free')}</span>`}
-        </div>
-        <h2 class="detail-title">${tx(e.title)}</h2>
-        ${e.sub ? `<p class="ev-sub">${tx(e.sub)}</p>` : ''}
+  root.innerHTML = `
+  <div class="ev-page">
+    <div class="evp-hero">
+      <img src="${e.img.startsWith('data:') ? e.img : IMG('w-poster-' + e.img)}" class="img-prog" alt="${tx(e.title)}" loading="eager" decoding="async" onload="this.classList.add('loaded')">
+      <button class="evp-back" id="evpBack" aria-label="${t('common.back')}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="evp-share" id="evpShareBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 15V4M8 8l4-4 4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
 
-        <div class="org-row">
-          <span class="ev-avatar big" style="background:${u?.color}">${(u?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>
-          <div><strong>${u?.name}</strong>${u?.verified ? ` <span class="badge-verified">✓ ${t('common.verified')}</span>` : ''}<br><span class="t-small">${u?.followers?.toLocaleString()} ${t('profile.followers')}</span></div>
-        </div>
+    <div class="evp-body">
+      <div class="flex ai-c gap-8 wrap">
+        <span class="badge-hype">🔥 ${hs.toLocaleString()} · ${t('hype.levels')[lvl]}</span>
+        ${e.price?.on ? `<span class="ev-price">${fmtPrice(e.price)}</span>` : `<span class="ev-price free">${t('common.free')}</span>`}
+      </div>
+      <h1 class="evp-title">${tx(e.title)}</h1>
+      ${e.sub ? `<p class="ev-sub">${tx(e.sub)}</p>` : ''}
 
-        <dl class="detail-info">
-          <div><dt>📅 ${t('detail.date')}</dt><dd>${fmtDate(e.date, { weekday: 'long', day: 'numeric', month: 'long' })} · ${fmtTime(e.date)}</dd></div>
-          <div><dt>📍 ${t('detail.place')}</dt><dd>${e.addr}<br>${e.area}, ${e.commune} · Kinshasa</dd>
-            <div class="map-box" aria-hidden="true"><div class="map-pin">📍</div></div>
-            <a class="link-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(e.addr + ', ' + e.commune + ', Kinshasa')}">${t('detail.route')} ↗</a>
-          </div>
-          <div><dt>🎟️ ${t('detail.price')}</dt><dd>${e.price?.on ? fmtPrice(e.price) : t('common.free')}</dd></div>
-        </dl>
-
-        <h3 class="t-h3 mt-16">${t('detail.description')}</h3>
-        <p class="t-body">${tx(e.desc)}</p>
-        ${e.program ? `<h3 class="t-h3 mt-16">${t('detail.program')}</h3><p class="t-body">${tx(e.program).replace(/\n/g, '<br>')}</p>` : ''}
-        ${e.practical ? `<h3 class="t-h3 mt-16">${t('detail.practical')}</h3><p class="t-body">${tx(e.practical)}</p>` : ''}
-
-        <h3 class="t-h3 mt-16">${t('detail.hashtags')}</h3>
-        <div class="ev-tags">${(e.hashtags || []).map(h => `<a href="#/tag/${h}" class="tag-chip">#${h}</a>`).join('')}</div>
-
-        <h3 class="t-h3 mt-16">${t('detail.comments')} (${e.allowComments ? comments.length : '—'})</h3>
-        ${e.allowComments ? `
-          <div class="comments" id="comments">
-            ${comments.length ? comments.map(c => `
-              <div class="comment">
-                <span class="ev-avatar" style="background:${userById(c.user)?.color || '#9B1C28'}">${(userById(c.user)?.name || 'Me').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>
-                <div><strong>${c.user === 'me' ? (s.user?.name || 'Moi') : userById(c.user)?.name}</strong><br><span>${c.text}</span></div>
-              </div>`).join('') : `<p class="t-small">${t('detail.comments')} — 0</p>`}
-          </div>
-          <div class="comment-form">
-            <input type="text" id="cInput" placeholder="${t('detail.addComment')}" maxlength="280">
-            <button class="btn btn-primary btn-sm" id="cSend">${t('detail.postComment')}</button>
-          </div>` : `<p class="t-small">🔒 ${t('detail.commentsOff')}</p>`}
-
-        ${e.showLikes ? `<p class="t-small mt-16">♥ ${(e.stats?.likes || 0).toLocaleString()} ${t('detail.likesCount')}</p>` : `<p class="t-small mt-16">🔒 ${t('detail.likesHidden')}</p>`}
+      <div class="org-row">
+        ${avatarHTML(u, 'big')}
+        <div><strong>${u?.name}</strong>${u?.verified ? ` <span class="badge-verified">✓ ${t('common.verified')}</span>` : ''}<br><span class="t-small">${u?.followers?.toLocaleString()} ${t('profile.followers')}</span></div>
       </div>
 
-      <div class="detail-actions">
-        <button class="btn ${liked ? 'btn-dark' : 'btn-primary'}" id="dLike">${liked ? '♥ ' + t('detail.likedEvent') : '♡ ' + t('detail.likeEvent')}</button>
-        <button class="btn btn-ghost" id="dAgenda">${inAgenda ? '🔔 ' + t('mine.reminderOn') : '📅 ' + t('detail.addToAgenda')}</button>
-        <button class="btn btn-ghost" id="dShare">${t('detail.share')}</button>
-        ${e.allowMessages && e.organizer !== 'me' ? `<button class="btn btn-ghost" id="dMsg">✉️ ${t('detail.message')}</button>` : ''}
-        <button class="btn btn-ghost danger" id="dReport">⚠️ ${t('detail.report')}</button>
-      </div>
-    </div>`;
+      <dl class="detail-info">
+        <div><dt>📅 ${t('detail.date')}</dt><dd>${fmtDate(e.date, { weekday: 'long', day: 'numeric', month: 'long' })} · ${fmtTime(e.date)}</dd></div>
+        <div><dt>📍 ${t('detail.place')}</dt><dd>${e.addr}<br>${e.area}, ${e.commune} · Kinshasa</dd>
+          <div class="map-box" aria-hidden="true"><div class="map-pin">📍</div></div>
+          <a class="link-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(e.addr + ', ' + e.commune + ', Kinshasa')}">${t('detail.route')} ↗</a>
+        </div>
+        <div><dt>🎟️ ${t('detail.price')}</dt><dd>${e.price?.on ? fmtPrice(e.price) : t('common.free')}</dd></div>
+      </dl>
 
-  const cleanup = sheet(html, { wide: true });
-  const dScope = () => [...document.querySelectorAll('.sheet-backdrop')].pop();
+      <h2 class="t-h3 mt-16">${t('detail.description')}</h2>
+      <p class="t-body">${tx(e.desc)}</p>
+      ${e.program ? `<h2 class="t-h3 mt-16">${t('detail.program')}</h2><p class="t-body">${tx(e.program).replace(/\n/g, '<br>')}</p>` : ''}
+      ${e.practical ? `<h2 class="t-h3 mt-16">${t('detail.practical')}</h2><p class="t-body">${tx(e.practical)}</p>` : ''}
 
-  dScope().querySelector('#dLike')?.addEventListener('click', function () {
+      <h2 class="t-h3 mt-16">${t('detail.hashtags')}</h2>
+      <div class="ev-tags">${(e.hashtags || []).map(h => `<a href="#/tag/${h}" class="tag-chip">#${h}</a>`).join('')}</div>
+
+      <h2 class="t-h3 mt-16">${t('detail.comments')} (${e.allowComments ? comments.length : '—'})</h2>
+      ${e.allowComments ? `
+        <div class="comments" id="comments">
+          ${comments.length ? comments.map(c => `
+            <div class="comment">
+              ${avatarHTML(userById(c.user))}
+              <div><strong>${c.user === 'me' ? (s.user?.name || 'Moi') : userById(c.user)?.name}</strong><br><span>${c.text}</span></div>
+            </div>`).join('') : `<p class="t-small">${t('detail.comments')} — 0</p>`}
+        </div>
+        <div class="comment-form">
+          <input type="text" id="cInput" placeholder="${t('detail.addComment')}" maxlength="280">
+          <button class="btn btn-primary btn-sm" id="cSend">${t('detail.postComment')}</button>
+        </div>` : `<p class="t-small">🔒 ${t('detail.commentsOff')}</p>`}
+
+      ${e.showLikes ? `<p class="t-small mt-16">♥ ${(e.stats?.likes || 0).toLocaleString()} ${t('detail.likesCount')}</p>` : `<p class="t-small mt-16">🔒 ${t('detail.likesHidden')}</p>`}
+    </div>
+
+    <div class="evp-actions">
+      <button class="btn ${liked ? 'btn-dark' : 'btn-primary'}" id="dLike">${liked ? '♥ ' + t('detail.likedEvent') : '♡ ' + t('detail.likeEvent')}</button>
+      <button class="btn btn-ghost" id="dAgenda">${inAgenda ? '🔔 ' + t('mine.reminderOn') : '📅 ' + t('detail.addToAgenda')}</button>
+      ${e.allowMessages && e.organizer !== 'me' ? `<button class="btn btn-ghost" id="dMsg">✉️ ${t('detail.message')}</button>` : ''}
+      <button class="btn btn-ghost danger" id="dReport">⚠️ ${t('detail.report')}</button>
+    </div>
+  </div>`;
+
+  root.querySelector('#evpBack').addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = '#/app/feed'));
+  root.querySelector('#evpShareBtn').addEventListener('click', () => shareSheet(e));
+  root.querySelector('#dLike').addEventListener('click', function () {
     if (s.myLikes.includes(e.id)) { s.myLikes = s.myLikes.filter(x => x !== e.id); bumpStat(e.id, 'likes', -1); this.textContent = '♡ ' + t('detail.likeEvent'); this.classList.replace('btn-dark', 'btn-primary'); toast(t('mine.removed')); }
     else { s.myLikes.push(e.id); bumpStat(e.id, 'likes'); this.innerHTML = '♥ ' + t('detail.likedEvent'); this.classList.replace('btn-primary', 'btn-dark'); this.classList.add('heart-pop'); toast(t('feed.addedToMine') + ' ♥', 'ok'); }
     save();
   });
-  dScope().querySelector('#dAgenda')?.addEventListener('click', function () {
+  root.querySelector('#dAgenda').addEventListener('click', function () {
     if (s.myReminders.includes(e.id)) { s.myReminders = s.myReminders.filter(x => x !== e.id); this.textContent = '📅 ' + t('detail.addToAgenda'); toast(t('mine.reminderOffToast')); }
     else { s.myReminders.push(e.id); this.textContent = '🔔 ' + t('mine.reminderOn'); toast(t('mine.reminderToast'), 'ok'); }
     save();
   });
-  dScope().querySelector('#dShare')?.addEventListener('click', () => shareSheet(e));
-  dScope().querySelector('#dMsg')?.addEventListener('click', () => {
+  root.querySelector('#dMsg')?.addEventListener('click', () => {
     // conversation avec l'organisateur
     let conv = s.convs.find(c => c.user === e.organizer);
     if (!conv) { conv = { id: uid('c'), user: e.organizer, messages: [] }; s.convs.unshift(conv); save(); }
-    cleanup(); nav('activity', 'messages');
+    nav('activity', 'messages');
   });
-  dScope().querySelector('#dReport')?.addEventListener('click', () => reportSheet('event', e.id));
-  dScope().querySelector('#cSend')?.addEventListener('click', () => {
-    const inp = dScope().querySelector('#cInput');
+  root.querySelector('#dReport').addEventListener('click', () => reportSheet('event', e.id));
+  root.querySelector('#cSend')?.addEventListener('click', () => {
+    const inp = root.querySelector('#cInput');
     const v = (inp.value || '').trim();
     if (!v) return;
     (s.myComments[id] = s.myComments[id] || []).push({ id: uid('cm'), user: 'me', text: v, ts: Date.now() });
     if (e.allowComments) bumpStat(e.id, 'comments');
     save();
-    dScope().querySelector('#comments').insertAdjacentHTML('beforeend', `
-      <div class="comment"><span class="ev-avatar" style="background:#9B1C28">${(s.user?.name || 'M').split(' ').map(x => x[0]).slice(0, 2).join('')}</span><div><strong>${s.user?.name}</strong><br><span>${v.replace(/</g, '&lt;')}</span></div></div>`);
+    root.querySelector('#comments').insertAdjacentHTML('beforeend', `
+      <div class="comment">${avatarHTML(s.user)}<div><strong>${s.user?.name}</strong><br><span>${v.replace(/</g, '&lt;')}</span></div></div>`);
     inp.value = '';
     toast(t('detail.commentPosted'), 'ok');
   });
-  return cleanup;
 }
 
 // ————— Partage (dont WhatsApp) —————

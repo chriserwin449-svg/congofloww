@@ -1,8 +1,8 @@
 // CongoFlow — App shell : routeur, en-tête, navigation, états globaux, PWA
-import { t, tx, state, save, load, detectLang, ensureDemoEvents, setLang } from './core.js';
+import { t, tx, state, save, load, detectLang, ensureDemoEvents, setLang, avatarHTML } from './core.js';
 import { renderLanding, LOGO_RED, legalPage } from './landing.js';
 import { renderAuth, renderOnboarding } from './auth.js';
-import { renderFeed, openDetail, ILLU } from './feed.js';
+import { renderFeed, renderEventPage, ILLU } from './feed.js';
 import { renderPublish } from './publish.js';
 import { renderMine, renderActivity, renderProfile, renderLangPicker } from './pages.js';
 import { renderSearch, renderTag } from './search.js';
@@ -67,9 +67,11 @@ export function router() {
   }
 
   // ——— App (connexion requise) ———
-  if (hash.startsWith('#/app') || hash.startsWith('#/tag/')) {
+  if (hash.startsWith('#/app') || hash.startsWith('#/tag/') || hash.startsWith('#/ev/')) {
     if (!s.user) return location.hash = '#/auth';
-    const sub = (hash.startsWith('#/tag/') ? '/tag/' + hash.split('/')[2] : (hash.replace('#/app', '') || '/feed'));
+    const sub = hash.startsWith('#/tag/') ? '/tag/' + hash.split('/')[2]
+      : hash.startsWith('#/ev/') ? '/ev/' + hash.split('/')[2]
+      : (hash.replace('#/app', '') || '/feed');
     const parts = sub.split('/').filter(Boolean);
     const view = parts[0] || 'feed';
 
@@ -84,10 +86,10 @@ export function router() {
       case 'mine': inner = () => renderMine(main, nav); title = t('nav.mine'); break;
       case 'publish': inner = () => renderPublish(main, nav, parts[1]); title = t('nav.publish'); break;
       case 'activity': inner = () => renderActivity(main, nav, sessionStorage.getItem('cf_tab') === 'msg' ? 'msg' : 'notif'); sessionStorage.removeItem('cf_tab'); break;
-      case 'profile': inner = () => renderProfile(main, nav); break;
-      case 'search': inner = () => renderSearch(main, nav); break;
+      case 'profile': inner = () => renderProfile(main, nav); title = t('nav.profile'); break;
+      case 'search': inner = () => renderSearch(main, nav); title = t('common.search'); break;
       case 'tag': inner = () => renderTag(main, nav, parts[1] || ''); break;
-      case 'ev': openDetail(parts[1], nav); inner = () => renderFeed(main, nav); break;
+      case 'ev': inner = () => { renderEventPage(main, nav, parts[1] || ''); }; break;
       default:
         app.innerHTML = `
         <div class="notfound">
@@ -126,15 +128,9 @@ function renderShell() {
   header.id = 'appHeader';
   header.innerHTML = `
     <a href="#/app/feed" class="ah-logo" aria-label="CongoFlow">${LOGO_RED}</a>
-    <button class="ah-search" id="ahSearch" aria-label="${t('common.search')}">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-      <span>${t('nav.searchPlaceholder')}</span>
-    </button>
-    <div class="flex ai-c gap-8">
+    <div class="flex ai-c gap-8" style="margin-left:auto">
       <div class="lang-menu" id="langApp"></div>
-      <a href="#/app/profile" class="ah-me" aria-label="${t('nav.profile')}">
-        <span class="ev-avatar" style="background:${s.user?.color || '#9B1C28'}">${(s.user?.name || '?').split(' ').map(x => x[0]).slice(0, 2).join('')}</span>
-      </a>
+      <a href="#/app/profile" class="ah-me" aria-label="${t('nav.profile')}">${avatarHTML(s.user)}</a>
     </div>`;
   document.body.prepend(header);
 
@@ -142,7 +138,7 @@ function renderShell() {
   bar.className = 'app-nav';
   bar.id = 'appNav';
   bar.setAttribute('aria-label', t('common.appName'));
-  const cur = ((location.hash.startsWith('#/tag/') ? 'search' : (location.hash.replace('#/app', '') || '/feed')).split('/')[1]) || 'feed';
+  const cur = ((location.hash.startsWith('#/tag/') ? 'search' : location.hash.startsWith('#/ev/') ? 'feed' : (location.hash.replace('#/app', '') || '/feed')).split('/')[1]) || 'feed';
   const items = [
     ['feed', t('nav.home'), 'M3 10.5L12 3l9 7.5V21h-6v-6h-6v6H3z'],
     ['mine', t('nav.mine'), 'M4 5h16v2H4zM4 10h10v2H4zM4 15h13v2H4z'],
@@ -161,7 +157,6 @@ function renderShell() {
   }).join('');
   document.body.appendChild(bar);
 
-  header.querySelector('#ahSearch').addEventListener('click', () => location.hash = '#/app/search');
   renderLangPicker(header.querySelector('#langApp'), () => router());
 }
 

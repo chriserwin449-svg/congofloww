@@ -302,11 +302,11 @@ button.tag-chip:active { transform: scale(.94); }
 .lang-fading { animation: lang-fade 260ms var(--cf-ease); }
 @keyframes lang-fade { from { opacity: 0; } to { opacity: 1; } }
 
-/* ——— Onglets coulissants (Activité) ——— */
+/* ——— Onglets coulissants (Activité / Mes événements) ——— */
 .tabs { position: relative; display: flex; background: rgba(14,14,16,.06); border-radius: var(--r-pill); padding: 4px; }
 .tabs button {
-  flex: 1; padding: 9px 6px; border-radius: var(--r-pill); font-size: .9rem; font-weight: 600; color: var(--gray);
-  transition: color var(--t-fast); position: relative; z-index: 1;
+  flex: 1; padding: 9px 4px; border-radius: var(--r-pill); font-size: .84rem; font-weight: 600; color: var(--gray);
+  transition: color var(--t-fast); position: relative; z-index: 1; white-space: nowrap; min-width: 0;
 }
 .tabs button.on { color: var(--ink); }
 .tabs .tab-ink {
@@ -315,6 +315,7 @@ button.tag-chip:active { transform: scale(.94); }
   transition: transform var(--t-med) var(--cf-ease); z-index: 0;
 }
 .tabs.two .tab-ink { width: calc(50% - 4px); }
+.tabs.three .tab-ink { width: calc(33.333% - 3px); }
 
 /* ——— Coche qui se dessine ——— */
 .check-draw { stroke-dasharray: 30; stroke-dashoffset: 30; }

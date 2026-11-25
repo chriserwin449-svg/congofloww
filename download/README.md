@@ -5,8 +5,9 @@ Ouvre-le simplement dans un navigateur (double-clic), ou héberge-le tel quel.
 
 ## Ce que c'est
 Plateforme de découverte, publication et suivi d'événements locaux à Kinshasa (RDC) :
-fil à swiper façon Tinder, publication façon TikTok, score de « hype » propre à CongoFlow.
-Mobile first, responsive, installable (PWA), trois langues (français / English / Lingala).
+fil à swiper façon Tinder, publication façon TikTok, score de « hype » propre à CongoFlow,
+stories éphémères 24 h façon Instagram. Mobile first, responsive, installable (PWA),
+trois langues (français / English / Lingala).
 
 ## Identité
 - **Logo officiel** : celui que vous avez fourni, décliné en 3 versions (encre, blanc cassé, rouge)
@@ -15,38 +16,36 @@ Mobile first, responsive, installable (PWA), trois langues (français / English 
   **Instrument Sans** (texte), **Spline Sans Mono** (labels), Instrument Serif italique (accents).
 
 ## Parcours de démonstration
-1. **Landing page** : nav pilule verre dépoli (ancres Fonctionnalités / FAQ corrigées),
-   hero avec téléphone animé + machine à écrire, grille de points interactive **limitée au hero**,
-   manifeste mot à mot, **grand bandeau d'images défilantes plein écran** (2 rangées :
-   celle du haut vers la droite, celle du bas vers la gauche, pause au survol),
-   FAQ accordéon, CTA enrichi, footer wax avec message d'invitation.
-2. **« Commencer maintenant »** → inscription par **e-mail** (nom, mot de passe + confirmation,
-   téléphone **optionnel** avec consentement d'être contacté) **ou** « Continuer avec Google »
-   (simulé pour cette version). La note CGV se trouve sous le bouton.
-   Connexion démo : `demo@congoflow.cd` / `demo1234`.
-3. **Onboarding** : 5 questions rapides (ou « Passer ») → nourrissent la recommandation.
-4. **Le fil** : glisser la carte → droite = j'aime (→ Mes événements), gauche = passer,
-   haut = précédent ; flèches clavier sur ordinateur ; touche la carte = fiche détaillée.
-5. **Publier (+)** : 4 étapes — affiche avec recadrage 4:5, autorisations à interrupteurs,
-   hashtags avec suggestions, aperçu exact, brouillon / programmer / publier (+ confettis).
-6. **Mes événements, Activité (notifications + messages), Profil** (paramètres, déconnexion).
-7. **Recherche & hashtags** : suggestions, historique, filtres, Tendances du moment.
-8. **Signalement** : motif → enregistrement ; moteur de modération à seuil pondéré,
-   file webhook (prête à brancher), formulaire de recours avec numéro de ticket.
+1. **Landing page** : nav pilule (ancres Fonctionnalités / FAQ), hero avec téléphone animé,
+   grille de points interactive limitée au hero, manifeste mot à mot,
+   section « Pourquoi » avec **grandes images défilantes en arrière-plan** derrière les 4 atouts
+   (2 rangées opposées + voile clair pour la lisibilité), FAQ accordéon, footer avec invitation.
+2. **Auth** : bouton retour en haut à gauche, logo sur le panneau images (haut droite),
+   « Continuer avec Google » en haut (simulé), e-mail + confirmation de mot de passe,
+   téléphone optionnel avec consentement. Connexion démo : `demo@congoflow.cd` / `demo1234`.
+3. **Onboarding** : 5 questions rapides (ou « Passer »).
+4. **Le fil (Accueil)** : salutation personnalisée au prénom selon l'heure, barre de recherche
+   (présente uniquement ici), swipe droite = j'aime, gauche = passer, haut = précédent.
+5. **Fiche événement** : page entière dédiée (`#/ev/…`) avec retour, partage, like, rappel,
+   commentaires, itinéraire — accessible depuis le fil, la recherche, « Mes événements » et les hashtags.
+6. **Mes événements** : onglets **Aimés / Publiés**, filtres, rappels, vue « passés ».
+7. **Activité** : rangée de **stories** (bulles façon Instagram, expirent après 24 h),
+   3 onglets Notifications / Messages / Mes stories, bouton **+** (storie 24 h · post · à la une)
+   à côté du raccourci paramètres. Visionneuse plein écran avec barres de progression.
+8. **Profil** : photo de profil (affichée partout : en-tête, commentaires, stories…),
+   statistiques, brouillons/programmés, édition, paramètres, déconnexion.
+9. **Recherche & hashtags** : suggestions, historique, filtres, Tendances du moment.
+10. **Signalement** : motif → modération simulée à seuil pondéré, recours avec ticket.
 
 ## Notes techniques
-- Toutes les données sont persistées dans `localStorage` (compte démo, likes, boosts…).
-  Pour repartir de zéro : Paramètres → Supprimer mon compte, ou vider le stockage du site.
-- Événements aimés consultables hors connexion ; bandeau réseau animé.
-- `prefers-reduced-motion` respecté partout (marquee figé, animations coupées) ;
-  navigation clavier et focus visibles.
-- **Lingala** : traductions provisoires marquées « à faire relire par un locuteur natif »
-  dans le source (`src/i18n/ln.js`).
-- Les pages légales (CGV, confidentialité, règles) sont provisoires, comme demandé.
-- La connexion Google est **simulée** (aucun appel réseau) : à brancher sur un vrai
-  OAuth en production.
+- Données persistées dans `localStorage` (compte, likes, stories, boosts…).
+  Pour repartir de zéro : Paramètres → Supprimer mon compte.
+- `prefers-reduced-motion` respecté partout ; navigation clavier et focus visibles.
+- **Lingala** : traductions provisoires, à faire relire par un locuteur natif (`src/i18n/ln.js`).
+- Connexion Google **simulée** (aucun appel réseau) : à brancher sur un vrai OAuth en production.
+- Les pages légales (CGV, confidentialité, règles) sont provisoires.
 
 ## Sources (reconstruisables)
-`/home/z/my-project/scripts/congoflow/` — modules ES (`src/`), images WebP (`images/`),
+`scripts/congoflow/` — modules ES (`src/`), images WebP (`images/`),
 polices (`fonts/`), logo officiel décliné (`make_logo_variants.py`),
-build : `node build.mjs` → régénère `download/congoflow.html`.
+build : `node scripts/congoflow/build.mjs` → régénère `download/congoflow.html`.
