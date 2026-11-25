@@ -1,8 +1,14 @@
 // CongoFlow — Landing page
 import { t, state, setLang, IMG } from './core.js';
 
-export const LOGO_RED = `<svg viewBox="0 0 168 26" width="150" height="24" role="img" aria-label="CongoFlow"><text x="0" y="19" font-family="Inter Tight, sans-serif" font-size="17" font-weight="800" letter-spacing="-.5" fill="#9B1C28">Congo</text><text x="62" y="19" font-family="Inter Tight, sans-serif" font-size="17" font-weight="800" letter-spacing="-.5" fill="#0E0E10">Flow</text><path d="M120 15c3.5-8 9-8 12.5 0s9 8 12.5 0" fill="none" stroke="#9B1C28" stroke-width="2.6" stroke-linecap="round"/><circle cx="156" cy="9" r="3.2" fill="#9B1C28"/></svg>`;
-export const LOGO_CREAM = `<svg viewBox="0 0 168 26" width="150" height="24" role="img" aria-label="CongoFlow"><text x="0" y="19" font-family="Inter Tight, sans-serif" font-size="17" font-weight="800" letter-spacing="-.5" fill="#F7F4EF">Congo</text><text x="62" y="19" font-family="Inter Tight, sans-serif" font-size="17" font-weight="800" letter-spacing="-.5" fill="#F7F4EF">Flow</text><path d="M120 15c3.5-8 9-8 12.5 0s9 8 12.5 0" fill="none" stroke="#F7F4EF" stroke-width="2.6" stroke-linecap="round"/><circle cx="156" cy="9" r="3.2" fill="#F7F4EF"/></svg>`;
+// Logo officiel (uploadé) : emblème + libellé. Déclinaisons encre / blanc cassé.
+const logoHTML = (variant, h = 32) => `
+  <span class="logo-lockup" role="img" aria-label="CongoFlow">
+    <img src="${IMG('logo-' + variant)}" alt="" class="logo-mark" style="height:${h}px">
+    <span class="logo-word${variant === 'cream' ? ' cream' : ''}">CongoFlow</span>
+  </span>`;
+export const LOGO_RED = logoHTML('ink');
+export const LOGO_CREAM = logoHTML('cream');
 
 const img = (id, cls = '', alt = '', loading = 'lazy') =>
   `<img src="${IMG(id)}" alt="${alt}" class="${cls}" ${loading === 'eager' ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
@@ -27,6 +33,11 @@ export function renderLanding(root, opts = {}) {
   const faqs = t('landing.faqs');
   const benefits = t('landing.benefits');
   const pillars = t('landing.pillars');
+
+  // Images du bandeau défilant (2 rangées) : affiches + ambiances, format paysage
+  const marqueePool = ['w-scene-crowd', 'w-scene-friends', 'w-scene-dancers', 'w-scene-hall', 'w-poster-rumba', 'w-poster-foot', 'w-poster-wax', 'w-poster-gospel'];
+  const marqueeImgs = (from) => marqueePool.slice(from, from + 4).concat(marqueePool.slice(from, from + 4))
+    .map(id => `<div class="mcell"><img src="${IMG(id)}" alt="" loading="lazy" decoding="async"></div>`).join('');
 
   root.innerHTML = `
   <div class="landing" id="landing">
@@ -60,17 +71,11 @@ export function renderLanding(root, opts = {}) {
           <p class="hero-sub t-body reveal">${t('landing.heroSubLead')}<br>
             <span>${t('landing.heroSubPrefix')}</span> <span class="tw-word serif-accent" id="twWord"></span><span class="typewriter-cursor" aria-hidden="true"></span> <span>${t('landing.heroSubSuffix')}</span>
           </p>
-          <div class="hero-ctas reveal">
-            <a href="#/auth" class="btn btn-primary btn-lg btn-magnet">${t('landing.heroCta')}</a>
-            <a href="#features" class="btn btn-ghost btn-lg">${t('landing.features')}</a>
-          </div>
-          <div class="hero-proof reveal">
-            <div class="hero-avatars">
-              <span style="background:#9B1C28">GK</span><span style="background:#0E0E10">DM</span><span style="background:#2E7D5B">FL</span><span style="background:#6B6B72">MN</span>
-            </div>
-            <span class="t-small">+2 400 Kinois · Kinshasa 🇨🇩</span>
-          </div>
+        <div class="hero-ctas reveal">
+          <a href="#/auth" class="btn btn-primary btn-lg btn-magnet">${t('landing.heroCta')}</a>
+          <a href="#features" class="btn btn-ghost btn-lg">${t('landing.features')}</a>
         </div>
+      </div>
 
         <div class="hero-phone-zone" aria-hidden="true">
           <div class="hero-glow"></div>
@@ -103,24 +108,22 @@ export function renderLanding(root, opts = {}) {
       </div>
     </section>
 
-    <!-- Pourquoi CongoFlow -->
+    <!-- Pourquoi CongoFlow : grandes images défilantes plein écran (2 rangées opposées) -->
     <section class="why" id="features">
-      <div class="why-photos" aria-hidden="true">
-        <div class="wp wp1">${img('w-scene-crowd')}</div>
-        <div class="wp wp2">${img('w-scene-friends')}</div>
-        <div class="wp wp3">${img('w-scene-dancers')}</div>
-        <div class="wp wp4">${img('w-scene-hall')}</div>
-      </div>
-      <div class="why-content">
+      <div class="why-head">
         <h2 class="t-h2 reveal">${t('landing.whyTitleLead')} <span class="serif-accent">${t('landing.whyTitleAccent')}</span> ?</h2>
         <p class="t-body reveal">${t('landing.whySubtitle')}</p>
-        <div class="benefits" id="benefits">
+        <div class="benefits benefits-row" id="benefits">
           ${benefits.map((b, i) => `
           <article class="benefit card reveal">
             <span class="benefit-num">${i + 1}</span>
             <div><h3 class="t-h3">${b.title}</h3><p class="t-body">${b.text}</p></div>
           </article>`).join('')}
         </div>
+      </div>
+      <div class="marquee-band" aria-hidden="true">
+        <div class="mrow mrow-top"><div class="mtrack">${marqueeImgs(0)}${marqueeImgs(0)}</div></div>
+        <div class="mrow mrow-bottom"><div class="mtrack rev">${marqueeImgs(4)}${marqueeImgs(4)}</div></div>
       </div>
     </section>
 
@@ -140,8 +143,11 @@ export function renderLanding(root, opts = {}) {
 
     <!-- CTA finale -->
     <section class="cta-final reveal">
+      <span class="mono-label">${t('landing.ctaKicker')}</span>
       <h2 class="t-display">${t('landing.ctaTitleLead')} <span class="serif-accent">${t('landing.ctaTitleAccent')}</span>${t('landing.ctaTitleEnd')}</h2>
+      <p class="t-body cta-sub">${t('landing.ctaSubtitle')}</p>
       <a href="#/auth" class="btn btn-primary btn-lg btn-magnet cta-btn">${t('landing.ctaButton')}</a>
+      <p class="cta-note t-small">${t('landing.ctaNote')}</p>
     </section>
 
     <!-- Footer -->
@@ -150,6 +156,8 @@ export function renderLanding(root, opts = {}) {
         <div class="footer-brand">
           ${LOGO_CREAM}
           <p class="t-body">${t('landing.footerPhrase')}</p>
+          <p class="footer-cta t-small">${t('landing.footerCta')}</p>
+          <a href="#/auth" class="btn btn-primary btn-sm footer-cta-btn">${t('landing.footerCtaBtn')}</a>
         </div>
         <div class="footer-cols">
           <div><h4>${t('landing.footerProduct')}</h4>
@@ -265,21 +273,11 @@ export function renderLanding(root, opts = {}) {
     });
   });
 
-  // Parallaxe photos (desktop uniquement, désactivé si reduced motion)
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduce && matchMedia('(hover:hover)').matches) {
-    const wps = $$('.wp');
-    const pio = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && pio.unobserve(e.target)), { threshold: 0 });
-    wps.forEach(wp => pio.observe(wp));
-    addEventListener('scroll', () => {
-      const r = $('.why').getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) return;
-      const p = (r.top + r.height / 2 - innerHeight / 2) / innerHeight; // -0.5..0.5 environ
-      wps.forEach((wp, i) => { wp.style.transform = `translateY(${p * (26 + i * 14) * -1}px)`; });
-    }, { passive: true });
-  }
+  // Marquee : légère accélération au survol (desktop), pause si reduced motion
+  // (le défilement continu est en CSS @keyframes, GPU-friendly)
 
   // Boutons magnétiques (desktop)
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!reduce && matchMedia('(hover:hover)').matches) {
     $$('.btn-magnet').forEach(b => {
       b.addEventListener('mousemove', e => {

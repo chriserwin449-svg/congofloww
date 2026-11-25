@@ -8,14 +8,17 @@ const imgAuth = (id, cls = '', alt = '') => `<img src="${IMG(id)}" class="${cls}
 export function renderAuth(root, nav) {
   const s = state();
   let mode = 'login';        // login | signup
-  let method = 'email';      // email | phone
-  let step = 'form';         // form | code | forgot
-  let showPwd = false;
+  let showPwd = false;       // œil : bascule le type sans jamais effacer la saisie
   let timer = null;
 
   root.innerHTML = `
   <div class="auth-page">
-    <a href="#/" class="auth-back" id="authBack">← ${t('common.back')}</a>
+    <span class="auth-brand">
+      <span class="logo-lockup" role="img" aria-label="CongoFlow">
+        <img src="${IMG('logo-cream')}" alt="" class="logo-mark" style="height:30px">
+        <span class="logo-word cream">CongoFlow</span>
+      </span>
+    </span>
     <div class="auth-visual" aria-hidden="true">
       <div class="av-slides">
         ${authImgs.map((im, i) => `<div class="av-slide ${i === 0 ? 'on' : ''}" data-i="${i}">${imgAuth('w-authm-' + im)}</div>`).join('')}
@@ -23,7 +26,6 @@ export function renderAuth(root, nav) {
       <div class="av-msgs">
         ${t('auth.authMsgs').map((m, i) => `<div class="av-msg ${i === 0 ? 'on' : ''}" data-i="${i}">${m}</div>`).join('')}
       </div>
-      <div class="av-logo">CongoFlow</div>
     </div>
     <div class="auth-panel">
       <div class="auth-card" id="authCard">
@@ -55,7 +57,6 @@ export function renderAuth(root, nav) {
     mode = b.dataset.mode;
     root.querySelectorAll('.am-btn').forEach(x => x.classList.toggle('on', x === b));
     $('.am-ink').style.transform = mode === 'login' ? 'translateX(0)' : 'translateX(100%)';
-    step = 'form';
     renderForm();
   }));
 
@@ -67,9 +68,12 @@ export function renderAuth(root, nav) {
     setTimeout(() => f.classList.remove('cf-shake'), 400);
     msgEl.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> ${t(msgKey)}`;
     msgEl.classList.add('show');
-    f.querySelector('input, [contenteditable]')?.focus();
+    f.querySelector('input')?.focus();
   }
   function clearErrs() { body.querySelectorAll('.field.invalid').forEach(f => f.classList.remove('invalid')); body.querySelectorAll('.field-msg.show').forEach(m => m.classList.remove('show')); }
+
+  const EYE_OPEN = '<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.8"/>';
+  const EYE_CLOSED = '<path d="M4 4l16 16M9.9 5.7A10.6 10.6 0 0 1 12 5.5c6.5 0 10 6.5 10 6.5a17.6 17.6 0 0 1-3.2 3.9M6.6 7.2A17.3 17.3 0 0 0 2 12s3.5 6.5 10 6.5c1.2 0 2.3-.2 3.3-.6M10 10.2a2.7 2.7 0 0 0 3.8 3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
 
   // ————— Formulaire —————
   function renderForm() {
@@ -78,11 +82,6 @@ export function renderAuth(root, nav) {
     body.innerHTML = `
       <h1 class="t-h2 auth-title">${isSignup ? t('auth.signupTitle') : t('auth.loginTitle')}</h1>
 
-      <div class="method-tabs" role="tablist">
-        <button class="mt-btn ${method === 'email' ? 'on' : ''}" data-m="email">${t('auth.methodEmail')}</button>
-        <button class="mt-btn ${method === 'phone' ? 'on' : ''}" data-m="phone">${t('auth.methodPhone')}</button>
-      </div>
-
       ${isSignup ? `
       <div class="field" data-field="name">
         <label for="f-name">${t('auth.name')}</label>
@@ -90,87 +89,122 @@ export function renderAuth(root, nav) {
         <p class="field-msg" role="alert"></p>
       </div>` : ''}
 
-      ${method === 'email' ? `
       <div class="field" data-field="email">
         <label for="f-email">${t('auth.email')}</label>
         <input id="f-email" type="email" placeholder="${t('auth.emailPlaceholder')}" autocomplete="email" inputmode="email">
         <p class="field-msg" role="alert"></p>
-      </div>` : `
-      <div class="field" data-field="phone">
-        <label for="f-phone">${t('auth.phone')}</label>
-        <input id="f-phone" type="tel" placeholder="${t('auth.phonePlaceholder')}" autocomplete="tel" inputmode="tel">
-        <p class="field-msg" role="alert"></p>
-      </div>`}
+      </div>
 
-      ${method === 'email' ? `
       <div class="field" data-field="password">
         <label for="f-pwd">${t('auth.password')}</label>
         <div class="pwd-wrap">
           <input id="f-pwd" type="${showPwd ? 'text' : 'password'}" placeholder="${t('auth.passwordPlaceholder')}" autocomplete="${isSignup ? 'new-password' : 'current-password'}">
           <button type="button" class="pwd-eye" id="pwdEye" aria-label="${showPwd ? t('auth.hidePassword') : t('auth.showPassword')}">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">${showPwd
-              ? '<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.8"/>'
-              : '<path d="M4 4l16 16M9.9 5.7A10.6 10.6 0 0 1 12 5.5c6.5 0 10 6.5 10 6.5a17.6 17.6 0 0 1-3.2 3.9M6.6 7.2A17.3 17.3 0 0 0 2 12s3.5 6.5 10 6.5c1.2 0 2.3-.2 3.3-.6M10 10.2a2.7 2.7 0 0 0 3.8 3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'}</svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">${showPwd ? EYE_OPEN : EYE_CLOSED}</svg>
           </button>
         </div>
         <p class="field-msg" role="alert"></p>
       </div>
-      ${!isSignup ? `<button class="link-btn" id="forgotBtn">${t('auth.passwordForgot')}</button>` : ''}` : ''}
 
       ${isSignup ? `
-      <div class="field" data-field="username">
-        <label for="f-user">${t('auth.username')}</label>
-        <input id="f-user" type="text" placeholder="grace.k" autocomplete="username">
+      <div class="field" data-field="confirm">
+        <label for="f-pwd2">${t('auth.confirmPassword')}</label>
+        <div class="pwd-wrap">
+          <input id="f-pwd2" type="${showPwd ? 'text' : 'password'}" placeholder="${t('auth.confirmPasswordPlaceholder')}" autocomplete="new-password">
+          <button type="button" class="pwd-eye" id="pwdEye2" aria-label="${showPwd ? t('auth.hidePassword') : t('auth.showPassword')}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">${showPwd ? EYE_OPEN : EYE_CLOSED}</svg>
+          </button>
+        </div>
         <p class="field-msg" role="alert"></p>
-        <p class="t-small">${t('auth.usernameHint')}</p>
       </div>
-      <label class="terms" data-field="terms">
-        <input type="checkbox" id="f-terms">
-        <span>${t('auth.acceptTerms')}</span>
-      </label>
-      <p class="field-msg" role="alert"></p>` : ''}
+
+      <div class="field" data-field="phone">
+        <label for="f-phone">${t('auth.phoneOptional')} <span class="t-small">(${t('common.optional')})</span></label>
+        <input id="f-phone" type="tel" placeholder="${t('auth.phonePlaceholder')}" autocomplete="tel" inputmode="tel">
+        <p class="field-msg" role="alert"></p>
+      </div>
+      <div class="phone-consent-row" id="phoneConsentRow">
+        <label class="terms">
+          <input type="checkbox" id="phoneConsent">
+          <span>${t('auth.phoneConsent')}</span>
+        </label>
+      </div>` : `<button class="link-btn" id="forgotBtn">${t('auth.passwordForgot')}</button>`}
 
       <button class="btn btn-primary btn-block btn-lg mt-16" id="authGo">
-        <span class="ago-label">${method === 'phone' ? t('auth.continueBtn') : (isSignup ? t('auth.signupBtn') : t('auth.loginBtn'))}</span>
+        <span class="ago-label">${isSignup ? t('auth.signupBtn') : t('auth.loginBtn')}</span>
       </button>
-      <p class="slow-hint t-small" id="slowHint">${t('auth.errSlowNetwork')}</p>`;
+      <p class="terms-note t-small">${t('auth.termsNote')}</p>
+      <p class="slow-hint t-small" id="slowHint">${t('auth.errSlowNetwork')}</p>
 
-    // Onglets méthode
-    body.querySelectorAll('.mt-btn').forEach(b => b.addEventListener('click', () => {
-      method = b.dataset.m;
-      renderForm();
-    }));
+      <div class="auth-or"><span>${t('common.or')}</span></div>
+      <button class="btn btn-google btn-block" id="googleBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.2-2.2H12v4.1h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.02.15 3.5 2.7.24.02c2.2-2 3.5-5 3.5-8.6z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.2 0-5.9-2.1-6.9-5l-.14.01-3.6 2.8-.05.13C3.4 21.3 7.4 24 12 24z"/><path fill="#FBBC05" d="M5.1 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.01-.16-3.7-2.8-.12.06C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l3.8-3z"/><path fill="#EA4335" d="M12 4.6c2.2 0 3.7.9 4.6 1.7l3.3-3.2C17.9 1.2 15.2 0 12 0 7.4 0 3.4 2.7 1.3 6.6l3.8 3c1-2.9 3.7-5 6.9-5z"/></svg>
+        <span>${t('auth.googleBtn')}</span>
+      </button>
+      <p class="google-hint t-small hidden" id="googleHint">${t('auth.googleHint')}</p>`;
 
-    // Afficher/masquer mot de passe
-    body.querySelector('#pwdEye')?.addEventListener('click', () => { showPwd = !showPwd; renderForm(); const p = body.querySelector('#f-pwd'); if (p) p.focus(); });
-    body.querySelector('#forgotBtn')?.addEventListener('click', () => { step = 'forgot'; renderForgot(); });
+    // Afficher/masquer le mot de passe — sans re-rendre le formulaire :
+    // la saisie (et le focus) sont conservés tels quels.
+    const togglePwd = () => {
+      showPwd = !showPwd;
+      ['#f-pwd', '#f-pwd2'].forEach(idq => {
+        const inp = body.querySelector(idq);
+        if (inp) inp.type = showPwd ? 'text' : 'password';
+      });
+      body.querySelectorAll('.pwd-eye svg').forEach(svg => svg.innerHTML = showPwd ? EYE_OPEN : EYE_CLOSED);
+      body.querySelectorAll('.pwd-eye').forEach(b =>
+        b.setAttribute('aria-label', showPwd ? t('auth.hidePassword') : t('auth.showPassword')));
+    };
+    body.querySelector('#pwdEye')?.addEventListener('click', togglePwd);
+    body.querySelector('#pwdEye2')?.addEventListener('click', togglePwd);
 
+    body.querySelector('#forgotBtn')?.addEventListener('click', renderForgot);
+
+    // Connexion Google (simulée pour cette version)
+    body.querySelector('#googleBtn').addEventListener('click', () => {
+      const btn = body.querySelector('#googleBtn');
+      btn.disabled = true;
+      body.querySelector('#googleHint')?.classList.remove('hidden');
+      setTimeout(() => {
+        btn.disabled = false;
+        body.querySelector('#googleHint')?.classList.add('hidden');
+        finalize(false, 'toi.google@gmail.com', 'google-demo', 'Google Demo', 'me_google');
+      }, 1400);
+    });
+
+    // Consentement téléphone : visible seulement si un numéro est saisi
+    const phoneInp = body.querySelector('#f-phone');
+    const consentRow = body.querySelector('#phoneConsentRow');
+    if (phoneInp && consentRow) {
+      const sync = () => consentRow.classList.toggle('show', phoneInp.value.trim().length > 0);
+      phoneInp.addEventListener('input', sync);
+      sync();
+    }
+
+    // Soumission e-mail
     body.querySelector('#authGo').addEventListener('click', () => {
       clearErrs();
       const get = id => (body.querySelector(id)?.value || '').trim();
+      const em = get('#f-email');
+      const pwd = body.querySelector('#f-pwd')?.value || '';
+      const pwd2 = body.querySelector('#f-pwd2')?.value || '';
+      const phone = get('#f-phone');
+
       if (isSignup && get('#f-name').length < 2) return fieldErr('name', 'auth.errNameRequired');
-      if (method === 'email') {
-        const em = get('#f-email');
-        if (!em) return fieldErr('email', 'auth.errEmailRequired');
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return fieldErr('email', 'auth.errEmailInvalid');
-        const pwd = body.querySelector('#f-pwd')?.value || '';
-        if (!pwd) return fieldErr('password', 'auth.errPasswordRequired');
+      if (!em) return fieldErr('email', 'auth.errEmailRequired');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return fieldErr('email', 'auth.errEmailInvalid');
+      if (!pwd) return fieldErr('password', 'auth.errPasswordRequired');
+      if (isSignup) {
         if (pwd.length < 8) return fieldErr('password', 'auth.errPasswordShort');
         if (!/\d/.test(pwd)) return fieldErr('password', 'auth.errPasswordWeak');
-      } else {
-        const ph = get('#f-phone').replace(/[\s.-]/g, '');
-        if (!ph) return fieldErr('phone', 'auth.errPhoneRequired');
-        if (!/^\+?\d{9,15}$/.test(ph)) return fieldErr('phone', 'auth.errPhoneInvalid');
-        if (isSignup && get('#f-name').length < 2) return fieldErr('name', 'auth.errNameRequired');
+        if (pwd2 !== pwd) return fieldErr('confirm', 'auth.errPasswordMismatch');
+        if (phone) {
+          const ph = phone.replace(/[\s.-]/g, '');
+          if (!/^\+?\d{9,15}$/.test(ph)) return fieldErr('phone', 'auth.errPhoneInvalid');
+          if (!body.querySelector('#phoneConsent').checked) return fieldErr('phone', 'auth.errPhoneConsent');
+        }
       }
-      if (isSignup && !body.querySelector('#f-terms').checked) {
-        const f = body.querySelector('[data-field="terms"]');
-        f.classList.add('cf-shake'); setTimeout(() => f.classList.remove('cf-shake'), 400);
-        const m = body.querySelector('[data-field="terms"] + .field-msg') || f.querySelector('.field-msg');
-        return;
-      }
-      if (method === 'phone') { sendCode(get('#f-phone')); return; }
-      goLogin(isSignup, get('#f-email'), body.querySelector('#f-pwd')?.value || '', get('#f-name'), get('#f-user'));
+      goLogin(isSignup, em, pwd, get('#f-name'), phone);
     });
   }
 
@@ -185,77 +219,34 @@ export function renderAuth(root, nav) {
       </div>
       <button class="btn btn-primary btn-block btn-lg mt-16" id="resetGo">${t('auth.passwordReset')}</button>
       <button class="link-btn mt-12 center" id="backBtn">${t('common.back')}</button>`;
-    body.querySelector('#backBtn').addEventListener('click', () => { step = 'form'; renderForm(); });
+    body.querySelector('#backBtn').addEventListener('click', renderForm);
     body.querySelector('#resetGo').addEventListener('click', () => {
       const em = (body.querySelector('#f-email2').value || '').trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return fieldErr('email', 'auth.errEmailInvalid');
       toast(t('auth.passwordResetSent'), 'ok');
-      step = 'form'; renderForm();
+      renderForm();
     });
-  }
-
-  // Code SMS (simulation)
-  let code = '', phone = '';
-  function sendCode(ph) {
-    phone = ph;
-    code = String(Math.floor(100000 + Math.random() * 900000));
-    step = 'code';
-    renderCode();
-    // Notification simulée du code (démo)
-    setTimeout(() => toast(`SMS ${t('auth.phoneCode')}: ${code}`, ''), 900);
-  }
-  function renderCode(resendS = 30) {
-    body.innerHTML = `
-      <h1 class="t-h2 auth-title">${t('auth.phoneCode')}</h1>
-      <p class="t-body">${t('auth.phoneCodeSent')} <strong>${phone}</strong>.</p>
-      <p class="t-small mt-8">${t('auth.phoneCodeHint')}</p>
-      <div class="field mt-16" data-field="code">
-        <input id="f-code" type="text" inputmode="numeric" maxlength="6" placeholder="${t('auth.phoneCodePlaceholder')}" class="code-input" autocomplete="one-time-code">
-        <p class="field-msg" role="alert"></p>
-      </div>
-      <button class="btn btn-primary btn-block btn-lg mt-16" id="verifyGo">${t('auth.verifyBtn')}</button>
-      <button class="link-btn mt-12 center" id="resendBtn" ${resendS > 0 ? 'disabled' : ''}>${resendS > 0 ? t('auth.resendIn', { s: resendS }) : t('auth.resendCode')}</button>
-      <button class="link-btn mt-8 center" id="backM">${t('common.back')}</button>`;
-    body.querySelector('#f-code').focus();
-    body.querySelector('#backM').addEventListener('click', () => { step = 'form'; renderForm(); });
-    body.querySelector('#verifyGo').addEventListener('click', () => {
-      const v = (body.querySelector('#f-code').value || '').trim();
-      if (!v) return fieldErr('code', 'auth.errCodeRequired');
-      if (v !== code) return fieldErr('code', 'auth.errCodeInvalid');
-      // Connexion/réinscription par téléphone réussie
-      finalize(mode === 'signup', phone + '@sms.cd', 'demo-' + Math.random().toString(36).slice(2, 6), 'Demo ' + phone.slice(-4), 'u' + phone.slice(-4));
-    });
-    const rs = body.querySelector('#resendBtn');
-    if (resendS > 0) {
-      timer = setInterval(() => {
-        resendS--;
-        if (resendS <= 0) { clearInterval(timer); rs.disabled = false; rs.textContent = t('auth.resendCode'); return; }
-        rs.textContent = t('auth.resendIn', { s: resendS });
-      }, 1000);
-    } else rs.addEventListener('click', () => sendCode(phone));
   }
 
   // ————— Connexion / inscription (e-mail) —————
-  function goLogin(isSignup, email, pwd, name, username) {
+  function goLogin(isSignup, email, pwd, name, phone) {
     const btn = body.querySelector('#authGo');
     const label = btn.querySelector('.ago-label');
-    const started = Date.now();
-    let slowT = setTimeout(() => body.querySelector('#slowHint')?.classList.add('show'), 4000);
+    const slowT = setTimeout(() => body.querySelector('#slowHint')?.classList.add('show'), 4000);
     btn.disabled = true; label.style.display = 'none';
     btn.insertAdjacentHTML('afterbegin', '<span class="btn-spinner" aria-hidden="true"></span>');
     setTimeout(() => {
       clearTimeout(slowT);
-      // Comptes démo : préremplis
-      const s = state();
-      const existing = s.user && s.user.email === email;
+      const st = state();
+      const existing = st.user && st.user.email === email;
       const known = ['demo@congoflow.cd', 'grace@congoflow.cd'].includes(email.toLowerCase());
       const wrongPwd = pwd !== 'demo1234' && !existing;
       if (!isSignup && wrongPwd && !known && !existing) {
-        // mot de passe incorrect → la carte vibre
+        // mot de passe incorrect → la carte vibre, la saisie est conservée
         btn.querySelector('.btn-spinner')?.remove(); label.style.display = ''; btn.disabled = false;
         $('#authCard').classList.add('cf-vibrate');
         setTimeout(() => $('#authCard').classList.remove('cf-vibrate'), 500);
-        const f = body.querySelector('[data-field="password"]') || body.querySelector('[data-field="email"]');
+        const f = body.querySelector('[data-field="password"]');
         const m = f.querySelector('.field-msg');
         m.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> ${t('auth.errWrongPassword')}`;
         m.classList.add('show'); f.classList.add('invalid');
@@ -264,13 +255,17 @@ export function renderAuth(root, nav) {
       // coche de réussite
       btn.querySelector('.btn-spinner')?.remove();
       btn.insertAdjacentHTML('afterbegin', '<svg class="check-draw play" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5.5 5.5L20 6.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-      setTimeout(() => finalize(isSignup, email, pwd, name || 'Grâce Kabuya', username || ('u' + uid('x').slice(-6))), 650);
+      setTimeout(() => finalize(isSignup, email, pwd, name || 'Nouveau Kinois', 'me_' + Math.random().toString(36).slice(2, 7), phone), 650);
     }, 900 + Math.random() * 500);
   }
 
-  function finalize(isSignup, email, pwd, name, userId) {
-    const s = state();
-    s.user = { id: 'me', name, username: (name || 'demo').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) + '.k', email, verified: false, followers: 0, following: 0, posts: 0, bio: { fr: '', en: '', ln: '' }, color: '#9B1C28', since: Date.now() };
+  function finalize(isSignup, email, pwd, name, userId, phone) {
+    const st = state();
+    st.user = {
+      id: userId || 'me', name, username: (name || 'demo').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) + '.k',
+      email, phone: phone || '', verified: false, followers: 0, following: 0, posts: 0,
+      bio: { fr: '', en: '', ln: '' }, color: '#9B1C28', since: Date.now(),
+    };
     save();
     nav(isSignup ? 'onboarding' : 'feed');
   }
@@ -301,7 +296,6 @@ export function renderOnboarding(root, nav) {
   const dots = () => root.querySelectorAll('.ob-dots span').forEach((d, i) => d.classList.toggle('on', i === q));
 
   const questions = [
-    // Q1 : types d'événements (choix multiples)
     () => { card.innerHTML = `
       <h2 class="t-h2 ob-title">${t('onboarding.q1')}</h2>
       <p class="t-body">${t('onboarding.q1hint')}</p>
@@ -313,7 +307,6 @@ export function renderOnboarding(root, nav) {
         answers.cats = answers.cats.includes(c) ? answers.cats.filter(x => x !== c) : [...answers.cats, c];
       }));
       $('#obNext').addEventListener('click', next); },
-    // Q2 : commune
     () => { card.innerHTML = `
       <h2 class="t-h2 ob-title">${t('onboarding.q2')}</h2>
       <div class="ob-chips wrap">${COMMUNES.map((c, i) => `<button class="tag-chip ob-com" data-c="${c}">${c}</button>`).join('')}</div>
@@ -323,21 +316,18 @@ export function renderOnboarding(root, nav) {
         b.classList.add('sel'); answers.area = b.dataset.c;
       }));
       $('#obNext').addEventListener('click', next); },
-    // Q3 : semaine / week-end
     () => { card.innerHTML = `
       <h2 class="t-h2 ob-title">${t('onboarding.q3')}</h2>
       <div class="ob-big-choices">${[['week', t('onboarding.q3week')], ['weekend', t('onboarding.q3weekend')], ['both', t('onboarding.q3both')]].map(([v, l]) => `<button class="ob-big" data-v="${v}">${l}</button>`).join('')}</div>
       <button class="btn btn-primary btn-block btn-lg mt-24" id="obNext">${t('common.next')}</button>`;
       card.querySelectorAll('.ob-big').forEach(b => b.addEventListener('click', () => { card.querySelectorAll('.ob-big').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); answers.when = b.dataset.v; }));
       $('#obNext').addEventListener('click', next); },
-    // Q4 : budget
     () => { card.innerHTML = `
       <h2 class="t-h2 ob-title">${t('onboarding.q4')}</h2>
       <div class="ob-big-choices">${[['free', t('onboarding.q4free')], ['small', t('onboarding.q4small')], ['premium', t('onboarding.q4premium')]].map(([v, l]) => `<button class="ob-big" data-v="${v}">${l}</button>`).join('')}</div>
       <button class="btn btn-primary btn-block btn-lg mt-24" id="obNext">${t('common.next')}</button>`;
       card.querySelectorAll('.ob-big').forEach(b => b.addEventListener('click', () => { card.querySelectorAll('.ob-big').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); answers.budget = b.dataset.v; }));
       $('#obNext').addEventListener('click', next); },
-    // Q5 : participer / organiser
     () => { card.innerHTML = `
       <h2 class="t-h2 ob-title">${t('onboarding.q5')}</h2>
       <div class="ob-big-choices">${[['attend', t('onboarding.q5attend')], ['organize', t('onboarding.q5organize')], ['both', t('onboarding.q5both')]].map(([v, l]) => `<button class="ob-big" data-v="${v}">${l}</button>`).join('')}</div>

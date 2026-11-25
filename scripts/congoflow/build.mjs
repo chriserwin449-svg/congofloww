@@ -42,23 +42,35 @@ const cssFiles = ['theme.css', 'landing.css', 'auth.css', 'feed.css', 'publish.c
 let css = cssFiles.map(f => fs.readFileSync(path.join(SRC, 'css', f), 'utf8')).join('\n');
 const b64 = f => fs.readFileSync(f).toString('base64');
 
-// polices
-const fontFace = (fam, weight, style, file) =>
+// polices (typographie copiée de trendsaas.ai : Bricolage Grotesque + Instrument Sans + Spline Sans Mono)
+const fontFace = (fam, weight, file, style = 'normal') =>
   `@font-face{font-family:'${fam}';font-weight:${weight};font-style:${style};src:url(data:font/woff2;base64,${b64(path.join(FONTS, file))}) format('woff2');font-display:swap;}`;
 let fontCss = '';
-fontCss += fontFace('Inter Tight', 400, 'normal', 'it-regular.woff2');
-fontCss += fontFace('Inter Tight', 500, 'normal', 'it-500.woff2');
-fontCss += fontFace('Inter Tight', 600, 'normal', 'it-600.woff2');
-fontCss += fontFace('Inter Tight', 700, 'normal', 'it-700.woff2');
-fontCss += fontFace('Inter Tight', 800, 'normal', 'it-800.woff2');
-fontCss += fontFace('Instrument Serif', 400, 'normal', 'is-regular.woff2');
-fontCss += fontFace('Instrument Serif', 400, 'italic', 'is-italic.woff2');
+fontCss += fontFace('Bricolage Grotesque', 400, 'bg-regular.woff2');
+fontCss += fontFace('Bricolage Grotesque', 500, 'bg-500.woff2');
+fontCss += fontFace('Bricolage Grotesque', 600, 'bg-600.woff2');
+fontCss += fontFace('Bricolage Grotesque', 700, 'bg-700.woff2');
+fontCss += fontFace('Bricolage Grotesque', 800, 'bg-800.woff2');
+fontCss += fontFace('Instrument Sans', 400, 'is-regular.woff2');
+fontCss += fontFace('Instrument Sans', 500, 'is-500.woff2');
+fontCss += fontFace('Instrument Sans', 600, 'is-600.woff2');
+fontCss += fontFace('Instrument Sans', 700, 'is-700.woff2');
+fontCss += fontFace('Spline Sans Mono', 400, 'ss-regular.woff2');
+fontCss += fontFace('Spline Sans Mono', 500, 'ss-500.woff2');
+// Instrument Serif italique conservée pour les accents éditoriaux (un mot-clé par titre)
+const serifFile = path.join(FONTS, 'serif-italic.woff2');
+if (fs.existsSync(serifFile)) fontCss += fontFace('Instrument Serif', 400, 'serif-italic.woff2', 'italic');
 
 // ————— 3. Images base64 —————
 const webpIds = fs.readdirSync(IMG).filter(f => f.endsWith('.webp')).map(f => f.replace('.webp', ''));
 let imgs = '';
 for (const id of webpIds) {
   imgs += `CF_IMG['${id}']='data:image/webp;base64,${b64(path.join(IMG, id + '.webp'))}';\n`;
+}
+// logos officiels (PNG transparents : ink / cream / red)
+for (const lg of ['logo-ink', 'logo-cream', 'logo-red']) {
+  const p = path.join(IMG, lg + '.png');
+  if (fs.existsSync(p)) imgs += `CF_IMG['${lg}']='data:image/png;base64,${b64(p)}';\n`;
 }
 
 // ————— 4. Icônes PWA (PNG base64, générées via canvas headless -> utilise un PNG simple du disque) —————

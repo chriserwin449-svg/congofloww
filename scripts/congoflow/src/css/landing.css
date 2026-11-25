@@ -67,14 +67,6 @@
 }
 .hero-sub { font-size: 1.1rem; margin-top: 18px; max-width: 480px; }
 .hero-ctas { display: flex; gap: 12px; margin-top: 26px; flex-wrap: wrap; }
-.hero-proof { display: flex; align-items: center; gap: 12px; margin-top: 26px; }
-.hero-avatars { display: flex; }
-.hero-avatars span {
-  width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid var(--bg);
-  color: #fff; font-size: .68rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
-  margin-left: -9px;
-}
-.hero-avatars span:first-child { margin-left: 0; }
 
 /* Téléphone */
 .hero-phone-zone { position: relative; display: flex; justify-content: center; padding: 26px 0 10px; }
@@ -139,20 +131,20 @@
 }
 .pillar .t-body { margin-top: 8px; font-size: .94rem; }
 
-/* ——— Pourquoi (parallaxe) ——— */
-.why { position: relative; padding: 80px 18px 60px; overflow: hidden; }
-.why-photos { position: absolute; inset: 0; display: none; pointer-events: none; }
-@media (min-width: 940px) {
-  .why-photos { display: block; }
-  .wp { position: absolute; width: 250px; border-radius: 24px; overflow: hidden; box-shadow: var(--sh-3); will-change: transform; }
-  .wp img { aspect-ratio: 3/2; object-fit: cover; }
-  .wp1 { left: 3%; top: 6%; rotate: -5deg; }
-  .wp2 { left: 9%; bottom: 8%; rotate: 4deg; }
-  .wp3 { right: 4%; top: 10%; rotate: 5deg; }
-  .wp4 { right: 10%; bottom: 5%; rotate: -4deg; }
+/* ——— Logo officiel (emblème + libellé) ——— */
+.logo-lockup { display: inline-flex; align-items: center; gap: 9px; }
+.logo-mark { width: auto; object-fit: contain; }
+.logo-word {
+  font-family: var(--display); font-weight: 800; font-size: 1.12rem; letter-spacing: -.03em; color: var(--ink);
 }
-.why-content { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
-.benefits { display: grid; gap: 14px; margin-top: 34px; }
+.logo-word.cream { color: var(--bg); }
+.lnav-logo .logo-word { color: var(--bg); }
+
+/* ——— Pourquoi : bandeau défilant plein écran (2 rangées opposées) ——— */
+.why { position: relative; padding: 80px 0 0; overflow: hidden; }
+.why-head { max-width: 640px; margin: 0 auto; padding: 0 18px; }
+.benefits-row { display: grid; gap: 14px; margin-top: 34px; }
+@media (min-width: 940px) { .benefits-row { grid-template-columns: repeat(2, 1fr); } }
 .benefit { display: flex; gap: 16px; padding: 20px 20px; align-items: flex-start; }
 .benefit-num {
   font-family: var(--serif); font-style: italic; font-size: 1.5rem; color: var(--red); flex-shrink: 0;
@@ -160,6 +152,27 @@
   display: flex; align-items: center; justify-content: center;
 }
 .benefit .t-body { margin-top: 4px; font-size: .95rem; }
+
+/* Marquee : grande image = pleine largeur, défilement continu (GPU) */
+.marquee-band { margin-top: 60px; display: flex; flex-direction: column; gap: 14px; }
+.mrow { overflow: hidden; width: 100%; }
+.mtrack {
+  display: flex; gap: 14px; width: max-content; will-change: transform;
+  animation: m-scroll 46s linear infinite;
+}
+.mtrack.rev { animation-name: m-scroll-rev; animation-duration: 54s; }
+.mrow:hover .mtrack { animation-play-state: paused; }
+.mcell {
+  flex: 0 0 auto; width: min(72vw, 460px); aspect-ratio: 3/2; border-radius: var(--r-lg);
+  overflow: hidden; box-shadow: var(--sh-2); background: rgba(14,14,16,.05);
+}
+.mcell img { width: 100%; height: 100%; object-fit: cover; }
+@keyframes m-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes m-scroll-rev { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .mtrack, .mtrack.rev { animation: none !important; }
+  .mtrack.rev { transform: translateX(-50%); }
+}
 
 /* ——— FAQ ——— */
 .faq { padding: 40px 18px 70px; max-width: 760px; margin: 0 auto; }
@@ -175,8 +188,11 @@
 .faq-a p { padding: 0 20px 20px; }
 
 /* ——— CTA finale ——— */
-.cta-final { text-align: center; padding: 60px 18px 100px; position: relative; }
-.cta-btn { margin-top: 30px; }
+.cta-final { text-align: center; padding: 70px 18px 100px; position: relative; }
+.cta-final .mono-label { display: block; margin-bottom: 14px; color: var(--red); }
+.cta-sub { max-width: 480px; margin: 16px auto 0; }
+.cta-btn { margin-top: 26px; }
+.cta-note { margin-top: 14px; }
 
 /* ——— Footer ——— */
 .footer { background: var(--ink); color: var(--bg); position: relative; overflow: hidden; }
@@ -184,6 +200,8 @@
 .footer-inner { position: relative; max-width: 1120px; margin: 0 auto; padding: 60px 20px 26px; }
 .footer-brand { max-width: 320px; }
 .footer-brand p { color: rgba(247,244,239,.65); margin-top: 12px; font-size: .95rem; }
+.footer-cta { margin-top: 18px; color: rgba(247,244,239,.75) !important; line-height: 1.5; }
+.footer-cta-btn { margin-top: 12px; }
 .footer-cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; margin-top: 40px; }
 @media (min-width: 820px) {
   .footer-inner { display: grid; grid-template-columns: 1.2fr 2fr; gap: 40px; padding-top: 80px; }

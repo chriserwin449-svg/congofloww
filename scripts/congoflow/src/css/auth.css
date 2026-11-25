@@ -3,10 +3,17 @@
    ============================================================ */
 
 .auth-page { min-height: 100vh; display: grid; }
-.auth-back {
-  position: fixed; top: 16px; left: 16px; z-index: 50;
-  background: var(--card); border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: .88rem;
-  box-shadow: var(--sh-1); border: 1px solid rgba(14,14,16,.07);
+
+/* Logo officiel en haut à droite (là où se trouvait le bouton retour) */
+.auth-brand {
+  position: fixed; top: 18px; right: 18px; z-index: 50;
+  background: rgba(14,14,16,.42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-radius: 999px; padding: 8px 14px 8px 10px; border: 1px solid rgba(247,244,239,.22);
+}
+.auth-brand .logo-mark { filter: brightness(0) invert(1); }
+.auth-brand .logo-word { color: var(--bg); }
+@media (min-width: 900px) {
+  .auth-brand { position: absolute; top: 22px; right: 26px; }
 }
 
 /* Mobile : images de fond + panneau */
@@ -18,7 +25,6 @@
   .av-slide.on { opacity: 1; }
   .av-slide img { width: 100%; height: 100%; object-fit: cover; }
   .av-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(14,14,16,.25), rgba(14,14,16,.55)); }
-  .av-logo { position: absolute; top: 22px; right: 20px; color: var(--bg); font-weight: 800; letter-spacing: -.02em; font-size: 1.05rem; z-index: 2; }
   .av-msgs { display: none; }
   .auth-panel { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; padding: 70px 14px 22px; }
   .auth-card {
@@ -37,33 +43,26 @@
   .av-slide.on { opacity: 1; }
   .av-slide img { width: 100%; height: 100%; object-fit: cover; }
   .av-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(14,14,16,.05), rgba(14,14,16,.45)); }
-  .av-msgs { position: absolute; left: 40px; right: 40px; bottom: 46px; z-index: 2; }
+  /* messages forts remontés (au lieu d'être collés en bas) */
+  .av-msgs { position: absolute; left: 40px; right: 40px; top: 96px; z-index: 2; height: min(38vh, 340px); }
   .av-msg {
-    position: absolute; bottom: 0; left: 0; color: #fff; font-family: var(--serif); font-size: clamp(1.9rem, 3.4vw, 3rem);
+    position: absolute; top: 0; left: 0; color: #fff; font-family: var(--serif); font-size: clamp(1.9rem, 3.4vw, 3rem);
     line-height: 1.15; opacity: 0; transform: translateY(14px); transition: all 700ms var(--cf-ease); max-width: 90%;
+    text-shadow: 0 2px 18px rgba(14,14,16,.45);
   }
   .av-msg.on { opacity: 1; transform: none; }
-  .av-logo { position: absolute; top: 26px; left: 34px; color: var(--bg); font-weight: 800; letter-spacing: -.02em; font-size: 1.2rem; z-index: 2; text-shadow: 0 2px 12px rgba(0,0,0,.4); }
   .auth-panel { display: flex; align-items: center; justify-content: center; padding: 40px 28px; background: var(--bg); }
-  .auth-card { width: min(430px, 100%); background: var(--card); border-radius: var(--r-lg); padding: 34px 30px; box-shadow: var(--sh-2); border: 1px solid rgba(14,14,16,.05); }
+  .auth-card { width: min(440px, 100%); background: var(--card); border-radius: var(--r-lg); padding: 34px 30px; box-shadow: var(--sh-2); border: 1px solid rgba(14,14,16,.05); max-height: 92vh; overflow-y: auto; }
   .auth-foot { display: none; }
 }
 
-.auth-title { font-size: 1.65rem; margin: 18px 0 6px; }
+.auth-title { font-size: 1.55rem; margin: 18px 0 6px; }
 
 /* Basculateur login/signup */
 .auth-mode { position: relative; display: flex; background: rgba(14,14,16,.06); border-radius: 999px; padding: 4px; }
 .am-btn { flex: 1; padding: 9px; border-radius: 999px; font-weight: 600; font-size: .92rem; color: var(--gray); position: relative; z-index: 1; transition: color var(--t-fast); }
 .am-btn.on { color: var(--ink); }
 .am-ink { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); background: var(--card); border-radius: 999px; box-shadow: var(--sh-1); transition: transform var(--t-med) var(--cf-ease); }
-
-/* Méthode email / téléphone */
-.method-tabs { display: flex; gap: 8px; margin-top: 18px; }
-.mt-btn {
-  flex: 1; border: 1.5px solid rgba(14,14,16,.13); border-radius: var(--r-md); padding: 10px; font-weight: 600; font-size: .9rem;
-  background: transparent; transition: all var(--t-fast) var(--cf-ease);
-}
-.mt-btn.on { border-color: var(--red); color: var(--red); background: rgba(155,28,40,.06); }
 
 /* Mot de passe */
 .pwd-wrap { position: relative; }
@@ -75,11 +74,27 @@
 .link-btn:hover { text-decoration: underline; }
 .link-btn[disabled] { color: var(--gray); pointer-events: none; }
 
-/* CGV */
-.terms { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; cursor: pointer; font-size: .88rem; color: var(--gray); }
+/* Note CGV sous le bouton (remplace la case à cocher) */
+.terms-note { text-align: center; margin-top: 12px; line-height: 1.5; color: var(--gray); }
+.terms-note a { color: var(--red); font-weight: 600; text-decoration: underline; }
+
+/* Consentement téléphone (visible seulement si numéro saisi) */
+.phone-consent-row { max-height: 0; overflow: hidden; opacity: 0; transition: all var(--t-med) var(--cf-ease); }
+.phone-consent-row.show { max-height: 80px; opacity: 1; }
+.phone-consent-row .terms { margin-top: 10px; }
+.terms { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: .86rem; color: var(--gray); }
 .terms input { margin-top: 3px; accent-color: var(--red); width: 17px; height: 17px; flex-shrink: 0; }
 
-.code-input { text-align: center; letter-spacing: .5em; font-size: 1.3rem; font-weight: 700; }
+/* Séparateur + bouton Google */
+.auth-or { display: flex; align-items: center; gap: 12px; margin: 18px 0 14px; color: var(--gray); font-size: .8rem; }
+.auth-or::before, .auth-or::after { content: ''; flex: 1; height: 1px; background: rgba(14,14,16,.12); }
+.btn-google {
+  background: var(--card); border: 1.5px solid rgba(14,14,16,.14); color: var(--ink);
+  padding: 12px 20px; transition: all var(--t-fast) var(--cf-ease);
+}
+.btn-google:hover { border-color: rgba(14,14,16,.4); background: #fff; }
+.btn-google[disabled] { opacity: .6; }
+.google-hint { text-align: center; margin-top: 10px; }
 
 .slow-hint { text-align: center; margin-top: 10px; opacity: 0; max-height: 0; overflow: hidden; transition: all var(--t-med) var(--cf-ease); }
 .slow-hint.show { opacity: 1; max-height: 40px; }

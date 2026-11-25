@@ -89,12 +89,17 @@ export default {
       { q: 'Y aura-t-il une application mobile ?', a: 'Oui. La version web arrive d\u2019abord, l\u2019application mobile suit juste après, avec le même compte.' },
     ],
     // CTA finale
+    ctaKicker: 'Kinshasa · RDC',
     ctaTitleLead: 'Prêt à suivre le',
     ctaTitleAccent: 'flow',
-    ctaTitleEnd: '?',
+    ctaTitleEnd: ' ?',
+    ctaSubtitle: 'Crée ton compte en deux minutes et découvre ce qui bouge près de chez toi dès ce soir.',
+    ctaNote: 'Gratuit, sans engagement. Tes données restent à toi.',
     ctaButton: 'Créer mon compte',
     // Footer
     footerPhrase: 'Les événements de Kinshasa, rassemblés au même endroit.',
+    footerCta: 'Ton prochain samedi soir est déjà quelque part ici. Viens le trouver.',
+    footerCtaBtn: 'Rejoindre le flow',
     footerProduct: 'Produit',
     footerHelp: 'Aide',
     footerLegal: 'Légal',
@@ -150,6 +155,16 @@ export default {
     continueBtn: 'Continuer',
     verifyBtn: 'Vérifier le code',
     welcomeBackName: 'Bon retour, {name} !',
+    // Nouveau formulaire (e-mail + Google + téléphone optionnel)
+    confirmPassword: 'Confirme ton mot de passe',
+    confirmPasswordPlaceholder: 'Réécris ton mot de passe',
+    phoneOptional: 'Numéro de téléphone',
+    phoneConsent: 'J\u2019accepte d\u2019être contacté·e par SMS ou WhatsApp au sujet des événements.',
+    termsNote: 'En créant un compte, tu acceptes nos <a href="#/legal/cgv">CGV</a> et notre <a href="#/legal/privacy">politique de confidentialité</a>.',
+    googleBtn: 'Continuer avec Google',
+    googleHint: 'Démo : la connexion Google sera branchée en production.',
+    errPasswordMismatch: 'Les deux mots de passe ne sont pas identiques.',
+    errPhoneConsent: 'Coche la case pour accepter d\u2019être contacté·e par téléphone.',
     // Messages forts (images)
     authMsgs: [
       'Ne rate plus aucune soirée.',

@@ -15,8 +15,11 @@
   --err: #B3261E;
   --card: #FFFDF9;
 
-  /* Typo */
-  --sans: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Typographie — copiée de trendsaas.ai :
+     Bricolage Grotesque (titres), Instrument Sans (texte), Spline Sans Mono (labels) */
+  --sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Bricolage Grotesque', 'Instrument Sans', sans-serif;
+  --mono: 'Spline Sans Mono', ui-monospace, monospace;
   --serif: 'Instrument Serif', Georgia, serif;
 
   /* Formes */
@@ -69,13 +72,14 @@ ul, ol { list-style: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ——— Typo ——— */
-h1, h2, h3, h4 { line-height: 1.12; letter-spacing: -.02em; font-weight: 700; }
+h1, h2, h3, h4 { line-height: 1.08; letter-spacing: -.025em; font-weight: 700; font-family: var(--display); }
 .serif-accent { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: 0; }
-.t-display { font-size: clamp(2.1rem, 7vw, 4.2rem); font-weight: 800; }
-.t-h2 { font-size: clamp(1.7rem, 5vw, 3rem); font-weight: 800; }
-.t-h3 { font-size: 1.15rem; font-weight: 700; }
+.t-display { font-family: var(--display); font-size: clamp(2.2rem, 7.2vw, 4.6rem); font-weight: 800; letter-spacing: -.035em; }
+.t-h2 { font-family: var(--display); font-size: clamp(1.7rem, 5vw, 3rem); font-weight: 800; letter-spacing: -.03em; }
+.t-h3 { font-family: var(--display); font-size: 1.15rem; font-weight: 700; letter-spacing: -.015em; }
 .t-body { color: var(--gray); font-size: 1rem; }
 .t-small { font-size: .85rem; color: var(--gray); }
+.mono-label { font-family: var(--mono); font-size: .72rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--gray); }
 
 /* ——— Boutons ——— */
 .btn {
@@ -215,8 +219,8 @@ button.tag-chip:active { transform: scale(.94); }
 .img-prog { filter: blur(14px); transform: scale(1.04); }
 .img-prog.loaded { filter: none; transform: none; transition: filter var(--t-slow) var(--cf-ease), transform var(--t-slow) var(--cf-ease); }
 
-/* ——— Fond : grille de points interactive ——— */
-.dots-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+/* ——— Fond : grille de points interactive (landing / hero uniquement, positionné en JS) ——— */
+.dots-bg { position: absolute; pointer-events: none; z-index: 0; inset: auto; }
 
 /* ——— Fenêtres : tiroir bas mobile / fondu desktop ——— */
 .sheet-backdrop {

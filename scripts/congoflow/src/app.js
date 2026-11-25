@@ -24,6 +24,23 @@ export function router() {
   window.scrollTo(0, 0);
   const s = state();
 
+  // ——— Ancres internes de la landing (Fonctionnalités / FAQ) ———
+  // Le routeur hash les intercepte : on rend la landing si besoin puis on scrolle
+  // en douceur vers la section, avec la compensation de la barre de navigation fixe.
+  if (hash.startsWith('#/') === false && hash.length > 1) {
+    const targetId = hash.slice(1); // features | faq | hero…
+    const isLanding = !!document.querySelector('#landing');
+    if (!isLanding) { cleanupFn = renderLanding(app, { nav }); }
+    requestAnimationFrame(() => {
+      const el = document.getElementById(targetId);
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 84; // hauteur nav + marge
+        window.scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+    });
+    return;
+  }
+
   // ——— Routes publiques ———
   if (hash === '#/' || hash === '') {
     cleanupFn = renderLanding(app, { nav });
@@ -169,7 +186,7 @@ window.toast = function (msg, type = '') {
   toastT = setTimeout(() => el.classList.remove('show'), 2600);
 };
 
-// ————— Fond : grille de points interactive —————
+// ————— Fond : grille de points interactive — UNIQUEMENT sur la landing (zone hero) —————
 function initDots() {
   const cv = document.createElement('canvas');
   cv.className = 'dots-bg';
@@ -180,21 +197,42 @@ function initDots() {
   const GAP = 26, R = 1.4;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // le canvas suit la section hero de la landing (s'il y en a une)
+  const heroEl = () => document.querySelector('#hero');
+
   function resize() {
-    W = cv.width = innerWidth; H = cv.height = innerHeight;
+    const hero = heroEl();
+    if (!hero) { cv.style.display = 'none'; return; }
+    cv.style.display = '';
+    const r = hero.getBoundingClientRect();
+    W = cv.width = Math.ceil(r.width);
+    H = cv.height = Math.ceil(Math.max(r.height, window.innerHeight * .9));
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
     dots = [];
     for (let y = GAP / 2; y < H; y += GAP) for (let x = GAP / 2; x < W; x += GAP) dots.push({ x, y });
   }
+  function place() {
+    // positionne le canvas sur le hero (absolu par rapport à la page)
+    const hero = heroEl();
+    if (!hero) return;
+    const r = hero.getBoundingClientRect();
+    cv.style.position = 'absolute';
+    cv.style.left = Math.round(r.left + window.scrollX) + 'px';
+    cv.style.top = Math.round(r.top + window.scrollY) + 'px';
+    cv.style.zIndex = '0';
+  }
+  let rafOn = true;
   function draw() {
+    if (!heroEl()) { rafOn = false; return; }   // hors landing : stoppe la boucle
     ctx.clearRect(0, 0, W, H);
     const hot = !reduce;
     for (const d of dots) {
-      let a = 1, r = R, c = '218,213,204';
+      let r = R, c = '218,213,204';
       if (hot) {
         const dist = Math.hypot(d.x - mouse.x, d.y - mouse.y);
         if (dist < 130) {
           const k = 1 - dist / 130;
-          a = 1; r = R + k * 1.7; c = '155,28,40';
+          r = R + k * 1.7; c = '155,28,40';
           ctx.globalAlpha = .18 + k * .55;
         } else { ctx.globalAlpha = 1; }
       }
@@ -204,11 +242,19 @@ function initDots() {
     }
     requestAnimationFrame(draw);
   }
-  addEventListener('resize', resize, { passive: true });
-  addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+  const watch = () => { place(); resize(); };
+  addEventListener('resize', watch, { passive: true });
+  addEventListener('hashchange', () => setTimeout(watch, 60));
+  addEventListener('scroll', () => place(), { passive: true });
+  addEventListener('pointermove', e => {
+    const cvr = cv.getBoundingClientRect();
+    mouse.x = e.clientX - cvr.left; mouse.y = e.clientY - cvr.top;
+  }, { passive: true });
   addEventListener('pointerleave', () => { mouse.x = -999; mouse.y = -999; });
-  resize();
-  if (reduce) { draw(); } else { draw(); }
+  watch();
+  draw();
+  // redémarre la boucle si on revient sur la landing
+  setInterval(() => { if (heroEl() && !rafOn) { rafOn = true; watch(); draw(); } }, 800);
 }
 
 // ————— Bandeau réseau —————
