@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Administration — CongoFlow</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#0E0E10">
+<style>
+:root {
+  --bg: #101014; --card: #191920; --line: rgba(255,255,255,.09);
+  --ink: #F2EFEA; --gray: #A8A5B0; --red: #D14A56; --ok: #6FCF97;
+  --r: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Inter Tight", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); min-height: 100dvh; padding: clamp(16px, 3vw, 36px); }
+a { color: var(--red); }
+h1 { font-size: 1.3rem; margin-bottom: 4px; }
+h2 { font-size: 1rem; margin: 26px 0 12px; }
+.muted { color: var(--gray); font-size: .85rem; }
+/* écran code */
+#login { max-width: 380px; margin: 10vh auto 0; text-align: center; }
+#login input {
+  width: 100%; font: inherit; font-size: 1.05rem; text-align: center; letter-spacing: .3em;
+  background: var(--card); color: var(--ink); border: 1.5px solid var(--line);
+  border-radius: 12px; padding: 14px; outline: none; margin: 18px 0 12px;
+}
+#login input:focus { border-color: var(--red); }
+#login button, .btn {
+  font: inherit; font-weight: 700; cursor: pointer; border: 0;
+  background: var(--red); color: #fff; border-radius: 999px; padding: 13px 26px;
+  transition: filter .15s, transform .1s;
+}
+#login button:active, .btn:active { transform: scale(.97); }
+#login button:disabled { opacity: .6; cursor: wait; }
+#login .err { color: var(--red); font-size: .84rem; min-height: 1.3em; margin-top: 8px; }
+/* tableau de bord */
+#dash { max-width: 1080px; margin: 0 auto; display: none; }
+#dash.show { display: block; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 8px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.stat b { display: block; font-size: 1.7rem; letter-spacing: -.02em; }
+.stat span { font-size: .74rem; color: var(--gray); text-transform: uppercase; letter-spacing: .05em; }
+.charts { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 760px) { .charts { grid-template-columns: 1fr 1fr; } }
+.chart { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; overflow-x: auto; }
+.chart h3 { font-size: .85rem; color: var(--gray); margin-bottom: 10px; font-weight: 600; }
+.brow { display: flex; align-items: center; gap: 10px; margin: 5px 0; font-size: .82rem; }
+.brow .lab { width: 110px; flex: 0 0 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brow .bar { height: 9px; border-radius: 6px; background: linear-gradient(90deg, var(--red), #B03A46); min-width: 3px; }
+.brow .n { color: var(--gray); font-variant-numeric: tabular-nums; }
+/* filtres */
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+.filters input, .filters select {
+  font: inherit; font-size: .86rem; background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; outline: none;
+}
+.filters input:focus, .filters select:focus { border-color: var(--red); }
+/* liste desktop : table */
+.table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); }
+table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--gray); font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; position: sticky; top: 0; background: var(--card); }
+td.phone { font-size: 1.02rem; font-weight: 700; letter-spacing: .02em; } /* téléphones grands et lisibles */
+tr:last-child td { border-bottom: 0; }
+.badge { display: inline-block; font-size: .68rem; font-weight: 700; border-radius: 999px; padding: 3px 9px; }
+.badge.yes { background: rgba(111,207,151,.16); color: var(--ok); }
+.badge.no { background: rgba(255,255,255,.08); color: var(--gray); }
+.rowbtn { font: inherit; font-size: .74rem; cursor: pointer; background: none; color: var(--gray); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; }
+.rowbtn:hover { color: var(--ink); border-color: var(--ink); }
+.rowbtn.on { color: var(--ok); border-color: var(--ok); }
+/* liste mobile : cartes */
+.cards { display: none; grid-template-columns: 1fr; gap: 10px; }
+.scard { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.scard .name { font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.scard .phone-big { font-size: 1.24rem; font-weight: 800; letter-spacing: .03em; margin: 6px 0 2px; }
+.scard .meta { color: var(--gray); font-size: .78rem; line-height: 1.6; }
+.scard .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+@media (max-width: 760px) { .table-wrap { display: none; } .cards { display: grid; } }
+/* pagination + actions */
+.pager { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 0; }
+.pager button { font: inherit; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+.pager button:disabled { opacity: .4; cursor: default; }
+.actions { display: flex; gap: 10px; margin: 14px 0; flex-wrap: wrap; }
+.btn.ghost { background: none; border: 1px solid var(--line); color: var(--ink); }
+/* suppression : double confirmation */
+dialog {
+  background: var(--card); color: var(--ink); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 22px; max-width: 340px; width: 90%;
+}
+dialog::backdrop { background: rgba(0,0,0,.6); }
+dialog p { color: var(--gray); font-size: .86rem; margin: 10px 0 14px; line-height: 1.5; }
+dialog input {
+  width: 100%; font: inherit; background: var(--bg); color: var(--ink);
+  border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; outline: none; margin-bottom: 14px;
+}
+dialog .danger { background: #C43B3B; }
+.err { color: var(--red); }
+.okc { color: var(--ok); }
+</style>
+</head>
+<body>
+
+<!-- Écran d'entrée du code -->
+<div id="login">
+  <h1>CongoFlow — Administration</h1>
+  <p class="muted">Zone réservée. Entre le code d'accès.</p>
+  <form id="loginForm">
+    <input type="password" id="code" autocomplete="off" autofocus placeholder="••••••••" aria-label="Code d'accès">
+    <button type="submit" id="loginBtn">Entrer</button>
+    <p class="err" id="loginErr"></p>
+  </form>
+</div>
+
+<!-- Tableau de bord -->
+<div id="dash">
+  <div class="topbar">
+    <div>
+      <h1>Inscrits</h1>
+      <p class="muted" id="grandTotal"></p>
+    </div>
+    <button class="btn ghost" id="logout">Se déconnecter</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="stTotal">–</b><span>Total inscrits</span></div>
+    <div class="stat"><b id="stToday">–</b><span>Aujourd'hui</span></div>
+    <div class="stat"><b id="stWeek">–</b><span>7 derniers jours</span></div>
+    <div class="stat"><b id="stContacted">–</b><span>Contactés</span></div>
+  </div>
+
+  <div class="charts">
+    <div class="chart"><h3>Répartition par ville</h3><div id="cityChart"></div></div>
+    <div class="chart"><h3>Inscriptions par jour (30 j)</h3><div id="dayChart"></div></div>
+  </div>
+
+  <div class="filters">
+    <input type="search" id="fq" placeholder="Rechercher nom, e-mail, téléphone…">
+    <select id="fcity"><option value="">Toutes villes</option></select>
+    <select id="fcontacted">
+      <option value="">Contactés et non</option>
+      <option value="no">Non contactés</option>
+      <option value="yes">Contactés</option>
+    </select>
+    <select id="fsort">
+      <option value="newest">Plus récents</option>
+      <option value="oldest">Plus anciens</option>
+      <option value="name">Nom A→Z</option>
+      <option value="city">Ville A→Z</option>
+    </select>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="exportCsv">Exporter en CSV</button>
+  </div>
+
+  <div class="table-wrap" id="tableWrap">
+    <table>
+      <thead><tr>
+        <th>Nom</th><th>E-mail</th><th>Téléphone</th><th>WhatsApp</th><th>Ville</th>
+        <th>Langue</th><th>Source</th><th>Contacté</th><th>Date</th><th></th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div class="cards" id="cardsList"></div>
+
+  <div class="pager">
+    <button id="prev">← Précédent</button>
+    <span class="muted" id="pageInfo"></span>
+    <button id="next">Suivant →</button>
+  </div>
+</div>
+
+<dialog id="delDialog">
+  <h2 style="margin:0">Supprimer cette inscription ?</h2>
+  <p>Pour confirmer, recopie exactement le nom : <b id="delName"></b></p>
+  <input id="delInput" autocomplete="off">
+  <div style="display:flex;gap:10px;justify-content:flex-end">
+    <button class="btn ghost" id="delCancel" style="border:1px solid var(--line)">Annuler</button>
+    <button class="btn danger" id="delConfirm">Supprimer</button>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { page: 1, total: 0, perPage: 50, rows: [], byCity: [], byDay: [] };
+  var deleting = null;
+
+  // ——— Connexion ———
+  $('loginForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var btn = $('loginBtn'); btn.disabled = true;
+    $('loginErr').textContent = '';
+    try {
+      var r = await fetch('/api/admin/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: $('code').value })
+      });
+      if (r.ok) { enterDash(); }
+      else if (r.status === 429) {
+        var d = await r.json();
+        $('loginErr').textContent = 'Trop d\u2019essais. Réessaie dans ' + Math.ceil((d.retryAfter || 900) / 60) + ' min.';
+      } else if (r.status === 401) {
+        $('loginErr').textContent = 'Code incorrect.';
+      } else {
+        $('loginErr').textContent = 'Erreur inattendue (' + r.status + ').';
+      }
+    } catch (err) {
+      $('loginErr').textContent = 'Connexion impossible. Vérifie ton réseau.';
+    }
+    btn.disabled = false;
+  });
+
+  function enterDash() {
+    $('login').style.display = 'none';
+    $('dash').classList.add('show');
+    load();
+  }
+
+  $('logout').addEventListener('click', function () {
+    // le cookie expire côté serveur via Max-Age ; on repart sur l'écran code
+    document.cookie = 'cfwl_admin=; Path=/api/admin; Max-Age=0; SameSite=Strict';
+    location.reload();
+  });
+
+  // ——— Chargement liste + stats ———
+  async function load() {
+    var qs = new URLSearchParams({
+      q: $('fq').value, city: $('fcity').value, contacted: $('fcontacted').value,
+      sort: $('fsort').value, page: state.page
+    });
+    var r = await fetch('/api/admin/signups?' + qs);
+    if (r.status === 401) { location.reload(); return; } // session expirée
+    var d = await r.json();
+    if (!d.ok) return;
+    state = Object.assign(state, d);
+    render();
+  }
+
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    return d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function render() {
+    $('grandTotal').textContent = state.grandTotal + ' inscription' + (state.grandTotal > 1 ? 's' : '');
+    // stats
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var week = Date.now() - 7 * 864e5;
+    var stToday = 0, stWeek = 0, stContacted = 0;
+    state.byDay.forEach(function (d) { var t = new Date(d.day + 'T00:00:00').getTime(); if (t >= today.getTime()) stToday += d.n; if (t >= week) stWeek += d.n; });
+    // contactés : approx via liste chargée (le total exact vient de byCity? non) → on l'obtient via un filtre
+    $('stTotal').textContent = state.grandTotal;
+    $('stToday').textContent = stToday;
+    $('stWeek').textContent = stWeek;
+    loadContactedCount();
+
+    // villes (barres)
+    var maxC = Math.max.apply(null, state.byCity.map(function (c) { return c.n; }).concat([1]));
+    $('cityChart').innerHTML = state.byCity.map(function (c) {
+      return '<div class="brow"><span class="lab">' + c.city + '</span>' +
+        '<span class="bar" style="width:' + Math.round(c.n / maxC * 100) * 3 + 'px"></span>' +
+        '<span class="n">' + c.n + '</span></div>';
+    }).join('');
+    // jours (barres)
+    var maxD = Math.max.apply(null, state.byDay.map(function (d) { return d.n; }).concat([1]));
+    $('dayChart').innerHTML = state.byDay.slice(0, 14).reverse().map(function (d) {
+      return '<div class="brow"><span class="lab">' + d.day.slice(5) + '</span>' +
+        '<span class="bar" style="width:' + Math.max(3, Math.round(d.n / maxD * 100) * 1.6) + 'px"></span>' +
+        '<span class="n">' + d.n + '</span></div>';
+    }).join('');
+
+    // table desktop
+    $('tbody').innerHTML = state.rows.map(function (r) {
+      return '<tr>' +
+        '<td>' + esc(r.name) + '</td>' +
+        '<td>' + esc(r.email) + '</td>' +
+        '<td class="phone">' + esc(r.phone) + '</td>' +
+        '<td>' + esc(r.whatsapp) + '</td>' +
+        '<td>' + esc(r.city) + '</td>' +
+        '<td>' + r.lang.toUpperCase() + '</td>' +
+        '<td>' + esc(r.source) + '</td>' +
+        '<td><span class="badge ' + (r.contacted ? 'yes' : 'no') + '">' + (r.contacted ? 'oui' : 'non') + '</span></td>' +
+        '<td>' + fmtDate(r.created_at) + '</td>' +
+        '<td><button class="rowbtn ' + (r.contacted ? 'on' : '') + '" data-toggle="' + r.id + '">' + (r.contacted ? '✓ contacté' : 'marquer contacté') + '</button> ' +
+        '<button class="rowbtn" data-copy="' + r.id + '">Copier</button> ' +
+        '<button class="rowbtn" data-del="' + r.id + '" data-name="' + esc(r.name) + '">Suppr.</button></td>' +
+        '</tr>';
+    }).join('') || '<tr><td colspan="10" class="muted" style="text-align:center;padding:24px">Aucun inscrit avec ces filtres.</td></tr>';
+
+    // cartes mobile
+    $('cardsList').innerHTML = state.rows.map(function (r) {
+      return '<div class="scard">' +
+        '<div class="name"><span>' + esc(r.name) + '</span><span class="badge ' + (r.contacted ? 'yes' : 'no') + '">' + (r.contacted ? 'contacté' : 'non contacté') + '</span></div>' +
+        '<div class="phone-big">' + esc(r.phone) + '</div>' +
+        '<div class="meta">' + esc(r.email) + '<br>WhatsApp : ' + esc(r.whatsapp) + ' · ' + esc(r.city) + ' · ' + r.lang.toUpperCase() + '<br>' + esc(r.source) + ' · ' + fmtDate(r.created_at) + '</div>' +
+        '<div class="actions">' +
+        '<button class="rowbtn ' + (r.contacted ? 'on' : '') + '" data-toggle="' + r.id + '">' + (r.contacted ? '✓ contacté' : 'marquer contacté') + '</button>' +
+        '<button class="rowbtn" data-copy="' + r.id + '">Copier</button>' +
+        '<button class="rowbtn" data-del="' + r.id + '" data-name="' + esc(r.name) + '">Supprimer</button>' +
+        '</div></div>';
+    }).join('') || '<p class="muted">Aucun inscrit avec ces filtres.</p>';
+
+    // pagination
+    var pages = Math.max(1, Math.ceil(state.total / state.perPage));
+    $('pageInfo').textContent = 'Page ' + state.page + ' / ' + pages + ' · ' + state.total + ' résultats';
+    $('prev').disabled = state.page <= 1;
+    $('next').disabled = state.page >= pages;
+
+    // villes du filtre
+    var sel = $('fcity'), cur = sel.value;
+    var cities = state.byCity.map(function (c) { return c.city; });
+    sel.innerHTML = '<option value="">Toutes villes</option>' + cities.map(function (c) {
+      return '<option ' + (c === cur ? 'selected' : '') + '>' + c + '</option>';
+    }).join('');
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  async function loadContactedCount() {
+    try {
+      var r = await fetch('/api/admin/signups?contacted=yes&page=1');
+      if (r.ok) { var d = await r.json(); if (d.ok) $('stContacted').textContent = d.total; }
+    } catch (e) {}
+  }
+
+  // ——— Actions sur les lignes ———
+  document.addEventListener('click', async function (e) {
+    var t = e.target.closest ? e.target.closest('[data-toggle],[data-copy],[data-del]') : null;
+    if (!t) return;
+    if (t.hasAttribute('data-toggle')) {
+      await fetch('/api/admin/signups', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'toggle', id: parseInt(t.getAttribute('data-toggle'), 10) })
+      });
+      load();
+    } else if (t.hasAttribute('data-copy')) {
+      var id = t.getAttribute('data-copy');
+      var row = state.rows.find(function (r) { return r.id === +id; });
+      if (row) {
+        var txt = row.name + ' · ' + row.phone + ' · ' + row.email + ' · ' + row.city;
+        try { await navigator.clipboard.writeText(txt); flash(t, 'Copié ✓'); }
+        catch (err) { prompt('Copie manuelle :', txt); }
+      }
+    } else if (t.hasAttribute('data-del')) {
+      deleting = { id: +t.getAttribute('data-del'), name: t.getAttribute('data-name') };
+      $('delName').textContent = deleting.name;
+      $('delInput').value = '';
+      $('delDialog').showModal();
+    }
+  });
+  function flash(btn, txt) {
+    var old = btn.textContent; btn.textContent = txt;
+    setTimeout(function () { btn.textContent = old; }, 1200);
+  }
+
+  $('delCancel').addEventListener('click', function () { $('delDialog').close(); deleting = null; });
+  $('delConfirm').addEventListener('click', async function () {
+    if (!deleting) return;
+    if ($('delInput').value.trim().toLowerCase() !== deleting.name.toLowerCase()) return;
+    var r = await fetch('/api/admin/signups', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'delete', id: deleting.id, name: $('delInput').value.trim() })
+    });
+    $('delDialog').close(); deleting = null;
+    load();
+  });
+
+  // ——— Filtres + pagination ———
+  var deb;
+  $('fq').addEventListener('input', function () {
+    clearTimeout(deb); deb = setTimeout(function () { state.page = 1; load(); }, 300);
+  });
+  ['fcity', 'fcontacted', 'fsort'].forEach(function (id) {
+    $(id).addEventListener('change', function () { state.page = 1; load(); });
+  });
+  $('prev').addEventListener('click', function () { if (state.page > 1) { state.page--; load(); } });
+  $('next').addEventListener('click', function () { state.page++; load(); });
+  $('exportCsv').addEventListener('click', function () { location.href = '/api/admin/export'; });
+
+  // ——— Session : au chargement, on tente un accès direct (session encore valide ?) ———
+  (async function () {
+    try {
+      var r = await fetch('/api/admin/signups?page=1');
+      if (r.ok) enterDash();
+    } catch (e) {}
+  })();
+
+  // expiration douce : toutes les 20 min on vérifie
+  setInterval(async function () {
+    if (!$('dash').classList.contains('show')) return;
+    var r = await fetch('/api/admin/signups?page=1');
+    if (r.status === 401) location.reload();
+  }, 60_000);
+})();
+</script>
+</body>
+</html>

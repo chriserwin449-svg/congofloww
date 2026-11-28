@@ -1,0 +1,14 @@
+{
+  "name": "congoflow-waitlist",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Page d'attente CongoFlow — formulaire + administration",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.0.1",
+    "better-sqlite3": "^13.2.0",
+    "postgres": "3.4.7"
+  }
+}
