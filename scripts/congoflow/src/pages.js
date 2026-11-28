@@ -203,7 +203,7 @@ export function renderActivity(root, nav, initialTab = 'notif') {
       <button class="story-bubble me ${mine.length ? 'has' : ''}" id="storyMe">
         ${mine.length
           ? `<img src="${mine[mine.length - 1].img}" alt="">`
-          : `<span class="sb-plus">${icon('plus', 22)}</span>`}
+          : `<span class="sb-plus" aria-hidden="true"></span>`}
         <span class="sb-name">${t('activity.storyMine')}</span>
       </button>
       ${others.map(st => {

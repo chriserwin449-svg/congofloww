@@ -70,10 +70,16 @@
 .story-bubble .sb-plus {
   width: 58px; height: 58px; border-radius: 50%; margin-top: -61px; position: relative;
   border: 3px solid var(--bg); background: var(--card); color: var(--red);
-  display: flex; align-items: center; justify-content: center;
-  padding: 0; /* le + est centré par flex, pas de décalage */
+  /* + dessiné en pseudo-éléments : centrage parfait garanti */
 }
-.story-bubble .sb-plus svg { display: block; margin: auto; }
+.story-bubble .sb-plus::before,
+.story-bubble .sb-plus::after {
+  content: ''; position: absolute; left: 50%; top: 50%;
+  background: var(--red); border-radius: 2px;
+  transform: translate(-50%, -50%);
+}
+.story-bubble .sb-plus::before { width: 18px; height: 2.4px; }
+.story-bubble .sb-plus::after  { width: 2.4px; height: 18px; }
 .sb-name { font-size: .68rem; color: var(--gray); font-weight: 600; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Visionneuse de storie */

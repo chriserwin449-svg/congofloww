@@ -88,39 +88,55 @@ export function renderLanding(root, opts = {}) {
 
         <div class="hero-phone-zone" aria-hidden="true">
           <div class="hero-glow"></div>
-          <!-- Téléphone réaliste : cadre métallique, îlot, boutons latéraux, vitre -->
+          <!-- Téléphone façon klapads : coque titane en couches, cerclage, îlot dynamique,
+               barre de statut, barre de nav et home indicator (mêmes proportions) -->
           <div class="hero-phone" id="heroPhone">
-            <div class="hp-side hp-vol"></div>
-            <div class="hp-side hp-pwr"></div>
-            <div class="phone-screen">
-              <div class="ph-island"><span class="ph-cam"></span></div>
-              <div class="ph-status"><span>9:41</span><span class="ph-sig">▲▲▲</span><span class="ph-batt"><i></i></span></div>
-              <div class="ph-app">
-                <div class="ph-head">
-                  <span class="ph-hello">${t('feed.greetAfternoon', { name: '' }).trim().replace(/,$/, '')}</span>
-                  <span class="ph-city">${icon('pin', 11)} Kinshasa</span>
-                </div>
-                <div class="ph-card-stack">
-                  ${posters.slice(0, 4).map((p, i) => `
-                  <div class="ph-card ${i === 0 ? 'on' : ''}" data-i="${i}">
-                    ${img('w-poster-' + p)}
-                    <div class="ph-card-shade"></div>
-                    <div class="ph-card-date"><b>28</b><span>NOV</span></div>
-                    <div class="ph-card-cap">
-                      <span class="badge-hype ph-bh">${icon('flame', 12)} ${t('common.hype')}</span>
-                      <strong>${t('landing.heroWords')[i % words.length]}</strong>
+            <i class="kp-btn kp-vol1"></i><i class="kp-btn kp-vol2"></i><i class="kp-btn kp-pwr"></i>
+            <div class="kp-frame">
+              <div class="kp-bezel">
+                <div class="phone-screen">
+                  <div class="kp-island"></div>
+                  <div class="kp-status">
+                    <span class="kp-time">9:41</span>
+                    <span class="kp-sig">
+                      <svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+                      <svg viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM2.8 6.3a7.4 7.4 0 0 1 10.4 0l-1.5 1.5a5.3 5.3 0 0 0-7.4 0zM0 3.5a11.3 11.3 0 0 1 16 0l-1.5 1.5a9.2 9.2 0 0 0-13 0z"/></svg>
+                      <svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="1.8" fill="currentColor"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".5"/></svg>
+                    </span>
+                  </div>
+                  <div class="ph-app">
+                    <div class="ph-head">
+                      <span class="ph-hello">${t('feed.greetAfternoon', { name: '' }).trim().replace(/,$/, '')}</span>
+                      <span class="ph-city">${icon('pin', 11)} Kinshasa</span>
                     </div>
-                  </div>`).join('')}
+                    <div class="ph-card-stack">
+                      ${posters.slice(0, 4).map((p, i) => `
+                      <div class="ph-card ${i === 0 ? 'on' : ''}" data-i="${i}">
+                        ${img('w-poster-' + p)}
+                        <div class="ph-card-shade"></div>
+                        <div class="ph-card-date"><b>28</b><span>NOV</span></div>
+                        <div class="ph-card-cap">
+                          <span class="badge-hype ph-bh">${icon('flame', 12)} ${t('common.hype')}</span>
+                          <strong>${t('landing.heroWords')[i % words.length]}</strong>
+                        </div>
+                      </div>`).join('')}
+                    </div>
+                    <div class="ph-actions">
+                      <button class="pha pha-x" tabindex="-1">${icon('x', 17)}</button>
+                      <button class="pha pha-undo" tabindex="-1">${icon('undo', 16)}</button>
+                      <button class="pha pha-flame" tabindex="-1">${icon('flame', 17)}</button>
+                      <button class="pha pha-heart" tabindex="-1">${icon('heart', 19)}</button>
+                    </div>
+                    <div class="kp-nav">
+                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.5 3.5 5.2"/></svg>
+                      <span class="kp-plus">+</span>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg>
+                    </div>
+                    <div class="kp-homebar"></div>
+                  </div>
                 </div>
-                <div class="ph-actions">
-                  <button class="pha pha-x" tabindex="-1">${icon('x', 17)}</button>
-                  <button class="pha pha-undo" tabindex="-1">${icon('undo', 16)}</button>
-                  <button class="pha pha-flame" tabindex="-1">${icon('flame', 17)}</button>
-                  <button class="pha pha-heart" tabindex="-1">${icon('heart', 19)}</button>
-                </div>
-                <div class="ph-stamp" id="phStamp">${t('feed.likeShort')}</div>
-                <div class="ph-fly" id="phFly">${icon('heart', 13)} ${t('feed.addedToMine')}</div>
-                <div class="ph-homebar"></div>
               </div>
             </div>
           </div>
@@ -264,26 +280,20 @@ export function renderLanding(root, opts = {}) {
       // 2) l'affiche reste visible…
       later(() => {
         if (!root.isConnected) return;
-        // 3) glisse à droite + tampon
+        // 3) glisse à droite (pas de tampon : retiré de la démo)
         phone.classList.add('demo-swipe');
-        const stamp = $('#phStamp');
-        if (stamp) { stamp.textContent = t('feed.likeShort'); stamp.classList.add('go'); }
       }, 3400);
-      // 4) cœur éclate + notification
+      // 4) cœur éclate
       later(() => {
         if (!root.isConnected) return;
         const h = phone.querySelector('.pha-heart');
         h && h.classList.add('beat');
-        $('#phFly')?.classList.add('go');
       }, 4500);
       later(() => {
         if (!root.isConnected) return;
         phone.classList.remove('demo-swipe');
-        const stamp = $('#phStamp');
-        if (stamp) stamp.classList.remove('go');
         const h = phone.querySelector('.pha-heart');
         h && h.classList.remove('beat');
-        $('#phFly')?.classList.remove('go');
         // 5) carte suivante
         phCards[pci].classList.remove('on');
         pci = (pci + 1) % phCards.length;
