@@ -109,6 +109,11 @@ export function renderLanding(root, opts = {}) {
                       <span class="ph-hello">${t('feed.greetAfternoon', { name: '' }).trim().replace(/,$/, '')}</span>
                       <span class="ph-city">${icon('pin', 11)} Kinshasa</span>
                     </div>
+                    <!-- Bannière onglets façon klapads : Ma ville | Pour toi (actif souligné) -->
+                    <div class="ph-tabs" aria-hidden="true">
+                      <span class="ph-tab-off">${t('feed.tabMyCity')}</span>
+                      <span class="ph-tab-on">${t('feed.tabForYou')}</span>
+                    </div>
                     <div class="ph-card-stack">
                       ${posters.slice(0, 4).map((p, i) => `
                       <div class="ph-card ${i === 0 ? 'on' : ''}" data-i="${i}">
@@ -118,6 +123,7 @@ export function renderLanding(root, opts = {}) {
                         <div class="ph-card-cap">
                           <span class="badge-hype ph-bh">${icon('flame', 12)} ${t('common.hype')}</span>
                           <strong>${t('landing.heroWords')[i % words.length]}</strong>
+                          <span class="ph-cap-sub">@congoflow.cd · ${t('landing.heroCaption')}</span>
                         </div>
                       </div>`).join('')}
                     </div>
@@ -142,7 +148,6 @@ export function renderLanding(root, opts = {}) {
           </div>
           <div class="hero-chip hc1">${icon('flame', 14)} ${t('common.hype')} +18%</div>
           <div class="hero-chip hc2">${icon('clock', 14)} ${t('common.tonight')}</div>
-          <div class="hero-chip hc3">${icon('bell', 14)} ${t('feed.tabNotifications')}</div>
         </div>
       </div>
     </section>

@@ -62,16 +62,18 @@
 }
 .story-bubble.seen::before, .story-bubble.me::before { background: rgba(14,14,16,.18); }
 .story-bubble.me.has::before { background: conic-gradient(var(--red), var(--amber), var(--red)); }
-.story-bubble img {
+/* Cercle intérieur (photo ou +) : centrage PAR CONSTRUCTION sur l'anneau.
+   Le ::before (ring 64px) est le 1er item flex ; le cercle 64px (58+2×3 bordure)
+   le recouvre avec un margin-top qui annule exactement ring+gap puis recentre. */
+.story-bubble img,
+.story-bubble .sb-plus {
   width: 58px; height: 58px; border-radius: 50%; object-fit: cover;
-  margin-top: -61px; border: 3px solid var(--bg); position: relative;
+  /* -69.5px : ring (64) + gap (6) - recentrage (0.5) — calé par mesure pixel :
+     centre du + exactement au centre de l'anneau */
+  margin-top: -69.5px; border: 3px solid var(--bg); position: relative; z-index: 1;
   background: var(--card);
 }
-.story-bubble .sb-plus {
-  width: 58px; height: 58px; border-radius: 50%; margin-top: -61px; position: relative;
-  border: 3px solid var(--bg); background: var(--card); color: var(--red);
-  /* + dessiné en pseudo-éléments : centrage parfait garanti */
-}
+.story-bubble .sb-plus { color: var(--red); }
 .story-bubble .sb-plus::before,
 .story-bubble .sb-plus::after {
   content: ''; position: absolute; left: 50%; top: 50%;

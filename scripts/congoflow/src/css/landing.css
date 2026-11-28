@@ -156,8 +156,20 @@
 
 /* contenu de l'app dans le téléphone */
 .ph-app { position: absolute; inset: 0; padding: 11% 5.2% 4.6%; display: flex; flex-direction: column; }
-.ph-head { display: flex; justify-content: space-between; align-items: center; font-size: .56rem; font-weight: 700; color: var(--gray2); padding: 2px 4px 8px; }
+.ph-head { display: flex; justify-content: space-between; align-items: center; font-size: .56rem; font-weight: 700; color: var(--gray2); padding: 2px 4px 6px; }
 .ph-city { display: inline-flex; align-items: center; gap: 3px; color: var(--red); }
+/* Bannière onglets façon klapads : Ma ville | Pour toi (actif blanc, gras, souligné) */
+.ph-tabs {
+  display: flex; justify-content: center; align-items: center; gap: 14px;
+  padding: 0 4px 7px; font-size: .58rem; font-weight: 600;
+}
+.ph-tab-off { color: rgba(14,14,16,.5); }
+.ph-tab-on {
+  color: var(--ink); font-weight: 800;
+  border-bottom: 2px solid var(--red); padding-bottom: 3px;
+}
+/* Légende façon klapads sous le titre de la carte */
+.ph-cap-sub { color: rgba(255,255,255,.92); font-size: .52rem; font-weight: 600; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
 .ph-card-stack { position: relative; flex: 1; min-height: 0; }
 .ph-card {
   position: absolute; inset: 0; opacity: 0; transform: scale(.94) translateY(8px);
@@ -225,7 +237,6 @@
 .hc1 { top: 8%; right: 2%; animation-delay: .9s; }
 .hc2 { bottom: 22%; left: 0; animation-delay: .3s; color: #A3640F; }
 .hc2 svg { color: #D98A2B; }
-.hc3 { bottom: 6%; right: 8%; animation-delay: 1.5s; }
 @keyframes chip-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -9px; } }
 @media (max-width: 560px) {
   /* 73vw : la bounding box avec rotation (3°+animation ≤6°) reste < 90% du viewport.

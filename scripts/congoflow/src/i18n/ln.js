@@ -72,6 +72,7 @@ export default {
     heroCta: 'Banda sikoyo',
     heroCta2: 'Talá ndenge ezali kosala',
     heroNote: 'Ya boboto · Nzela ya moke · Ponama na minute moko',
+    heroCaption: 'Ville na yo ezali kobeta sikoyo',
     manifesto: 'Butu nyonso, eloko esalemaka na ville na yo. CongoFlow elakisaka yo yambo ya banso.',
     pillars: [
       { title: 'Monkása', text: 'Swipe moko, mokambo ekokó ya yo.' },

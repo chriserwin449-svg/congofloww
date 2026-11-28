@@ -597,8 +597,20 @@ button.tag-chip:active { transform: scale(.94); }
 
 /* contenu de l'app dans le téléphone */
 .ph-app { position: absolute; inset: 0; padding: 11% 5.2% 4.6%; display: flex; flex-direction: column; }
-.ph-head { display: flex; justify-content: space-between; align-items: center; font-size: .56rem; font-weight: 700; color: var(--gray2); padding: 2px 4px 8px; }
+.ph-head { display: flex; justify-content: space-between; align-items: center; font-size: .56rem; font-weight: 700; color: var(--gray2); padding: 2px 4px 6px; }
 .ph-city { display: inline-flex; align-items: center; gap: 3px; color: var(--red); }
+/* Bannière onglets façon klapads : Ma ville | Pour toi (actif blanc, gras, souligné) */
+.ph-tabs {
+  display: flex; justify-content: center; align-items: center; gap: 14px;
+  padding: 0 4px 7px; font-size: .58rem; font-weight: 600;
+}
+.ph-tab-off { color: rgba(14,14,16,.5); }
+.ph-tab-on {
+  color: var(--ink); font-weight: 800;
+  border-bottom: 2px solid var(--red); padding-bottom: 3px;
+}
+/* Légende façon klapads sous le titre de la carte */
+.ph-cap-sub { color: rgba(255,255,255,.92); font-size: .52rem; font-weight: 600; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
 .ph-card-stack { position: relative; flex: 1; min-height: 0; }
 .ph-card {
   position: absolute; inset: 0; opacity: 0; transform: scale(.94) translateY(8px);
@@ -666,7 +678,6 @@ button.tag-chip:active { transform: scale(.94); }
 .hc1 { top: 8%; right: 2%; animation-delay: .9s; }
 .hc2 { bottom: 22%; left: 0; animation-delay: .3s; color: #A3640F; }
 .hc2 svg { color: #D98A2B; }
-.hc3 { bottom: 6%; right: 8%; animation-delay: 1.5s; }
 @keyframes chip-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -9px; } }
 @media (max-width: 560px) {
   /* 73vw : la bounding box avec rotation (3°+animation ≤6°) reste < 90% du viewport.
@@ -1039,7 +1050,9 @@ button.tag-chip:active { transform: scale(.94); }
 .feed-head { text-align: center; margin-bottom: 2px; }
 .feed-greet { color: var(--red); font-weight: 600; letter-spacing: .02em; font-size: .8rem; }
 .feed-title { font-size: 1.25rem; }
-/* Mobile/tablette : le fil occupe EXACTEMENT l'écran (aucun scroll, aucun chevauchement) */
+/* Mobile/tablette : le fil occupe EXACTEMENT l'écran (aucun scroll, aucun chevauchement).
+   Sur téléphone on ne trouve QUE les cartes d'événements (pas de colonnes latérales). */
+.feed-cols { display: block; }
 @media (max-width: 1099px) {
   .feed-page {
     height: calc(100dvh - 68px - 128px - env(safe-area-inset-bottom));
@@ -1048,6 +1061,7 @@ button.tag-chip:active { transform: scale(.94); }
   .feed-head { display: flex; align-items: baseline; justify-content: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
   .feed-greet { font-size: .78rem; }
   .feed-title { font-size: 1.15rem; }
+  .feed-cols { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; } /* transmet la hauteur flex à fc-center */
   .fc-center { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .fc-center .tabs { flex-shrink: 0; margin-bottom: 8px; }
   .cat-row { flex-shrink: 0; }
@@ -1056,12 +1070,17 @@ button.tag-chip:active { transform: scale(.94); }
 }
 
 /* ——— 3 colonnes (desktop ≥1100px) ——— */
-.feed-cols { display: block; }
-/* mobile/tablette : les colonnes latérales n'existent pas (leurs fonctions sont
-   dans l'en-tête (ville), les pastilles cat-row (filtres) et la page recherche (tendances) */
+/* mobile/tablette : les colonnes latérales n'existent pas — sur téléphone on ne
+   trouve QUE les cartes d'événements (filtres et tendances restent sur ordi) */
 .fc-left, .fc-right { display: none; }
 @media (min-width: 1100px) {
-  .feed-cols { display: grid; grid-template-columns: 280px minmax(440px, 520px) 280px; gap: 22px; justify-content: center; align-items: start; }
+  /* colonne gauche resserrée à gauche + grand écart avec la pile de cartes
+     (max-width : la pile ne s'étire pas jusqu'aux cellules) */
+  .feed-cols {
+    display: grid;
+    grid-template-columns: minmax(200px, 250px) minmax(420px, 480px) minmax(200px, 250px);
+    gap: 56px; justify-content: center; align-items: start;
+  }
   .fc-left, .fc-right { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 14px; }
 }
 .fc-center { min-width: 0; }
@@ -1161,18 +1180,19 @@ button.tag-chip:active { transform: scale(.94); }
 /* ——— Zone de swipe + fond ambiant ——— */
 .swipe-zone {
   position: relative;
-  /* hauteur : tout l'écran disponible moins en-tête, dock, boutons, onglets */
-  height: calc(100dvh - 68px - 128px - env(safe-area-inset-bottom) - 150px);
-  min-height: min(56dvh, 380px);
-  max-height: 640px;
+  /* hauteur : tout l'écran disponible moins en-tête, dock, boutons, onglets.
+     Cartes allongées façon Tinder : la pile prend plus de hauteur. */
+  height: calc(100dvh - 68px - 108px - env(safe-area-inset-bottom) - 96px);
+  min-height: min(62dvh, 460px);
+  max-height: 780px;
   touch-action: pan-y;
-  margin: 0 auto;
+  margin: 26px auto 0;   /* décolle les cartes de la barre d'onglets */
   border-radius: var(--r-lg);
 }
-@media (min-width: 1100px) { .swipe-zone { max-height: 680px; } }
+@media (min-width: 1100px) { .swipe-zone { max-height: 820px; } }
 /* écrans peu hauts : la carte rétrécit plutôt que déborder */
-@media (max-height: 740px) { .swipe-zone { min-height: 300px; height: calc(100dvh - 68px - 118px - 118px); } }
-@media (max-height: 620px) { .swipe-zone { min-height: 260px; height: calc(100dvh - 68px - 108px - 108px); } }
+@media (max-height: 740px) { .swipe-zone { min-height: 300px; height: calc(100dvh - 68px - 118px - 118px); margin-top: 16px; } }
+@media (max-height: 620px) { .swipe-zone { min-height: 260px; height: calc(100dvh - 68px - 108px - 108px); margin-top: 12px; } }
 
 /* halo par défaut (si l'image n'est pas chargée) */
 .ambient-glow {
@@ -1420,16 +1440,33 @@ button.tag-chip:active { transform: scale(.94); }
 }
 
 /* ——— Ajustement final de la zone de swipe (APRÈS la définition de base : ces règles gagnent) ———
-   Mobile : la carte prend tout l'espace restant (jamais de scroll, jamais de chevauchement). */
+   Mobile : la carte prend tout l'espace restant (jamais de scroll, jamais de chevauchement).
+   Largeur limitée façon Tinder : sur tablette paysage la carte reste verticale et centrée. */
 @media (max-width: 1099px) {
-  .swipe-zone { flex: 1 1 0; height: auto; min-height: 170px; max-height: none; width: 100%; align-self: stretch; }
+  .swipe-zone { flex: 1 1 0; height: auto; min-height: 240px; max-height: none; width: 100%; max-width: 520px; margin: 18px auto 0; align-self: center; }
+  .ambient-glow { left: 50%; right: auto; transform: translateX(-50%); }
 }
-/* Desktop : la colonne centrale a une hauteur fixe → les boutons restent au-dessus du dock */
+/* Desktop : cartes ALLONGÉES façon Tinder — la colonne centrale occupe presque
+   tout l'écran et la pile de cartes prend le maximum de hauteur disponible.
+   132px de marge : onglets + espace + boutons (52) + hint restent AU-DESSUS du dock. */
 @media (min-width: 1100px) {
-  .fc-center { height: calc(100dvh - 68px - 140px); display: flex; flex-direction: column; }
-  .fc-center .tabs { flex-shrink: 0; margin-bottom: 8px; }
-  .swipe-zone { flex: 1 1 0; height: auto; min-height: 240px; max-height: none; width: 100%; }
-  .feed-actions, .kbd-hint { flex-shrink: 0; }
+  .fc-center { height: calc(100dvh - 68px - 132px); display: flex; flex-direction: column; }
+  .fc-center .tabs { flex-shrink: 0; margin-bottom: 4px; }
+  .swipe-zone { flex: 1 1 0; height: auto; min-height: 380px; max-height: none; width: 100%; margin-top: 22px; }
+  .feed-actions { flex-shrink: 0; margin-top: 14px; }
+  .kbd-hint { flex-shrink: 0; margin-top: 8px; }
+}
+/* écrans desktop peu hauts (≤800px) : réduire pour ne pas chevaucher le dock */
+@media (min-width: 1100px) and (max-height: 800px) {
+  .fc-center { height: calc(100dvh - 68px - 150px); }
+  .swipe-zone { min-height: 260px; margin-top: 14px; }
+  .kbd-hint { display: none !important; }
+}
+/* écrans desktop très bas (≤660px) : la carte se réduit encore, boutons collés au dock */
+@media (min-width: 1100px) and (max-height: 660px) {
+  .fc-center { height: calc(100dvh - 68px - 168px); }
+  .swipe-zone { min-height: 200px; margin-top: 10px; }
+  .feed-actions { margin-top: 8px; }
 }
 
 /* ============================================================
@@ -1570,16 +1607,18 @@ button.tag-chip:active { transform: scale(.94); }
 }
 .story-bubble.seen::before, .story-bubble.me::before { background: rgba(14,14,16,.18); }
 .story-bubble.me.has::before { background: conic-gradient(var(--red), var(--amber), var(--red)); }
-.story-bubble img {
+/* Cercle intérieur (photo ou +) : centrage PAR CONSTRUCTION sur l'anneau.
+   Le ::before (ring 64px) est le 1er item flex ; le cercle 64px (58+2×3 bordure)
+   le recouvre avec un margin-top qui annule exactement ring+gap puis recentre. */
+.story-bubble img,
+.story-bubble .sb-plus {
   width: 58px; height: 58px; border-radius: 50%; object-fit: cover;
-  margin-top: -61px; border: 3px solid var(--bg); position: relative;
+  /* -69.5px : ring (64) + gap (6) - recentrage (0.5) — calé par mesure pixel :
+     centre du + exactement au centre de l'anneau */
+  margin-top: -69.5px; border: 3px solid var(--bg); position: relative; z-index: 1;
   background: var(--card);
 }
-.story-bubble .sb-plus {
-  width: 58px; height: 58px; border-radius: 50%; margin-top: -61px; position: relative;
-  border: 3px solid var(--bg); background: var(--card); color: var(--red);
-  /* + dessiné en pseudo-éléments : centrage parfait garanti */
-}
+.story-bubble .sb-plus { color: var(--red); }
 .story-bubble .sb-plus::before,
 .story-bubble .sb-plus::after {
   content: ''; position: absolute; left: 50%; top: 50%;
@@ -2122,6 +2161,7 @@ const I18N ={
     heroCta: 'Commencer maintenant',
     heroCta2: 'Voir comment ça marche',
     heroNote: 'Gratuit · Sans engagement · Prêt en 1 minute',
+    heroCaption: 'Ta ville bouge chaque soir',
     // Manifeste
     manifesto: 'Chaque soir, il se passe quelque chose dans ta ville. CongoFlow te le montre avant tout le monde.',
     pillars: [
@@ -2841,6 +2881,7 @@ const I18N_EN ={
     heroCta: 'Start now',
     heroCta2: 'See how it works',
     heroNote: 'Free · No commitment · Ready in 1 minute',
+    heroCaption: 'Your city moves every night',
     manifesto: 'Every evening, something happens in your city. CongoFlow shows it to you before anyone else.',
     pillars: [
       { title: 'Discover', text: 'One swipe, and the event is yours.' },
@@ -3509,6 +3550,7 @@ const I18N_LN ={
     heroCta: 'Banda sikoyo',
     heroCta2: 'Talá ndenge ezali kosala',
     heroNote: 'Ya boboto · Nzela ya moke · Ponama na minute moko',
+    heroCaption: 'Ville na yo ezali kobeta sikoyo',
     manifesto: 'Butu nyonso, eloko esalemaka na ville na yo. CongoFlow elakisaka yo yambo ya banso.',
     pillars: [
       { title: 'Monkása', text: 'Swipe moko, mokambo ekokó ya yo.' },
@@ -4987,6 +5029,11 @@ function renderLanding(root, opts = {}) {
                       <span class="ph-hello">${t('feed.greetAfternoon', { name: '' }).trim().replace(/,$/, '')}</span>
                       <span class="ph-city">${icon('pin', 11)} Kinshasa</span>
                     </div>
+                    <!-- Bannière onglets façon klapads : Ma ville | Pour toi (actif souligné) -->
+                    <div class="ph-tabs" aria-hidden="true">
+                      <span class="ph-tab-off">${t('feed.tabMyCity')}</span>
+                      <span class="ph-tab-on">${t('feed.tabForYou')}</span>
+                    </div>
                     <div class="ph-card-stack">
                       ${posters.slice(0, 4).map((p, i) => `
                       <div class="ph-card ${i === 0 ? 'on' : ''}" data-i="${i}">
@@ -4996,6 +5043,7 @@ function renderLanding(root, opts = {}) {
                         <div class="ph-card-cap">
                           <span class="badge-hype ph-bh">${icon('flame', 12)} ${t('common.hype')}</span>
                           <strong>${t('landing.heroWords')[i % words.length]}</strong>
+                          <span class="ph-cap-sub">@congoflow.cd · ${t('landing.heroCaption')}</span>
                         </div>
                       </div>`).join('')}
                     </div>
@@ -5020,7 +5068,6 @@ function renderLanding(root, opts = {}) {
           </div>
           <div class="hero-chip hc1">${icon('flame', 14)} ${t('common.hype')} +18%</div>
           <div class="hero-chip hc2">${icon('clock', 14)} ${t('common.tonight')}</div>
-          <div class="hero-chip hc3">${icon('bell', 14)} ${t('feed.tabNotifications')}</div>
         </div>
       </div>
     </section>
@@ -8196,13 +8243,13 @@ function renderShell() {
   const old = document.getElementById('appHeader'), oldb = document.getElementById('appNav');
   old?.remove(); oldb?.remove();
 
-  // En-tête : logo + ville | recherche (centre, desktop) | langue + avatar
+  // En-tête : logo | recherche (centre, desktop) | langue + avatar
+  // (le changement de ville reste dans Paramètres → Changer de ville)
   const header = document.createElement('header');
   header.className = 'app-header';
   header.id = 'appHeader';
   header.innerHTML = `
     <a href="#/app/feed" class="ah-logo" aria-label="CongoFlow">${LOGO_RED}</a>
-    <button class="ah-city" id="ahCity" aria-label="${t('loc.changeCity')}">${icon('pin', 14)} <span>${s.user.city || 'Kinshasa'}</span> ${icon('chevD', 12)}</button>
     <button class="ah-search" id="ahSearch" aria-label="${t('common.search')}">
       ${icon('search', 16)}
       <span>${t('nav.searchPlaceholder')}</span>
@@ -8243,8 +8290,6 @@ function renderShell() {
 
   // Recherche centrale → page recherche
   header.querySelector('#ahSearch').addEventListener('click', () => { location.hash = '#/app/search'; });
-  // Sélecteur de ville (en-tête)
-  header.querySelector('#ahCity').addEventListener('click', () => cityPickerSheet(() => router()));
 
   renderLangPicker(header.querySelector('#langApp'), () => router());
 

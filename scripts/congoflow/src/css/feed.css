@@ -6,7 +6,9 @@
 .feed-head { text-align: center; margin-bottom: 2px; }
 .feed-greet { color: var(--red); font-weight: 600; letter-spacing: .02em; font-size: .8rem; }
 .feed-title { font-size: 1.25rem; }
-/* Mobile/tablette : le fil occupe EXACTEMENT l'écran (aucun scroll, aucun chevauchement) */
+/* Mobile/tablette : le fil occupe EXACTEMENT l'écran (aucun scroll, aucun chevauchement).
+   Sur téléphone on ne trouve QUE les cartes d'événements (pas de colonnes latérales). */
+.feed-cols { display: block; }
 @media (max-width: 1099px) {
   .feed-page {
     height: calc(100dvh - 68px - 128px - env(safe-area-inset-bottom));
@@ -15,6 +17,7 @@
   .feed-head { display: flex; align-items: baseline; justify-content: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
   .feed-greet { font-size: .78rem; }
   .feed-title { font-size: 1.15rem; }
+  .feed-cols { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; } /* transmet la hauteur flex à fc-center */
   .fc-center { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .fc-center .tabs { flex-shrink: 0; margin-bottom: 8px; }
   .cat-row { flex-shrink: 0; }
@@ -23,12 +26,17 @@
 }
 
 /* ——— 3 colonnes (desktop ≥1100px) ——— */
-.feed-cols { display: block; }
-/* mobile/tablette : les colonnes latérales n'existent pas (leurs fonctions sont
-   dans l'en-tête (ville), les pastilles cat-row (filtres) et la page recherche (tendances) */
+/* mobile/tablette : les colonnes latérales n'existent pas — sur téléphone on ne
+   trouve QUE les cartes d'événements (filtres et tendances restent sur ordi) */
 .fc-left, .fc-right { display: none; }
 @media (min-width: 1100px) {
-  .feed-cols { display: grid; grid-template-columns: 280px minmax(440px, 520px) 280px; gap: 22px; justify-content: center; align-items: start; }
+  /* colonne gauche resserrée à gauche + grand écart avec la pile de cartes
+     (max-width : la pile ne s'étire pas jusqu'aux cellules) */
+  .feed-cols {
+    display: grid;
+    grid-template-columns: minmax(200px, 250px) minmax(420px, 480px) minmax(200px, 250px);
+    gap: 56px; justify-content: center; align-items: start;
+  }
   .fc-left, .fc-right { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 14px; }
 }
 .fc-center { min-width: 0; }
@@ -128,18 +136,19 @@
 /* ——— Zone de swipe + fond ambiant ——— */
 .swipe-zone {
   position: relative;
-  /* hauteur : tout l'écran disponible moins en-tête, dock, boutons, onglets */
-  height: calc(100dvh - 68px - 128px - env(safe-area-inset-bottom) - 150px);
-  min-height: min(56dvh, 380px);
-  max-height: 640px;
+  /* hauteur : tout l'écran disponible moins en-tête, dock, boutons, onglets.
+     Cartes allongées façon Tinder : la pile prend plus de hauteur. */
+  height: calc(100dvh - 68px - 108px - env(safe-area-inset-bottom) - 96px);
+  min-height: min(62dvh, 460px);
+  max-height: 780px;
   touch-action: pan-y;
-  margin: 0 auto;
+  margin: 26px auto 0;   /* décolle les cartes de la barre d'onglets */
   border-radius: var(--r-lg);
 }
-@media (min-width: 1100px) { .swipe-zone { max-height: 680px; } }
+@media (min-width: 1100px) { .swipe-zone { max-height: 820px; } }
 /* écrans peu hauts : la carte rétrécit plutôt que déborder */
-@media (max-height: 740px) { .swipe-zone { min-height: 300px; height: calc(100dvh - 68px - 118px - 118px); } }
-@media (max-height: 620px) { .swipe-zone { min-height: 260px; height: calc(100dvh - 68px - 108px - 108px); } }
+@media (max-height: 740px) { .swipe-zone { min-height: 300px; height: calc(100dvh - 68px - 118px - 118px); margin-top: 16px; } }
+@media (max-height: 620px) { .swipe-zone { min-height: 260px; height: calc(100dvh - 68px - 108px - 108px); margin-top: 12px; } }
 
 /* halo par défaut (si l'image n'est pas chargée) */
 .ambient-glow {
@@ -387,14 +396,31 @@
 }
 
 /* ——— Ajustement final de la zone de swipe (APRÈS la définition de base : ces règles gagnent) ———
-   Mobile : la carte prend tout l'espace restant (jamais de scroll, jamais de chevauchement). */
+   Mobile : la carte prend tout l'espace restant (jamais de scroll, jamais de chevauchement).
+   Largeur limitée façon Tinder : sur tablette paysage la carte reste verticale et centrée. */
 @media (max-width: 1099px) {
-  .swipe-zone { flex: 1 1 0; height: auto; min-height: 170px; max-height: none; width: 100%; align-self: stretch; }
+  .swipe-zone { flex: 1 1 0; height: auto; min-height: 240px; max-height: none; width: 100%; max-width: 520px; margin: 18px auto 0; align-self: center; }
+  .ambient-glow { left: 50%; right: auto; transform: translateX(-50%); }
 }
-/* Desktop : la colonne centrale a une hauteur fixe → les boutons restent au-dessus du dock */
+/* Desktop : cartes ALLONGÉES façon Tinder — la colonne centrale occupe presque
+   tout l'écran et la pile de cartes prend le maximum de hauteur disponible.
+   132px de marge : onglets + espace + boutons (52) + hint restent AU-DESSUS du dock. */
 @media (min-width: 1100px) {
-  .fc-center { height: calc(100dvh - 68px - 140px); display: flex; flex-direction: column; }
-  .fc-center .tabs { flex-shrink: 0; margin-bottom: 8px; }
-  .swipe-zone { flex: 1 1 0; height: auto; min-height: 240px; max-height: none; width: 100%; }
-  .feed-actions, .kbd-hint { flex-shrink: 0; }
+  .fc-center { height: calc(100dvh - 68px - 132px); display: flex; flex-direction: column; }
+  .fc-center .tabs { flex-shrink: 0; margin-bottom: 4px; }
+  .swipe-zone { flex: 1 1 0; height: auto; min-height: 380px; max-height: none; width: 100%; margin-top: 22px; }
+  .feed-actions { flex-shrink: 0; margin-top: 14px; }
+  .kbd-hint { flex-shrink: 0; margin-top: 8px; }
+}
+/* écrans desktop peu hauts (≤800px) : réduire pour ne pas chevaucher le dock */
+@media (min-width: 1100px) and (max-height: 800px) {
+  .fc-center { height: calc(100dvh - 68px - 150px); }
+  .swipe-zone { min-height: 260px; margin-top: 14px; }
+  .kbd-hint { display: none !important; }
+}
+/* écrans desktop très bas (≤660px) : la carte se réduit encore, boutons collés au dock */
+@media (min-width: 1100px) and (max-height: 660px) {
+  .fc-center { height: calc(100dvh - 68px - 168px); }
+  .swipe-zone { min-height: 200px; margin-top: 10px; }
+  .feed-actions { margin-top: 8px; }
 }

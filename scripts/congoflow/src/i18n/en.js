@@ -71,6 +71,7 @@ export default {
     heroCta: 'Start now',
     heroCta2: 'See how it works',
     heroNote: 'Free · No commitment · Ready in 1 minute',
+    heroCaption: 'Your city moves every night',
     manifesto: 'Every evening, something happens in your city. CongoFlow shows it to you before anyone else.',
     pillars: [
       { title: 'Discover', text: 'One swipe, and the event is yours.' },

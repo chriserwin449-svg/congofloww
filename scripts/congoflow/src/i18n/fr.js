@@ -77,6 +77,7 @@ export default {
     heroCta: 'Commencer maintenant',
     heroCta2: 'Voir comment ça marche',
     heroNote: 'Gratuit · Sans engagement · Prêt en 1 minute',
+    heroCaption: 'Ta ville bouge chaque soir',
     // Manifeste
     manifesto: 'Chaque soir, il se passe quelque chose dans ta ville. CongoFlow te le montre avant tout le monde.',
     pillars: [

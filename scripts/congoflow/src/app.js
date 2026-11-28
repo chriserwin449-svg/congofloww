@@ -124,13 +124,13 @@ function renderShell() {
   const old = document.getElementById('appHeader'), oldb = document.getElementById('appNav');
   old?.remove(); oldb?.remove();
 
-  // En-tête : logo + ville | recherche (centre, desktop) | langue + avatar
+  // En-tête : logo | recherche (centre, desktop) | langue + avatar
+  // (le changement de ville reste dans Paramètres → Changer de ville)
   const header = document.createElement('header');
   header.className = 'app-header';
   header.id = 'appHeader';
   header.innerHTML = `
     <a href="#/app/feed" class="ah-logo" aria-label="CongoFlow">${LOGO_RED}</a>
-    <button class="ah-city" id="ahCity" aria-label="${t('loc.changeCity')}">${icon('pin', 14)} <span>${s.user.city || 'Kinshasa'}</span> ${icon('chevD', 12)}</button>
     <button class="ah-search" id="ahSearch" aria-label="${t('common.search')}">
       ${icon('search', 16)}
       <span>${t('nav.searchPlaceholder')}</span>
@@ -171,8 +171,6 @@ function renderShell() {
 
   // Recherche centrale → page recherche
   header.querySelector('#ahSearch').addEventListener('click', () => { location.hash = '#/app/search'; });
-  // Sélecteur de ville (en-tête)
-  header.querySelector('#ahCity').addEventListener('click', () => cityPickerSheet(() => router()));
 
   renderLangPicker(header.querySelector('#langApp'), () => router());
 
