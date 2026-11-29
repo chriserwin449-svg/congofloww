@@ -67,14 +67,14 @@ module.exports = async function handler(req, res) {
     const list = await db.unsafe(`SELECT id, name, email, phone, whatsapp, city, lang, source, contacted, created_at
       FROM signups ${whereSql} ORDER BY ${order} LIMIT ${perPage} OFFSET ${(page - 1) * perPage}`, params);
     const [{ total }] = await db.unsafe(`SELECT count(*)::int AS total FROM signups ${whereSql}`, params);
-    const byCity = await db`SELECT city, count(*)::int AS n FROM signups GROUP BY city ORDER BY n DESC`;
+    const byLang = await db`SELECT lang, count(*)::int AS n FROM signups GROUP BY lang ORDER BY n DESC`;
     const byDay = await db`SELECT to_char(date_trunc('day', created_at), 'YYYY-MM-DD') AS day, count(*)::int AS n
       FROM signups GROUP BY 1 ORDER BY 1 DESC LIMIT 30`;
     const [{ total: grandTotal }] = await db`SELECT count(*)::int AS total FROM signups`;
 
     return res.status(200).json({
       ok: true, page, perPage, total, grandTotal,
-      rows: list, byCity, byDay,
+      rows: list, byLang, byDay,
     });
   } catch (e) {
     console.error('[admin/signups]', e && e.message);

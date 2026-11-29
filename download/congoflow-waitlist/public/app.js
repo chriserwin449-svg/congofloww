@@ -1,5 +1,5 @@
-// CongoFlow Waitlist — logique de la page publique
-// i18n, grille de points interactive, validation navigateur, envoi avec reprises.
+// CongoFlow Waitlist — logique de la page (simple) :
+// textes i18n, points d'arrière-plan, validation, envoi avec reprises, remerciement.
 (function () {
   'use strict';
   var STR = (typeof I18N !== 'undefined') ? I18N : {};
@@ -28,35 +28,17 @@
     $('name').placeholder = T.namePh;
     $('emailLabel').textContent = T.emailLabel;
     $('email').placeholder = T.emailPh;
-    $('phoneLabel').textContent = T.phoneLabel;
-    $('sameWhatsappLabel').textContent = T.whatsappSame;
     $('whatsappLabel').textContent = T.whatsappLabel;
-    $('cityLabel').textContent = T.cityLabel;
-    $('cityPlaceholder').textContent = T.cityPlaceholder;
-    $('consentLabel').innerHTML = '';
-    $('consentLabel').append(T.consent + ' ');
-    var a = document.createElement('a'); a.href = '/privacy.html'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = T.privacy;
-    $('consentLabel').append(a);
+    $('whatsapp').placeholder = T.whatsappPh;
     $('ctaLabel').textContent = T.cta;
+    $('privacyNote').innerHTML = '';
+    $('privacyNote').append(T.privacyNote + ' ');
+    var a = document.createElement('a'); a.href = '/privacy.html'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = T.privacy;
+    $('privacyNote').append(a);
+    $('privacyLink').textContent = T.privacy;
     $('adminLink').textContent = T.admin;
     document.title = T.titleA + ' ' + T.titleB + ' ' + T.titleAccent + ' ' + T.titleC;
   }
-
-  // ——— Indicatifs (préférence +243, triés) ———
-  var DIALS = ['+243', '+242', '+244', '+250', '+255', '+257', '+237', '+225', '+221', '+33', '+32', '+1', '+44'];
-  var dialEl = $('dial');
-  DIALS.forEach(function (d) {
-    var o = document.createElement('option');
-    o.value = d; o.textContent = d; if (d === '+243') o.selected = true;
-    dialEl.appendChild(o);
-  });
-
-  // ——— Villes ———
-  var citySel = $('city');
-  T.cities.forEach(function (c) {
-    var o = document.createElement('option'); o.value = c; o.textContent = c;
-    citySel.appendChild(o);
-  });
 
   // ——— Sélecteur de langue ———
   var langsEl = $('langs');
@@ -77,39 +59,25 @@
     });
   }
 
-  // ——— WhatsApp différent ? ———
-  $('sameWhatsapp').addEventListener('change', function () {
-    $('waField').hidden = this.checked;
-    if (this.checked) { $('whatsapp').value = ''; }
-  });
-
   // ——— Validation navigateur (le serveur revalide tout) ———
   function setErr(id, msg) {
     var el = $(id); if (!el) return;
     el.textContent = msg || '';
-    var input = id.replace('err-', '');
-    var field = $(input);
+    var field = $(id.replace('err-', ''));
     if (field) { field.classList.toggle('invalid', !!msg); if (msg) field.focus({ preventScroll: true }); }
   }
   function validEmailLocal(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }
-  function validPhoneLocal(v) { return v.replace(/[^0-9]/g, '').length >= 6; }
+  function validPhoneLocal(v) { return v.replace(/[^0-9]/g, '').length >= 8; }
 
   function validateAll() {
     var ok = true;
     if ($('name').value.trim().length < 2) { setErr('err-name', T.errors.nameRequired); ok = false; } else setErr('err-name');
     if (!validEmailLocal($('email').value)) { setErr('err-email', T.errors.emailInvalid); ok = false; } else setErr('err-email');
-    if (!validPhoneLocal($('phone').value)) { setErr('err-phone', T.errors.phoneInvalid); ok = false; } else setErr('err-phone');
-    if (!$('sameWhatsapp').checked && !validPhoneLocal($('whatsapp').value)) { setErr('err-whatsapp', T.errors.phoneInvalid); ok = false; } else setErr('err-whatsapp');
-    if (!$('city').value) { setErr('err-city', T.errors.cityRequired); ok = false; } else setErr('err-city');
-    if (!$('consent').checked) {
-      setErr('err-consent', T.errors.consentRequired);
-      $('consentWrap').classList.add('invalid');
-      ok = false;
-    } else { setErr('err-consent'); $('consentWrap').classList.remove('invalid'); }
+    if (!validPhoneLocal($('whatsapp').value)) { setErr('err-whatsapp', T.errors.phoneInvalid); ok = false; } else setErr('err-whatsapp');
     return ok;
   }
 
-  // ——— Source (utm_source / ref), conservée pendant la visite ———
+  // ——— Source (utm_source / ref) ———
   function getSource() {
     try {
       var u = new URL(location.href);
@@ -120,7 +88,7 @@
     } catch (e) { return 'direct'; }
   }
 
-  // identifiant appareil anonyme (rate-limit serveur), pas un traceur : aléatoire
+  // identifiant appareil anonyme (rate-limit serveur), pas un traceur
   function deviceId() {
     try {
       var d = sessionStorage.getItem('cfwl_dev');
@@ -142,6 +110,17 @@
     }
   }
 
+  function showError(msg) {
+    setSending(false);
+    var el = $('err-global');
+    if (!el) {
+      el = document.createElement('p'); el.id = 'err-global';
+      el.className = 'form-err'; el.style.textAlign = 'center';
+      $('cta').after(el);
+    }
+    el.textContent = msg || '';
+  }
+
   async function submitForm(ev) {
     ev.preventDefault();
     if (sending) return;
@@ -150,16 +129,11 @@
     var payload = {
       name: $('name').value.trim(),
       email: $('email').value.trim(),
-      dial: dialEl.value,
-      phone: $('phone').value.trim(),
-      sameWhatsapp: $('sameWhatsapp').checked,
-      whatsapp: $('sameWhatsapp').checked ? undefined : $('whatsapp').value.trim(),
-      city: citySel.value,
+      whatsapp: $('whatsapp').value.trim(),   // indicatif +243 ajouté côté serveur si absent
       lang: lang,
       source: getSource(),
       device: deviceId(),
       website: $('form').querySelector('[name=website]').value, // honeypot
-      consent: true,
     };
 
     setSending(true);
@@ -167,11 +141,9 @@
     var slowTimer = setTimeout(function () { $('slowNote').textContent = T.errors.slow; $('slowNote').classList.add('show'); }, 4000);
 
     var delays = [800, 1600, 3200];
-    var lastErr = null;
     for (var attempt = 0; attempt <= 3; attempt++) {
       try {
-        var online = navigator.onLine;
-        if (!online) throw { offline: true };
+        if (!navigator.onLine) throw { offline: true };
         var r = await fetch('/api/subscribe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -183,16 +155,15 @@
         try { data = await r.json(); } catch (e) {}
         if (r.status === 200 && data.ok) return showThanks();
         if (r.status === 429) { showError(T.errors.tooFast); return; }
-        if (data && data.error && T.errors[data.error]) {
+        if (data && data.error) {
+          var map = { nameRequired: 'err-name', emailInvalid: 'err-email', phoneInvalid: 'err-whatsapp' };
           var key = data.error;
-          var map = { nameRequired: 'err-name', emailInvalid: 'err-email', phoneInvalid: 'err-phone', cityRequired: 'err-city', consentRequired: 'err-consent' };
           if (map[key]) setErr(map[key], T.errors[key]);
           else showError(T.errors[key] || T.errors.failed);
           return;
         }
         throw new Error('http ' + r.status);
       } catch (e) {
-        lastErr = e;
         if (e && e.offline) { $('slowNote').textContent = T.errors.offline; $('slowNote').classList.add('show'); }
         if (attempt === 3) break;
         await new Promise(function (res) { setTimeout(res, delays[attempt] || 3200); });
@@ -200,95 +171,24 @@
     }
     clearTimeout(slowTimer);
     $('slowNote').classList.remove('show');
-    // échec définitif : les données saisies RESTENT dans le formulaire (on ne les efface pas)
+    // échec définitif : les données saisies RESTENT dans le formulaire
     showError(T.errors.failed);
-    function noop() {}
   }
 
-  function showError(msg) {
-    setSending(false);
-    var el = $('err-global');
-    if (!el) {
-      el = document.createElement('p'); el.id = 'err-global';
-      el.className = 'form-err'; el.style.textAlign = 'center'; el.style.marginTop = '8px';
-      $('cta').after(el);
-    }
-    el.textContent = msg || '';
-    if (msg) $('form').classList.add('cf-vibrate');
-  }
-
-  // ——— Écran de remerciement (confettis si animations autorisées) ———
+  // ——— Remerciement ———
   function showThanks() {
     var first = $('name').value.trim().split(/\s+/)[0] || '';
     $('thanksTitle').textContent = T.thanks.title.replace('{name}', first);
     $('thanksText').textContent = T.thanks.text;
     $('thanksLine2').textContent = T.thanks.line2;
     $('form').style.display = 'none';
-    var pz = $('phoneZone');
-    if (pz) pz.style.display = 'none';
     $('thanks').classList.add('show');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) confetti();
     try { sessionStorage.removeItem('cfwl_dev'); } catch (e) {}
-  }
-
-  function confetti() {
-    var cv = document.createElement('canvas');
-    cv.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:50';
-    document.body.appendChild(cv);
-    var ctx = cv.getContext('2d');
-    cv.width = innerWidth; cv.height = innerHeight;
-    var colors = ['#9B1C28', '#F7F4EF', '#C43B3B', '#E8D5CE'];
-    var parts = [];
-    for (var i = 0; i < 90; i++) {
-      parts.push({
-        x: cv.width / 2 + (Math.random() - .5) * 160,
-        y: cv.height * .38,
-        vx: (Math.random() - .5) * 9,
-        vy: -Math.random() * 10 - 3,
-        s: 4 + Math.random() * 5,
-        c: colors[i % colors.length],
-        r: Math.random() * Math.PI, vr: (Math.random() - .5) * .3,
-        life: 0,
-      });
-    }
-    var start = performance.now();
-    (function tick(t) {
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      var done = true;
-      parts.forEach(function (p) {
-        p.life++;
-        p.x += p.vx; p.y += p.vy; p.vy += .28; p.r += p.vr;
-        if (p.y < cv.height + 20) done = false;
-        ctx.save();
-        ctx.translate(p.x, p.y); ctx.rotate(p.r);
-        ctx.fillStyle = p.c; ctx.globalAlpha = Math.max(0, 1 - p.life / 130);
-        ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .7);
-        ctx.restore();
-      });
-      if (!done && t - start < 3800) requestAnimationFrame(tick);
-      else cv.remove();
-    })(start);
   }
 
   $('form').addEventListener('submit', submitForm);
 
-  // ——— Téléphone : les 3 affiches défilent toutes les 5 s ———
-  var posters = document.querySelectorAll('.stack img');
-  if (posters.length) {
-    var cur = 0;
-    posters[0].classList.add('on');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setInterval(function () {
-        posters[cur].classList.remove('on');
-        cur = (cur + 1) % posters.length;
-        posters[cur].classList.add('on');
-      }, 5000);
-    }
-  }
-
-  // ——— Mesure d'audience sans cookies : 3 événements comptés (visite / début / succès) ———
-  // Pas de cookies, pas d'IP stockée : un simple POST incrémenté côté serveur dans
-  // la table analytics (jamais de revente, jamais de profilage).
+  // ——— Mesure d'audience sans cookies (visite / début / succès) ———
   function track(kind) {
     try {
       fetch('/api/analytics', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: kind, lang: lang }) }).catch(function () {});
@@ -296,22 +196,16 @@
   }
   track('visit');
   var trackedStart = false;
-  $('form').addEventListener('input', function once() {
+  $('form').addEventListener('input', function () {
     if (!trackedStart) { trackedStart = true; track('start'); }
-  }, { once: false });
-  var origShowThanks = showThanks;
-  // (le succès est tracké via le même appel analytics dans submitForm → on l'ajoute ici)
-  $('form').addEventListener('submit', function () { /* le succès est compté après réponse 200 */ });
+  });
 
-  // ——— Grille de points interactive (désactivée si appareil lent / reduced motion) ———
+  // ——— Grille de points interactive (seule animation d'ambiance) ———
   function dots() {
     var cv = $('dots');
     if (!cv) return;
-    var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) { cv.style.display = 'none'; return; }
-    // appareil lent heuristique : CPU peu puissant (deviceMemory faible) ou petit mobile ancien
-    var slow = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2;
-    if (slow) { cv.style.display = 'none'; return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { cv.style.display = 'none'; return; }
+    if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) { cv.style.display = 'none'; return; }
     var ctx = cv.getContext('2d');
     var W, H, dots = [], D = 26;
     function resize() {
@@ -326,7 +220,6 @@
     resize();
     var raf = null;
     addEventListener('resize', function () { resize(); });
-    // souris OU doigt : les points proches s'allument doucement
     var px = -999, py = -999;
     addEventListener('pointermove', function (e) { px = e.clientX; py = e.clientY; }, { passive: true });
     addEventListener('pointerleave', function () { px = py = -999; });
@@ -344,7 +237,6 @@
       }
       raf = requestAnimationFrame(draw);
     })();
-    // économie batterie : on pause quand l'onglet est caché
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) cancelAnimationFrame(raf);
       else raf = requestAnimationFrame(draw);
@@ -356,10 +248,8 @@
   renderLangs();
   dots();
 
-  // online/offline : indication douce
   addEventListener('offline', function () { $('slowNote').textContent = T.errors.offline; $('slowNote').classList.add('show'); });
   addEventListener('online', function () { $('slowNote').classList.remove('show'); });
 
-  // export pour tests
-  window.__cfwl = { submit: submitForm, showThanks: showThanks, track: track };
+  window.__cfwl = { submit: submitForm };
 })();

@@ -28,8 +28,8 @@ Pensé pour : trafic mobile depuis la bio Instagram, pics soudains, connexions l
 - Titre animé (flou → net), identité CongoFlow (blanc cassé, rouge sombre, serif italique).
 - Fond : grille de points qui s'allume au passage du doigt/souris (désactivée si « réduire les animations » ou appareil lent), halo rouge haut-gauche, rose poudré bas-droite.
 - 3 langues : français (défaut), anglais, lingala (⚠️ lingala à faire relire par un locuteur natif).
-- Ordinateur : petit téléphone réaliste à droite, 3 affiches qui défilent toutes les 5 secondes (masqué sur mobile).
-- Formulaire : nom, e-mail, téléphone avec indicatif (+243 par défaut), case « même numéro WhatsApp » (cochée), ville (16 villes), consentement obligatoire.
+- Page VOLONTAIREMENT SIMPLE : un bon texte + un formulaire. Seule animation d'ambiance : la grille de points en arrière-plan qui s'allume au passage du doigt/souris (désactivée si « réduire les animations » ou appareil lent). Halos rouge/rose + grain de fond.
+- Formulaire : **3 champs** — nom complet, e-mail, numéro WhatsApp (indicatif +243 ajouté automatiquement si absent).
 - Bouton : texte → cercle qui tourne → coche. Désactivé pendant l'envoi. Message discret si ça dépasse 4 s.
 - Si la connexion coupe : nouvelle tentative automatique (3 essais, délai croissant), les données saisies restent dans le formulaire.
 - Écran de remerciement : coche dessinée + pluie de confettis rouge/blanc cassé (coupée si « réduire les animations »).
@@ -38,7 +38,7 @@ Pensé pour : trafic mobile depuis la bio Instagram, pics soudains, connexions l
 - Un seul champ : code d'accès. Vérifié **uniquement côté serveur**.
 - Après 5 essais ratés : blocage 15 minutes, délai croissant entre les essais.
 - Session 20 min d'inactivité (cookie httpOnly, Secure, SameSite=Strict).
-- Nombre total, aujourd'hui, 7 jours, contactés ; répartition par ville et par jour (barres).
+- Nombre total, aujourd'hui, 7 jours, contactés ; répartition par langue et par jour (barres).
 - Liste : recherche, tri, filtres (ville, contacté), pagination (50/page). Téléphones en grand et lisibles. Sur mobile : cartes.
 - Boutons : « Copier » par ligne, « Exporter en CSV » (formules neutralisées), « marquer contacté », suppression avec double confirmation.
 - Jamais indexée (`noindex`, hors sitemap, bloquée dans robots.txt).
@@ -108,7 +108,7 @@ Dans Vercel : **Settings → Environment Variables**. Jamais dans le code (le `.
 | Variable | Obligatoire | Description |
 |---|---|---|
 | `DATABASE_URL` | ✅ | Connection string Neon (section 4) |
-| `ADMIN_ACCESS_CODE` | ✅ | Code d'accès admin (8+ caractères) — idéalement un **hash** (section 7) |
+| `ADMIN_ACCESS_CODE` | ✅ | Code d'accès admin — ton choix actuel : **1010** (mets-le dans Vercel). Hash scrypt possible (section 7) |
 | `SESSION_SECRET` | ✅ | 32+ caractères aléatoires : `openssl rand -hex 32` |
 | `TURNSTILE_SITE_KEY` | ⬜ | Cloudflare Turnstile (anti-robot). Optionnel mais recommandé |
 | `TURNSTILE_SECRET_KEY` | ⬜ | idem |
@@ -121,7 +121,9 @@ Le fichier `.env.example` documente tout cela.
 ## 7. Changer le code d'administration
 
 **Option simple (code en clair dans les variables Vercel)** :
-1. `ADMIN_ACCESS_CODE=MonNouveauCode2026!`
+1. `ADMIN_ACCESS_CODE=1010` (ou n'importe quel code, 4 caractères minimum)
+
+⚠️ Un code court comme `1010` est facile à deviner : c'est ton choix, mais pour plus de sûreté, préfère un code plus long ou un hash.
 
 **Option recommandée (hash scrypt — le vrai code n'est stocké nulle part)** :
 ```bash

@@ -43,25 +43,15 @@ function validateSignup(body) {
   const email = validEmail(body.email);
   if (!email) return { ok: false, field: 'email', key: 'emailInvalid' };
 
-  const phone = normalizePhone(body.dial, body.phone);
-  if (!phone) return { ok: false, field: 'phone', key: 'phoneInvalid' };
-
-  let whatsapp = phone;
-  if (body.sameWhatsapp === false) {
-    whatsapp = normalizePhone(body.dial, body.whatsapp);
-    if (!whatsapp) return { ok: false, field: 'whatsapp', key: 'phoneInvalid' };
-  }
-
-  const city = CITIES.includes(body.city) ? body.city : null;
-  if (!city) return { ok: false, field: 'city', key: 'cityRequired' };
-
-  if (body.consent !== true) return { ok: false, field: 'consent', key: 'consentRequired' };
+  // WhatsApp = numéro principal (indicatif +243 ajouté si absent)
+  const phone = normalizePhone(body.dial, body.whatsapp || body.phone);
+  if (!phone) return { ok: false, field: 'whatsapp', key: 'phoneInvalid' };
 
   const lang = LANGS.includes(body.lang) ? body.lang : 'fr';
   let source = typeof body.source === 'string' ? body.source.trim().slice(0, MAX.source) : 'direct';
   if (!/^[a-zA-Z0-9_.:-]{1,60}$/.test(source)) source = 'direct';
 
-  return { ok: true, data: { name, email, phone, whatsapp, city, lang, source } };
+  return { ok: true, data: { name, email, phone, whatsapp: phone, city: '', lang, source } };
 }
 
 module.exports = { validateSignup, normalizePhone, validEmail, CITIES, DIALS };

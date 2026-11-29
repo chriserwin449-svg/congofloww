@@ -131,13 +131,12 @@ dialog .danger { background: #C43B3B; }
   </div>
 
   <div class="charts">
-    <div class="chart"><h3>Répartition par ville</h3><div id="cityChart"></div></div>
+    <div class="chart"><h3>Répartition par langue</h3><div id="langChart"></div></div>
     <div class="chart"><h3>Inscriptions par jour (30 j)</h3><div id="dayChart"></div></div>
   </div>
 
   <div class="filters">
     <input type="search" id="fq" placeholder="Rechercher nom, e-mail, téléphone…">
-    <select id="fcity"><option value="">Toutes villes</option></select>
     <select id="fcontacted">
       <option value="">Contactés et non</option>
       <option value="no">Non contactés</option>
@@ -158,7 +157,7 @@ dialog .danger { background: #C43B3B; }
   <div class="table-wrap" id="tableWrap">
     <table>
       <thead><tr>
-        <th>Nom</th><th>E-mail</th><th>Téléphone</th><th>WhatsApp</th><th>Ville</th>
+        <th>Nom</th><th>E-mail</th><th>WhatsApp</th>
         <th>Langue</th><th>Source</th><th>Contacté</th><th>Date</th><th></th>
       </tr></thead>
       <tbody id="tbody"></tbody>
@@ -230,7 +229,7 @@ dialog .danger { background: #C43B3B; }
   // ——— Chargement liste + stats ———
   async function load() {
     var qs = new URLSearchParams({
-      q: $('fq').value, city: $('fcity').value, contacted: $('fcontacted').value,
+      q: $('fq').value, contacted: $('fcontacted').value,
       sort: $('fsort').value, page: state.page
     });
     var r = await fetch('/api/admin/signups?' + qs);
@@ -260,9 +259,9 @@ dialog .danger { background: #C43B3B; }
     loadContactedCount();
 
     // villes (barres)
-    var maxC = Math.max.apply(null, state.byCity.map(function (c) { return c.n; }).concat([1]));
-    $('cityChart').innerHTML = state.byCity.map(function (c) {
-      return '<div class="brow"><span class="lab">' + c.city + '</span>' +
+    var maxC = Math.max.apply(null, state.byLang.map(function (c) { return c.n; }).concat([1]));
+    $('langChart').innerHTML = state.byLang.map(function (c) {
+      return '<div class="brow"><span class="lab">' + c.lang.toUpperCase() + '</span>' +
         '<span class="bar" style="width:' + Math.round(c.n / maxC * 100) * 3 + 'px"></span>' +
         '<span class="n">' + c.n + '</span></div>';
     }).join('');
@@ -279,9 +278,7 @@ dialog .danger { background: #C43B3B; }
       return '<tr>' +
         '<td>' + esc(r.name) + '</td>' +
         '<td>' + esc(r.email) + '</td>' +
-        '<td class="phone">' + esc(r.phone) + '</td>' +
-        '<td>' + esc(r.whatsapp) + '</td>' +
-        '<td>' + esc(r.city) + '</td>' +
+        '<td class="phone">' + esc(r.whatsapp || r.phone) + '</td>' +
         '<td>' + r.lang.toUpperCase() + '</td>' +
         '<td>' + esc(r.source) + '</td>' +
         '<td><span class="badge ' + (r.contacted ? 'yes' : 'no') + '">' + (r.contacted ? 'oui' : 'non') + '</span></td>' +
@@ -296,8 +293,8 @@ dialog .danger { background: #C43B3B; }
     $('cardsList').innerHTML = state.rows.map(function (r) {
       return '<div class="scard">' +
         '<div class="name"><span>' + esc(r.name) + '</span><span class="badge ' + (r.contacted ? 'yes' : 'no') + '">' + (r.contacted ? 'contacté' : 'non contacté') + '</span></div>' +
-        '<div class="phone-big">' + esc(r.phone) + '</div>' +
-        '<div class="meta">' + esc(r.email) + '<br>WhatsApp : ' + esc(r.whatsapp) + ' · ' + esc(r.city) + ' · ' + r.lang.toUpperCase() + '<br>' + esc(r.source) + ' · ' + fmtDate(r.created_at) + '</div>' +
+        '<div class="phone-big">' + esc(r.whatsapp || r.phone) + '</div>' +
+        '<div class="meta">' + esc(r.email) + ' · ' + r.lang.toUpperCase() + '<br>' + esc(r.source) + ' · ' + fmtDate(r.created_at) + '</div>' +
         '<div class="actions">' +
         '<button class="rowbtn ' + (r.contacted ? 'on' : '') + '" data-toggle="' + r.id + '">' + (r.contacted ? '✓ contacté' : 'marquer contacté') + '</button>' +
         '<button class="rowbtn" data-copy="' + r.id + '">Copier</button>' +
@@ -312,11 +309,6 @@ dialog .danger { background: #C43B3B; }
     $('next').disabled = state.page >= pages;
 
     // villes du filtre
-    var sel = $('fcity'), cur = sel.value;
-    var cities = state.byCity.map(function (c) { return c.city; });
-    sel.innerHTML = '<option value="">Toutes villes</option>' + cities.map(function (c) {
-      return '<option ' + (c === cur ? 'selected' : '') + '>' + c + '</option>';
-    }).join('');
   }
 
   function esc(s) {
@@ -346,7 +338,7 @@ dialog .danger { background: #C43B3B; }
       var id = t.getAttribute('data-copy');
       var row = state.rows.find(function (r) { return r.id === +id; });
       if (row) {
-        var txt = row.name + ' · ' + row.phone + ' · ' + row.email + ' · ' + row.city;
+        var txt = row.name + ' · WhatsApp ' + (row.whatsapp || row.phone) + ' · ' + row.email;
         try { await navigator.clipboard.writeText(txt); flash(t, 'Copié ✓'); }
         catch (err) { prompt('Copie manuelle :', txt); }
       }
@@ -379,7 +371,7 @@ dialog .danger { background: #C43B3B; }
   $('fq').addEventListener('input', function () {
     clearTimeout(deb); deb = setTimeout(function () { state.page = 1; load(); }, 300);
   });
-  ['fcity', 'fcontacted', 'fsort'].forEach(function (id) {
+  ['fcontacted', 'fsort'].forEach(function (id) {
     $(id).addEventListener('change', function () { state.page = 1; load(); });
   });
   $('prev').addEventListener('click', function () { if (state.page > 1) { state.page--; load(); } });

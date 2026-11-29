@@ -55,7 +55,7 @@ function verifySessionCookie(cookieHeader) {
 // ——— Vérification du code admin : scrypt en temps constant ———
 // ADMIN_ACCESS_CODE contient soit le code, soit un hash hex "scrypt$<salt>$<hash>"
 function verifyAdminCode(code) {
-  if (typeof code !== 'string' || code.length < 8 || code.length > 128) return false;
+  if (typeof code !== 'string' || code.length < 4 || code.length > 128) return false;
   const stored = process.env.ADMIN_ACCESS_CODE || '';
   if (!stored) return false;
   if (stored.startsWith('scrypt$')) {
