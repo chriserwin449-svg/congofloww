@@ -109,10 +109,11 @@ export function renderLanding(root, opts = {}) {
                       <span class="ph-hello">${t('feed.greetAfternoon', { name: '' }).trim().replace(/,$/, '')}</span>
                       <span class="ph-city">${icon('pin', 11)} Kinshasa</span>
                     </div>
-                    <!-- Bannière onglets façon klapads : Ma ville | Pour toi (actif souligné) -->
+                    <!-- Notre barre d'onglets CongoFlow (même style que le fil) -->
                     <div class="ph-tabs" aria-hidden="true">
-                      <span class="ph-tab-off">${t('feed.tabMyCity')}</span>
                       <span class="ph-tab-on">${t('feed.tabForYou')}</span>
+                      <span class="ph-tab-off">${t('feed.tabMyCity')}</span>
+                      <span class="ph-tab-off">${t('feed.tabHyped')}</span>
                     </div>
                     <div class="ph-card-stack">
                       ${posters.slice(0, 4).map((p, i) => `

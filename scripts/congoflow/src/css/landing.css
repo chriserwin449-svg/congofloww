@@ -158,15 +158,21 @@
 .ph-app { position: absolute; inset: 0; padding: 11% 5.2% 4.6%; display: flex; flex-direction: column; }
 .ph-head { display: flex; justify-content: space-between; align-items: center; font-size: .56rem; font-weight: 700; color: var(--gray2); padding: 2px 4px 6px; }
 .ph-city { display: inline-flex; align-items: center; gap: 3px; color: var(--red); }
-/* Bannière onglets façon klapads : Ma ville | Pour toi (actif blanc, gras, souligné) */
+/* Barre d'onglets du téléphone : NOTRE composant .tabs CongoFlow (pastilles,
+   carte blanche sur l'onglet actif) — pas le style TikTok de klapads */
 .ph-tabs {
-  display: flex; justify-content: center; align-items: center; gap: 14px;
-  padding: 0 4px 7px; font-size: .58rem; font-weight: 600;
+  display: flex; align-items: center; gap: 2px;
+  background: rgba(14,14,16,.07); border-radius: 999px; padding: 3px;
+  margin: 0 4px 8px; font-size: .5rem;
 }
-.ph-tab-off { color: rgba(14,14,16,.5); }
+.ph-tab-off {
+  flex: 1; text-align: center; padding: 4px 2px; border-radius: 999px;
+  color: var(--gray); font-weight: 600; white-space: nowrap; overflow: hidden;
+}
 .ph-tab-on {
-  color: var(--ink); font-weight: 800;
-  border-bottom: 2px solid var(--red); padding-bottom: 3px;
+  flex: 1; text-align: center; padding: 4px 2px; border-radius: 999px;
+  background: var(--card); color: var(--ink); font-weight: 700;
+  box-shadow: 0 1px 3px rgba(14,14,16,.14); white-space: nowrap; overflow: hidden;
 }
 /* Légende façon klapads sous le titre de la carte */
 .ph-cap-sub { color: rgba(255,255,255,.92); font-size: .52rem; font-weight: 600; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
