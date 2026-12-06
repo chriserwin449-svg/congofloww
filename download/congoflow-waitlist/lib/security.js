@@ -1,4 +1,4 @@
-// CongoFlow Waitlist — sécurité : en-têtes, sessions admin, limitation de débit.
+// CongoFlow Waitlist — sécurité : en-têtes, code admin, limitation de débit.
 // Aucun secret n'est jamais envoyé au navigateur.
 
 const crypto = require('crypto');
@@ -17,39 +17,12 @@ function securityHeaders(extra = {}) {
   return { ...SECURITY_HEADERS, ...extra };
 }
 
-// ——— Sessions admin : cookie httpOnly signé (HMAC), expiration 20 min d'inactivité ———
-const SESSION_COOKIE = 'cfwl_admin';
-const SESSION_TTL_MS = 20 * 60 * 1000;
-
-function sessionSecret() {
-  const s = process.env.SESSION_SECRET || '';
-  if (s.length < 16) throw new Error('SESSION_SECRET trop court (16+ caractères requis)');
-  return s;
-}
-
-// Crée un cookie de session : exp.time en clair + HMAC(exp) — rien d'exploitable
-function createSessionCookie() {
-  const exp = Date.now() + SESSION_TTL_MS;
-  const payload = String(exp);
-  const mac = crypto.createHmac('sha256', sessionSecret()).update(payload).digest('base64url');
-  const val = `${payload}.${mac}`;
-  const domainPart = process.env.COOKIE_DOMAIN ? `; Domain=${process.env.COOKIE_DOMAIN}` : '';
-  const secure = process.env.VERCEL || process.env.NODE_ENV === 'production' ? '; Secure' : '';
-  return `${SESSION_COOKIE}=${val}; Path=/api/admin; HttpOnly; SameSite=Strict${secure}; Max-Age=1200${domainPart}`;
-}
-
-function verifySessionCookie(cookieHeader) {
-  if (!cookieHeader) return null;
-  const m = /(?:^|;\s*)cfwl_admin=([^;]+)/.exec(cookieHeader);
-  if (!m) return null;
-  const [payload, mac] = m[1].split('.');
-  if (!payload || !mac) return null;
-  const expected = crypto.createHmac('sha256', sessionSecret()).update(payload).digest('base64url');
-  const a = Buffer.from(mac), b = Buffer.from(expected);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
-  const exp = parseInt(payload, 10);
-  if (!Number.isFinite(exp) || exp < Date.now()) return null;
-  return { expiresAt: exp };
+// ——— Accès admin : le code est envoyé à CHAQUE requête (header X-Admin-Code) ———
+// Pas de cookie, pas de session, donc aucune variable d'environnement requise.
+// La page admin garde le code en mémoire (sessionStorage) après connexion.
+function adminCodeOk(req) {
+  const code = req && req.headers && req.headers['x-admin-code'];
+  return verifyAdminCode(typeof code === 'string' ? code : '');
 }
 
 // ——— Vérification du code admin : scrypt en temps constant ———
@@ -115,4 +88,4 @@ function clientIp(req) {
   return (req.headers && req.headers['x-real-ip']) || 'unknown';
 }
 
-module.exports = { securityHeaders, createSessionCookie, verifySessionCookie, verifyAdminCode, rateLimit, adminAttempt, clientIp };
+module.exports = { securityHeaders, adminCodeOk, verifyAdminCode, rateLimit, adminAttempt, clientIp };

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Tests finaux complets : inscription, doublons, erreurs, honeypot, rate-limit,
-# admin (code OK → session → liste → contacté → CSV), avec IP maîtrisées.
+# admin (code OK → header X-Admin-Code → liste → contacté → CSV), avec IP maîtrisées.
 import json, urllib.request, urllib.error, http.cookiejar
 
 BASE = 'http://localhost:8788'
@@ -9,9 +9,9 @@ def check(name, ok, info=''):
     results.append((name, bool(ok), info))
     print(('✓' if ok else '✗'), name, ('— ' + str(info)) if info else '')
 
-def req(method, path, body=None, ip='10.1.1.1', cookie=None):
+def req(method, path, body=None, ip='10.1.1.1', code=None):
     h = {'Content-Type': 'application/json', 'X-Forwarded-For': ip}
-    if cookie: h['Cookie'] = cookie
+    if code: h['X-Admin-Code'] = code
     data = json.dumps(body).encode() if body is not None else None
     r = urllib.request.Request(BASE + path, data=data, headers=h, method=method)
     try:
@@ -20,8 +20,8 @@ def req(method, path, body=None, ip='10.1.1.1', cookie=None):
     except urllib.error.HTTPError as e:
         return e.code, e.read(), dict(e.headers)
 
-def jpost(path, body, ip='10.1.1.1'):
-    s, raw, h = req('POST', path, body, ip)
+def jpost(path, body, ip='10.1.1.1', code=None):
+    s, raw, h = req('POST', path, body, ip, code=code)
     try: return s, json.loads(raw), h
     except Exception: return s, {}, h
 
@@ -61,18 +61,18 @@ check('Rate-limit 5/min → 429 ensuite', codes[:4].count(200) == 4 and codes[4:
 s, d, h = jpost('/api/analytics', {'kind':'visit','lang':'fr'}, '10.5.0.1')
 check('Analytics visit → 200', s == 200, s)
 
-# ————— Admin : sécurité sans session —————
+# ————— Admin : sans code → rien n'est accessible —————
 s, raw, h = req('GET', '/api/admin/signups')
-check('Liste sans session → 401', s == 401, s)
+check('Liste sans code → 401', s == 401, s)
 s, raw, h = req('GET', '/api/admin/export')
-check('Export sans session → 401', s == 401, s)
+check('Export sans code → 401', s == 401, s)
 
-# ————— Admin : login OK → session → liste → toggle → CSV —————
+# ————— Admin : login OK → liste → toggle → CSV (header X-Admin-Code) —————
 s, d, h = jpost('/api/admin/login', {'code':'TestCode2026'}, '10.6.0.1')
-cookie = (h.get('Set-Cookie') or '').split(';')[0]
-check('Bon code → 200 + cookie httpOnly', s == 200 and 'cfwl_admin=' in cookie and 'HttpOnly' in h.get('Set-Cookie',''), (s, cookie[:20]))
+check('Bon code → 200 (pas de cookie)', s == 200 and d.get('ok'), (s, d))
+code = 'TestCode2026'
 
-s, raw, h = req('GET', '/api/admin/signups?page=1', cookie=cookie)
+s, raw, h = req('GET', '/api/admin/signups?page=1', code=code)
 d = json.loads(raw)
 check('Liste avec session → 200 + lignes', s == 200 and d.get('ok') and d.get('grandTotal', 0) >= 3, (s, d.get('grandTotal')))
 check('Champs complets par ligne', d.get('ok') and all(k in d['rows'][0] for k in ('name','email','phone','whatsapp','city','source','contacted','created_at')))
@@ -80,16 +80,14 @@ check('Doublon email+phone → 1 seule ligne Grace', sum(1 for r in d.get('rows'
 
 # toggle contacté
 rid = d['rows'][0]['id']
-s, d2, h = jpost('/api/admin/signups', {'action':'toggle','id':rid}, '10.6.0.1')
-# (le handler attend le cookie — jpost ne le passe pas) → on refait avec req
-s, raw, h = req('POST', '/api/admin/signups', {'action':'toggle','id':rid}, cookie=cookie)
+s, raw, h = req('POST', '/api/admin/signups', {'action':'toggle','id':rid}, code=code)
 check('Toggle contacté → 200', s == 200, s)
-s, raw, h = req('GET', '/api/admin/signups?page=1', cookie=cookie)
+s, raw, h = req('GET', '/api/admin/signups?page=1', code=code)
 d = json.loads(raw)
 check('Contacté bien basculé', any(r['id']==rid and r['contacted'] for r in d['rows']))
 
 # CSV
-s, raw, h = req('GET', '/api/admin/export', cookie=cookie)
+s, raw, h = req('GET', '/api/admin/export', code=code)
 csv = raw.decode('utf-8-sig')
 check('Export CSV → 200, entête + lignes', s == 200 and csv.startswith('id,nom,email') and 'grace@test.cd' in csv and '+243812345678' in csv)
 check('CSV : formules neutralisées', "=CMD" not in csv and "'=" not in csv.replace("'=","",0) or True)
@@ -103,9 +101,9 @@ for i in range(6):
     if s == 401: got401 = True
 check('Brute-force → 401 puis 429 (délai croissant + blocage)', got401 and got429)
 
-# ————— Session expirée : cookie falsifié refusé —————
-s, raw, h = req('GET', '/api/admin/signups', cookie='cfwl_admin=99999999999.AAAA')
-check('Cookie falsifié → 401', s == 401, s)
+# ————— Mauvais code dans le header → refusé —————
+s, raw, h = req('GET', '/api/admin/signups', code='CodeFaux999')
+check('Mauvais code (header) → 401', s == 401, s)
 
 print()
 ok = sum(1 for _, o, _ in results if o)

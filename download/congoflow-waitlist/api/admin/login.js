@@ -1,6 +1,6 @@
 // CongoFlow Waitlist — POST /api/admin/login
 // Le code est vérifié UNIQUEMENT ici (côté serveur). Aucun code dans le navigateur.
-const { verifyAdminCode, adminAttempt, clientIp, securityHeaders, createSessionCookie } = require('../../lib/security');
+const { verifyAdminCode, adminAttempt, clientIp, securityHeaders } = require('../../lib/security');
 
 module.exports = async function handler(req, res) {
   Object.entries(securityHeaders({ 'Cache-Control': 'no-store' })).forEach(([k, v]) => res.setHeader(k, v));
@@ -21,7 +21,6 @@ module.exports = async function handler(req, res) {
     console.warn(`[admin] échec code IP=${ip}`);
     return res.status(401).json({ ok: false, error: 'badCode' });
   }
-  // succès : session httpOnly 20 min
-  res.setHeader('Set-Cookie', createSessionCookie());
+  // succès : la page garde le code et l'envoie (header X-Admin-Code) à chaque requête
   return res.status(200).json({ ok: true });
 };

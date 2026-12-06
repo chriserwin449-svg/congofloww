@@ -1,7 +1,7 @@
 // CongoFlow Waitlist — GET /api/admin/export  (CSV)
-// Session requise. Neutralise les formules (=, +, -, @) contre l'injection CSV.
+// Le code admin (header X-Admin-Code) est requis. Neutralise les formules (=, +, -, @) contre l'injection CSV.
 const { init, ensureSchema } = require('../../lib/db');
-const { verifySessionCookie, securityHeaders } = require('../../lib/security');
+const { adminCodeOk, securityHeaders } = require('../../lib/security');
 
 function csvCell(v) {
   let s = v === null || v === undefined ? '' : String(v);
@@ -19,8 +19,8 @@ module.exports = async function handler(req, res) {
     'X-Robots-Tag': 'noindex, nofollow',
   })).forEach(([k, v]) => res.setHeader(k, v));
 
-  if (!verifySessionCookie(req.headers && req.headers.cookie)) {
-    return res.status(401).json({ ok: false, error: 'noSession' });
+  if (!adminCodeOk(req)) {
+    return res.status(401).json({ ok: false, error: 'badCode' });
   }
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return res.status(405).json({ ok: false }); }
 

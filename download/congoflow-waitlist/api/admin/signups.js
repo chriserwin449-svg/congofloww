@@ -1,14 +1,13 @@
 // CongoFlow Waitlist — GET /api/admin/signups  (liste paginée, stats)
 // POST /api/admin/signups?action=toggle   (marquer contacté / non contacté)
 // POST /api/admin/signups?action=delete   (suppression sur demande RGPD — saisie du nom requise)
-// Chaque requête vérifie la session côté serveur : sans session valide, RIEN n'est accessible.
+// Chaque requête doit porter le code admin (header X-Admin-Code) : sans lui, RIEN n'est accessible.
 const { init, ensureSchema } = require('../../lib/db');
-const { verifySessionCookie, securityHeaders } = require('../../lib/security');
+const { adminCodeOk, securityHeaders } = require('../../lib/security');
 
 function auth(req, res) {
-  const sess = verifySessionCookie(req.headers && req.headers.cookie);
-  if (!sess) { res.status(401).json({ ok: false, error: 'noSession' }); return null; }
-  return sess;
+  if (!adminCodeOk(req)) { res.status(401).json({ ok: false, error: 'badCode' }); return false; }
+  return true;
 }
 
 function cleanStr(v, max = 60) {

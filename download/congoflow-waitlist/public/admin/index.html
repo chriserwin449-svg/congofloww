@@ -186,8 +186,18 @@ dialog .danger { background: #C43B3B; }
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var state = { page: 1, total: 0, perPage: 50, rows: [], byCity: [], byDay: [] };
+  var state = { page: 1, total: 0, perPage: 50, rows: [], byLang: [], byDay: [], code: '' };
   var deleting = null;
+
+  // le code d'accès part dans le header X-Admin-Code à CHAQUE requête admin
+  function ah(extra) { return Object.assign({ 'X-Admin-Code': state.code }, extra || {}); }
+  function showLogin(msg) {
+    state.code = '';
+    try { sessionStorage.removeItem('cfwl_code'); } catch (e) {}
+    $('dash').classList.remove('show');
+    $('login').style.display = '';
+    $('loginErr').textContent = msg || '';
+  }
 
   // ——— Connexion ———
   $('loginForm').addEventListener('submit', async function (e) {
@@ -199,7 +209,11 @@ dialog .danger { background: #C43B3B; }
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: $('code').value })
       });
-      if (r.ok) { enterDash(); }
+      if (r.ok) {
+        state.code = $('code').value;
+        try { sessionStorage.setItem('cfwl_code', state.code); } catch (e2) {}
+        enterDash();
+      }
       else if (r.status === 429) {
         var d = await r.json();
         $('loginErr').textContent = 'Trop d\u2019essais. Réessaie dans ' + Math.ceil((d.retryAfter || 900) / 60) + ' min.';
@@ -220,11 +234,7 @@ dialog .danger { background: #C43B3B; }
     load();
   }
 
-  $('logout').addEventListener('click', function () {
-    // le cookie expire côté serveur via Max-Age ; on repart sur l'écran code
-    document.cookie = 'cfwl_admin=; Path=/api/admin; Max-Age=0; SameSite=Strict';
-    location.reload();
-  });
+  $('logout').addEventListener('click', function () { showLogin(); });
 
   // ——— Chargement liste + stats ———
   async function load() {
@@ -232,8 +242,8 @@ dialog .danger { background: #C43B3B; }
       q: $('fq').value, contacted: $('fcontacted').value,
       sort: $('fsort').value, page: state.page
     });
-    var r = await fetch('/api/admin/signups?' + qs);
-    if (r.status === 401) { location.reload(); return; } // session expirée
+    var r = await fetch('/api/admin/signups?' + qs, { headers: ah() });
+    if (r.status === 401) { showLogin('Code à saisir à nouveau.'); return; }
     var d = await r.json();
     if (!d.ok) return;
     state = Object.assign(state, d);
@@ -319,7 +329,7 @@ dialog .danger { background: #C43B3B; }
 
   async function loadContactedCount() {
     try {
-      var r = await fetch('/api/admin/signups?contacted=yes&page=1');
+      var r = await fetch('/api/admin/signups?contacted=yes&page=1', { headers: ah() });
       if (r.ok) { var d = await r.json(); if (d.ok) $('stContacted').textContent = d.total; }
     } catch (e) {}
   }
@@ -330,7 +340,7 @@ dialog .danger { background: #C43B3B; }
     if (!t) return;
     if (t.hasAttribute('data-toggle')) {
       await fetch('/api/admin/signups', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: ah({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ action: 'toggle', id: parseInt(t.getAttribute('data-toggle'), 10) })
       });
       load();
@@ -359,7 +369,7 @@ dialog .danger { background: #C43B3B; }
     if (!deleting) return;
     if ($('delInput').value.trim().toLowerCase() !== deleting.name.toLowerCase()) return;
     var r = await fetch('/api/admin/signups', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: ah({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ action: 'delete', id: deleting.id, name: $('delInput').value.trim() })
     });
     $('delDialog').close(); deleting = null;
@@ -376,22 +386,32 @@ dialog .danger { background: #C43B3B; }
   });
   $('prev').addEventListener('click', function () { if (state.page > 1) { state.page--; load(); } });
   $('next').addEventListener('click', function () { state.page++; load(); });
-  $('exportCsv').addEventListener('click', function () { location.href = '/api/admin/export'; });
-
-  // ——— Session : au chargement, on tente un accès direct (session encore valide ?) ———
-  (async function () {
+  $('exportCsv').addEventListener('click', async function () {
     try {
-      var r = await fetch('/api/admin/signups?page=1');
+      var r = await fetch('/api/admin/export', { headers: ah() });
+      if (r.status === 401) { showLogin('Code à saisir à nouveau.'); return; }
+      if (!r.ok) return;
+      var blob = await r.blob();
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'congoflow-waitlist.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    } catch (e) {}
+  });
+
+  // ——— Au chargement : code mémorisé dans cet onglet ? On entre directement ———
+  (async function () {
+    var saved = '';
+    try { saved = sessionStorage.getItem('cfwl_code') || ''; } catch (e) {}
+    if (!saved) return;
+    state.code = saved;
+    try {
+      var r = await fetch('/api/admin/signups?page=1', { headers: ah() });
       if (r.ok) enterDash();
+      else if (r.status === 401) showLogin();
     } catch (e) {}
   })();
-
-  // expiration douce : toutes les 20 min on vérifie
-  setInterval(async function () {
-    if (!$('dash').classList.contains('show')) return;
-    var r = await fetch('/api/admin/signups?page=1');
-    if (r.status === 401) location.reload();
-  }, 60_000);
 })();
 </script>
 </body>

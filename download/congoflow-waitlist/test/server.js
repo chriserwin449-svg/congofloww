@@ -134,7 +134,6 @@ handlers['/api/admin/export'] = loadHandler('api/admin/export.js');
 // ——— serveur HTTP ———
 // ADMIN_ACCESS_CODE est optionnel : sans elle, le code admin par défaut (1010) s'applique.
 if (!process.env.ADMIN_ACCESS_CODE) { console.warn('[test] ADMIN_ACCESS_CODE absente → code admin par défaut 1010'); }
-process.env.SESSION_SECRET = process.env.SESSION_SECRET || 'secret-de-test-32-caracteres-minimum!!';
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.xml': 'application/xml' };
 

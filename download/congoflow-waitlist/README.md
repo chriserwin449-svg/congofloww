@@ -109,10 +109,8 @@ Dans Vercel : **Settings → Environment Variables**. Jamais dans le code (le `.
 |---|---|---|
 | `DATABASE_URL` | ✅ | Connection string Neon (section 4) |
 | `ADMIN_ACCESS_CODE` | ⚪ optionnel | Code d'accès admin. **Par défaut : 1010** (utilisé si la variable n'est pas configurée). Mets ta propre valeur dans Vercel pour le changer. Hash scrypt possible (section 7) |
-| `SESSION_SECRET` | ✅ | 32+ caractères aléatoires : `openssl rand -hex 32` |
 | `TURNSTILE_SITE_KEY` | ⬜ | Cloudflare Turnstile (anti-robot). Optionnel mais recommandé |
 | `TURNSTILE_SECRET_KEY` | ⬜ | idem |
-| `COOKIE_DOMAIN` | ⬜ | Uniquement si domaine personnalisé (ex. `congoflow.cd`) |
 
 Le fichier `.env.example` documente tout cela.
 
@@ -120,7 +118,7 @@ Le fichier `.env.example` documente tout cela.
 
 ## 7. Changer le code d'administration
 
-**Le code par défaut est `1010`** — l'admin fonctionne avec 1010 même sans rien configurer.
+**Le code par défaut est `1010`** — l'admin fonctionne avec 1010 même sans rien configurer (aucune variable d'environnement n'est nécessaire pour l'admin : ni session, ni cookie — la page envoie le code à chaque requête via le header `X-Admin-Code`).
 
 **Option : changer le code (variables Vercel)** :
 1. `ADMIN_ACCESS_CODE=TonCodePerso` (4 caractères minimum) — c'est LUI qui remplace 1010
@@ -146,7 +144,6 @@ Puis **Redeploy** dans Vercel pour que la nouvelle valeur soit prise en compte.
    - `A @ 76.76.21.21` (ou CNAME sur `cname.vercel-dns.com`)
    - `CNAME www cname.vercel-dns.com` (redirection www → domaine principal)
 4. Attends la propagation (quelques minutes à 48 h). Vercel émet le certificat **HTTPS automatiquement**.
-5. Ajoute `COOKIE_DOMAIN=congoflow.cd` dans les variables d'environnement.
 6. Dans `public/index.html`, complète la balise `<link rel="canonical">` et les URLs `og:image`/`twitter:image` avec `https://congoflow.cd/...`. Fais pareil dans `public/robots.txt` (sitemap) et `public/sitemap.xml`.
 
 ---
