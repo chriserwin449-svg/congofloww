@@ -36,12 +36,11 @@ s, d, h = jpost('/api/subscribe', {'name':'Jean Mukendi','email':'jean@test.cd',
 check('Normalisation 0 local → international', s == 200 and d.get('ok'), (s, d))
 
 # ————— Erreurs (IP tournantes pour éviter le rate-limit) —————
+# (page simple : plus de ville ni de consentement — nom / e-mail / WhatsApp seulement)
 errs = [
-  ({'name':'A','email':'g2@t.cd','dial':'+243','phone':'812345001','sameWhatsapp':True,'city':'Kinshasa','consent':True}, 'nameRequired'),
-  ({'name':'Test N','email':'pasunemail','dial':'+243','phone':'812345002','sameWhatsapp':True,'city':'Kinshasa','consent':True}, 'emailInvalid'),
-  ({'name':'Test N','email':'a2@t.cd','dial':'+243','phone':'12','sameWhatsapp':True,'city':'Kinshasa','consent':True}, 'phoneInvalid'),
-  ({'name':'Test N','email':'b2@t.cd','dial':'+243','phone':'812345003','sameWhatsapp':True,'city':'Paris','consent':True}, 'cityRequired'),
-  ({'name':'Test N','email':'c2@t.cd','dial':'+243','phone':'812345004','sameWhatsapp':True,'city':'Kinshasa','consent':False}, 'consentRequired'),
+  ({'name':'A','email':'g2@t.cd','whatsapp':'812345001'}, 'nameRequired'),
+  ({'name':'Test N','email':'pasunemail','whatsapp':'812345002'}, 'emailInvalid'),
+  ({'name':'Test N','email':'a2@t.cd','whatsapp':'12'}, 'phoneInvalid'),
 ]
 for i, (body, want) in enumerate(errs):
     s, d, h = jpost('/api/subscribe', body, f'10.2.0.{i+1}')

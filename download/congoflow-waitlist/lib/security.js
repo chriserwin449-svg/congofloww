@@ -53,11 +53,12 @@ function verifySessionCookie(cookieHeader) {
 }
 
 // ——— Vérification du code admin : scrypt en temps constant ———
-// ADMIN_ACCESS_CODE contient soit le code, soit un hash hex "scrypt$<salt>$<hash>"
+// ADMIN_ACCESS_CODE (Vercel) contient soit le code, soit un hash hex "scrypt$<salt>$<hash>".
+// Si la variable n'est pas configurée, le code par défaut est 1010 — l'admin reste
+// accessible même sans toucher aux variables d'environnement.
 function verifyAdminCode(code) {
   if (typeof code !== 'string' || code.length < 4 || code.length > 128) return false;
-  const stored = process.env.ADMIN_ACCESS_CODE || '';
-  if (!stored) return false;
+  const stored = process.env.ADMIN_ACCESS_CODE || '1010';
   if (stored.startsWith('scrypt$')) {
     const [, saltHex, hashHex] = stored.split('$');
     const salt = Buffer.from(saltHex, 'hex');

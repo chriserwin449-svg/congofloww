@@ -9,7 +9,7 @@ var I18N = {
     "titleC": "à le savoir.",
     "subtitle": "Les événements de ta ville, au même endroit. Laisse ton nom, ton e-mail et ton numéro WhatsApp : on te prévient dès l'ouverture. Zéro spam, que du concret.",
     "cta": "Me prévenir à l'ouverture",
-    "sending": "Un instant…",
+    "saving": "Enregistrement en cours…",
     "nameLabel": "Nom complet",
     "namePh": "Ex. Grace Kabila",
     "emailLabel": "E-mail",
@@ -28,9 +28,10 @@ var I18N = {
       "tooFast": "Trop d'envois d'un coup. Attends un instant puis réessaie."
     },
     "thanks": {
-      "title": "Merci {name} !",
-      "text": "Tu es sur la liste. On te prévient dès que CongoFlow ouvre ses portes.",
-      "line2": "Garde un œil sur ton téléphone : on te contacte très bientôt."
+      "titleBefore": "Merci, ",
+      "titleAfter": " !",
+      "text": "C'est officiel — tu fais partie des tout premiers sur la liste.",
+      "line2": "Garde ton WhatsApp à portée de main : c'est là qu'on t'écrira dès l'ouverture."
     },
     "admin": "Administration"
   },
@@ -42,7 +43,7 @@ var I18N = {
     "titleC": "to know.",
     "subtitle": "Your city's events, all in one place. Leave your name, email and WhatsApp number — we'll tell you the moment we open. No spam, ever.",
     "cta": "Notify me at launch",
-    "sending": "One moment…",
+    "saving": "Saving…",
     "nameLabel": "Full name",
     "namePh": "e.g. Grace Kabila",
     "emailLabel": "Email",
@@ -61,9 +62,10 @@ var I18N = {
       "tooFast": "Too many submissions. Wait a moment and try again."
     },
     "thanks": {
-      "title": "Thank you {name}!",
-      "text": "You're on the list. We'll tell you as soon as CongoFlow opens its doors.",
-      "line2": "Keep an eye on your phone: we'll be in touch very soon."
+      "titleBefore": "Thank you, ",
+      "titleAfter": " !",
+      "text": "It's official — you're one of the very first on the list.",
+      "line2": "Keep your WhatsApp close: that's where we'll write to you the moment we open."
     },
     "admin": "Administration"
   },
@@ -75,7 +77,7 @@ var I18N = {
     "titleC": "oyeba yango.",
     "subtitle": "Makambo ya ville na yo, na esika moko. Tika nkombo na yo, e-mail na yo mpe numéro ya WhatsApp : tobenga yo na ouverture. Ezali na spam te.",
     "cta": "Benga ngai na ouverture",
-    "sending": "Séko moke…",
+    "saving": "Bobombami…",
     "nameLabel": "Nkombo na yo mobimba",
     "namePh": "Ndakisa: Grace Kabila",
     "emailLabel": "E-mail",
@@ -94,9 +96,10 @@ var I18N = {
       "tooFast": "Bitindi ebele penza. Zela moke, meka lisusu."
     },
     "thanks": {
-      "title": "Merci {name} !",
-      "text": "Ozali na liste. Toyebebisaka yo ntango CongoFlow efungwami.",
-      "line2": "Tala telefone na yo: tolingi kobenga yo mbala moko."
+      "titleBefore": "Merci, ",
+      "titleAfter": " !",
+      "text": "Oyo ya solo — ozali na kati ya baye ya liboso na liste.",
+      "line2": "Garde WhatsApp na yo pene : nde na yango tokokoma yo ntango efungwami."
     },
     "admin": "Administration"
   }

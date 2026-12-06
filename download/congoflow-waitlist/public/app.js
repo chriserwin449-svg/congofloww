@@ -98,20 +98,52 @@
   }
 
   // ——— Envoi avec reprises automatiques (3 essais, délai croissant) ———
+  // Pendant l'envoi, le bouton devient une barre de progression rouge 0 → 100 %
+  // (animation pour l'utilisateur : les 100 % n'arrivent qu'au succès réel).
   var sending = false;
-  function setSending(state) {
-    sending = state;
-    var btn = $('cta'), label = $('ctaLabel');
-    btn.disabled = state;
-    if (state) {
-      btn.innerHTML = '<span class="spin" aria-hidden="true"></span><span>' + T.sending + '</span>';
-    } else {
-      btn.innerHTML = ''; btn.appendChild(label); label.textContent = T.cta;
-    }
+  var prog = { raf: null, pct: 0, running: false };
+  function progRender() {
+    var btn = $('cta');
+    var fill = btn.querySelector('.pb-fill'), pct = btn.querySelector('.pb-pct');
+    if (fill) fill.style.width = Math.min(prog.pct, 100).toFixed(1) + '%';
+    if (pct) pct.textContent = Math.floor(Math.min(prog.pct, 100)) + '%';
+  }
+  function progEase(t) { return 1 - Math.pow(1 - t, 3); }
+  function progAnimate(to, dur) {
+    cancelAnimationFrame(prog.raf);
+    var from = prog.pct, t0 = performance.now();
+    (function step(now) {
+      if (!prog.running) return;
+      var t = Math.min((now - t0) / dur, 1);
+      prog.pct = from + (to - from) * progEase(t);
+      progRender();
+      if (t < 1) prog.raf = requestAnimationFrame(step);
+    })(t0);
+  }
+  function startProgress() {
+    sending = true;
+    var btn = $('cta');
+    btn.disabled = true;
+    btn.classList.add('progressing');
+    btn.setAttribute('aria-label', T.saving);
+    btn.innerHTML = '<span class="pb-track"><span class="pb-fill"></span></span><span class="pb-pct">0%</span>';
+    prog.pct = 0; prog.running = true; progRender();
+    // montée douce vers 90 % pendant l'envoi réel…
+    progAnimate(90, 1900);
+    return {
+      // …100 % réservé au succès confirmé par le serveur
+      complete: function () { progAnimate(100, 400); },
+      reset: function () {
+        prog.running = false; cancelAnimationFrame(prog.raf);
+        sending = false;
+        var btn = $('cta');
+        btn.classList.remove('progressing'); btn.disabled = false;
+        btn.innerHTML = '<span id="ctaLabel">' + T.cta + '</span>';
+      }
+    };
   }
 
   function showError(msg) {
-    setSending(false);
     var el = $('err-global');
     if (!el) {
       el = document.createElement('p'); el.id = 'err-global';
@@ -136,7 +168,7 @@
       website: $('form').querySelector('[name=website]').value, // honeypot
     };
 
-    setSending(true);
+    var progress = startProgress();
     $('slowNote').classList.remove('show');
     var slowTimer = setTimeout(function () { $('slowNote').textContent = T.errors.slow; $('slowNote').classList.add('show'); }, 4000);
 
@@ -153,11 +185,12 @@
         $('slowNote').classList.remove('show');
         var data = {};
         try { data = await r.json(); } catch (e) {}
-        if (r.status === 200 && data.ok) return showThanks();
-        if (r.status === 429) { showError(T.errors.tooFast); return; }
+        if (r.status === 200 && data.ok) { finishProgress(progress); return; }
+        if (r.status === 429) { progress.reset(); showError(T.errors.tooFast); return; }
         if (data && data.error) {
           var map = { nameRequired: 'err-name', emailInvalid: 'err-email', phoneInvalid: 'err-whatsapp' };
           var key = data.error;
+          progress.reset();
           if (map[key]) setErr(map[key], T.errors[key]);
           else showError(T.errors[key] || T.errors.failed);
           return;
@@ -171,14 +204,24 @@
     }
     clearTimeout(slowTimer);
     $('slowNote').classList.remove('show');
-    // échec définitif : les données saisies RESTENT dans le formulaire
+    // échec définitif : la barre redescend, les données saisies RESTENT dans le formulaire
+    progress.reset();
     showError(T.errors.failed);
   }
 
-  // ——— Remerciement ———
+  // la barre finit de se remplir (100 %), PUIS le message personnalisé arrive
+  function finishProgress(progress) {
+    progress.complete();
+    setTimeout(showThanks, 560);
+  }
+
+  // ——— Remerciement personnalisé ———
   function showThanks() {
     var first = $('name').value.trim().split(/\s+/)[0] || '';
-    $('thanksTitle').textContent = T.thanks.title.replace('{name}', first);
+    $('thanksTitle').innerHTML = '';
+    $('thanksTitle').append(T.thanks.titleBefore);
+    var nm = document.createElement('span'); nm.className = 'name'; nm.textContent = first;
+    $('thanksTitle').append(nm, T.thanks.titleAfter);
     $('thanksText').textContent = T.thanks.text;
     $('thanksLine2').textContent = T.thanks.line2;
     $('form').style.display = 'none';

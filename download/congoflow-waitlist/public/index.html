@@ -136,6 +136,14 @@ h1 .serif { font-family: var(--font-serif); font-style: italic; font-weight: 400
 .cta:hover { background: var(--red-hover); }
 .cta:active { transform: scale(.975); }
 .cta:disabled { opacity: .75; cursor: wait; }
+/* Barre de progression dans le bouton (animation 0 → 100 % pour l'utilisateur) */
+.cta.progressing {
+  background: #fff; border: 1.5px solid rgba(14,14,16,.12);
+  box-shadow: none; display: flex; align-items: center; gap: 12px; padding: 13px 20px;
+}
+.pb-track { flex: 1; height: 10px; border-radius: 999px; background: rgba(14,14,16,.08); overflow: hidden; }
+.pb-fill { display: block; height: 100%; width: 0%; background: var(--red); border-radius: 999px; }
+.pb-pct { font-weight: 800; color: var(--red); font-size: .92rem; min-width: 3.4em; text-align: right; font-variant-numeric: tabular-nums; }
 .cta .spin {
   width: 20px; height: 20px; border-radius: 50%;
   border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff;
@@ -164,6 +172,7 @@ h1 .serif { font-family: var(--font-serif); font-style: italic; font-weight: 400
 .thanks .big-check svg { width: 33px; height: 33px; }
 .thanks .big-check path { stroke: #fff; stroke-width: 3.4; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .6s .15s var(--ease) forwards; }
 .thanks h2 { font-size: clamp(1.6rem, 5vw, 2.1rem); letter-spacing: -.01em; margin-bottom: 12px; }
+.thanks h2 .name { font-family: var(--font-serif); font-style: italic; color: var(--red); letter-spacing: 0; }
 .thanks p { color: var(--gray); line-height: 1.6; max-width: 30em; margin: 0 auto 6px; }
 
 /* ——— pied de page ——— */

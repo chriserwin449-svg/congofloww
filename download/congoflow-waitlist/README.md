@@ -30,7 +30,7 @@ Pensé pour : trafic mobile depuis la bio Instagram, pics soudains, connexions l
 - 3 langues : français (défaut), anglais, lingala (⚠️ lingala à faire relire par un locuteur natif).
 - Page VOLONTAIREMENT SIMPLE : un bon texte + un formulaire. Seule animation d'ambiance : la grille de points en arrière-plan qui s'allume au passage du doigt/souris (désactivée si « réduire les animations » ou appareil lent). Halos rouge/rose + grain de fond.
 - Formulaire : **3 champs** — nom complet, e-mail, numéro WhatsApp (indicatif +243 ajouté automatiquement si absent).
-- Bouton : texte → cercle qui tourne → coche. Désactivé pendant l'envoi. Message discret si ça dépasse 4 s.
+- Bouton : au clic, le bouton devient une **barre de progression rouge 0 % → 100 %** (animation pour l'utilisateur ; les 100 % n'arrivent qu'après la confirmation du serveur), puis le **message de remerciement personnalisé avec son prénom** apparaît (le prénom en rouge serif italique). Message discret si ça dépasse 4 s.
 - Si la connexion coupe : nouvelle tentative automatique (3 essais, délai croissant), les données saisies restent dans le formulaire.
 - Écran de remerciement : coche dessinée + pluie de confettis rouge/blanc cassé (coupée si « réduire les animations »).
 
@@ -108,7 +108,7 @@ Dans Vercel : **Settings → Environment Variables**. Jamais dans le code (le `.
 | Variable | Obligatoire | Description |
 |---|---|---|
 | `DATABASE_URL` | ✅ | Connection string Neon (section 4) |
-| `ADMIN_ACCESS_CODE` | ✅ | Code d'accès admin — ton choix actuel : **1010** (mets-le dans Vercel). Hash scrypt possible (section 7) |
+| `ADMIN_ACCESS_CODE` | ⚪ optionnel | Code d'accès admin. **Par défaut : 1010** (utilisé si la variable n'est pas configurée). Mets ta propre valeur dans Vercel pour le changer. Hash scrypt possible (section 7) |
 | `SESSION_SECRET` | ✅ | 32+ caractères aléatoires : `openssl rand -hex 32` |
 | `TURNSTILE_SITE_KEY` | ⬜ | Cloudflare Turnstile (anti-robot). Optionnel mais recommandé |
 | `TURNSTILE_SECRET_KEY` | ⬜ | idem |
@@ -120,8 +120,10 @@ Le fichier `.env.example` documente tout cela.
 
 ## 7. Changer le code d'administration
 
-**Option simple (code en clair dans les variables Vercel)** :
-1. `ADMIN_ACCESS_CODE=1010` (ou n'importe quel code, 4 caractères minimum)
+**Le code par défaut est `1010`** — l'admin fonctionne avec 1010 même sans rien configurer.
+
+**Option : changer le code (variables Vercel)** :
+1. `ADMIN_ACCESS_CODE=TonCodePerso` (4 caractères minimum) — c'est LUI qui remplace 1010
 
 ⚠️ Un code court comme `1010` est facile à deviner : c'est ton choix, mais pour plus de sûreté, préfère un code plus long ou un hash.
 
