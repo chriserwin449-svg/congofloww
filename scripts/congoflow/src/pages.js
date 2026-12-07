@@ -78,7 +78,8 @@ export function renderMine(root, nav) {
 
   function render() {
     root.querySelectorAll('#mineTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-    $('#mineInk').classList.toggle('right', tab !== 'liked');
+    // la pastille blanche suit l'onglet actif (même mécanisme que Activité / Profil)
+    $('#mineInk').style.transform = tab === 'liked' ? 'translateX(0)' : 'translateX(100%)';
 
     const base = tab === 'liked'
       ? s.myLikes.map(ev).filter(Boolean).filter(e => e.status !== 'removed')
