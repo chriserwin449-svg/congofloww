@@ -427,10 +427,10 @@ export function renderActivity(root, nav, initialTab = 'notif') {
       box.insertAdjacentHTML('beforeend', `<div class="cm me"><span>${v.replace(/</g, '&lt;')}</span><small>${t('activity.sent')}</small></div>`);
       inp.value = ''; box.scrollTop = box.scrollHeight;
       setTimeout(() => {
-        c.messages.push({ id: uid('m'), from: c.user, text: { fr: '👍', en: '👍', ln: '👍' }, t: 0 });
+        c.messages.push({ id: uid('m'), from: c.user, text: { fr: 'Bien reçu, à très vite !', en: 'Got it, see you soon!', ln: 'Nazwaki bien, tala mbala ya sika !' }, t: 0 });
         save();
         if (scopeC().querySelector("#convMsgs")) {
-          scopeC().querySelector("#convMsgs").insertAdjacentHTML('beforeend', `<div class="cm"><span>👍</span><small></small></div>`);
+          scopeC().querySelector("#convMsgs").insertAdjacentHTML('beforeend', `<div class="cm"><span>Bien reçu, à très vite !</span><small></small></div>`);
           scopeC().querySelector("#convMsgs").scrollTop = 1e6;
         }
       }, 1200);

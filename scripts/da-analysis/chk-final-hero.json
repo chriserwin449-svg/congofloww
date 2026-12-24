@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1. Titre géant en 3 lignes : « TA VILLE » / « BOUGE. » en rouge / « Suis le flow. » avec \"flow\" en italique.\n2. À droite, un téléphone incliné affichant une photo de concert, avec badges flottants « Hype +18% » et « Ce soir ».\n3. En dessous, un bandeau défilant de mots en contour (outline) style marquee.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798120535,
+  "id": "20261224215532eb052b90ef7c48e3",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224215532eb052b90ef7c48e3",
+  "usage": {
+    "completion_tokens": 101,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 1711,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 1812
+  }
+}

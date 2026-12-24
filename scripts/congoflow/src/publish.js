@@ -131,10 +131,45 @@ export function renderPublish(root, nav, editId) {
       data.lng = city.lng + (px / 100 - .5) * span;
       data.lat = city.lat - (py / 60 - .5) * span * 0.6;
       const dot = card.querySelector('#pmDot');
-      dot.setAttribute('cx', px); dot.setAttribute('cy', py); dot.setAttribute('opacity', '1');
+      if (dot) { dot.setAttribute('cx', px); dot.setAttribute('cy', py); dot.setAttribute('opacity', '1'); }
       card.querySelector('#pmTip').textContent = t('map.pin');
       save();
     };
+
+    // ——— §9 : si une clé de carte existe → VRAIE carte pour l'épingle ———
+    if (window.__CF_MAP && window.__CF_MAP.hasKey()) {
+      const cityPos = CITIES.find(c => c.name === data.city) || CITIES[0];
+      const mm = card.querySelector('#pubMap');
+      if (mm) {
+        mm.innerHTML = '<div class="pub-realmap" id="pubRealMap"></div>';
+        window.__CF_MAP.init({
+          container: mm.querySelector('#pubRealMap'),
+          events: [],
+          user: { lat: data.lat != null ? data.lat : cityPos.lat, lng: data.lng != null ? data.lng : cityPos.lng },
+          hype: () => 0, img: () => '', title: () => '', moreTxt: () => '', iconFlame: '',
+          onEventClick: () => {}, onClusterClick: () => {}, onList: () => {},
+        }).then(api => {
+          if (!api.ok) return;
+          api.map.addListener('click', e => {
+            data.lat = +e.latLng.lat().toFixed(5);
+            data.lng = +e.latLng.lng().toFixed(5);
+            card.querySelector('#pmTip').textContent = t('map.pin');
+            save();
+            if (api._pin) api._pin.setMap(null);
+            api._pin = new google.maps.Marker({
+              position: { lat: data.lat, lng: data.lng }, map: api.map,
+              icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: '#9B1C28', fillOpacity: 1, strokeColor: '#fff', strokeWeight: 2.5 },
+            });
+          });
+          if (data.lat != null) {
+            api._pin = new google.maps.Marker({
+              position: { lat: data.lat, lng: data.lng }, map: api.map,
+              icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: '#9B1C28', fillOpacity: 1, strokeColor: '#fff', strokeWeight: 2.5 },
+            });
+          }
+        });
+      }
+    }
     const mapEl = card.querySelector('#pubMap');
     const onMap = (e2) => {
       const r = mapEl.getBoundingClientRect();
@@ -417,14 +452,19 @@ export function renderPublish(root, nav, editId) {
   }
 
   $('#pubPrev').addEventListener('click', () => setStep(step - 1));
-  $('#pubNext').addEventListener('click', () => {
+  $('#pubNext').addEventListener('click', function () {
     if (!validate()) return;
     if (step < 3) return setStep(step + 1);
-    // Publication !
-    data.status = 'ok';
-    persist(true);
-    confetti();
-    setTimeout(() => { toast(t('publish.publishedToast'), 'ok'); nav('feed'); }, 350);
+    // Publication ! — le bouton devient barre de progression (§4.3-4)
+    const work = new Promise(res => {
+      data.status = 'ok';
+      persist(true);
+      confetti();
+      setTimeout(res, 900);
+    });
+    const go = () => { toast(t('publish.publishedToast'), 'ok'); nav('feed'); };
+    if (window.__cfProgress) window.__cfProgress(this, work).then(go, go);
+    else work.then(go);
   });
   $('#pubClose').addEventListener('click', () => { if (data.title || data.img) { data.status = 'draft'; persist(false); } nav('feed'); });
 

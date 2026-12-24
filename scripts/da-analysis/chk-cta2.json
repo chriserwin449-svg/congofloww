@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```html\n<section style=\"background:#5c1220 url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%2260%22><path d=%22M0 60 Q30 20 60 60 Q90 20 120 60%22 fill=%22none%22 stroke=%22rgba(255,255,255,0.04)%22 stroke-width=%222%22/></svg>'); border-radius:0 0 50% 50%/0 0 40px 40px; padding:96px 24px 140px; text-align:center;\">\n  <h2 style=\"color:#f3e9e6; font-size:clamp(40px,6vw,80px); font-weight:800; font-family:'Poppins',sans-serif; margin:0 0 40px;\">\n    Tonight, something is happening. <em style=\"font-family:Georgia,serif; font-weight:400; font-style:italic;\">Be there.</em>\n  </h2>\n  <a href=\"#\" style=\"display:inline-block; background:#a11b30; color:#fff; padding:18px 36px; border-radius:999px; font-weight:600; text-decoration:none; box-shadow:0 12px 24px rgba(161,27,48,0.45);\">Create my free account</a>\n</section>\n```\n\nDeux lignes de confirmation : la section reprend le fond bordeaux foncé avec motif d'arcs SVG discret, la grande phrase « Tonight, something is happening. *Be there.* » et le bouton pilule rouge sombre ombré. La bordure arrondie du bas et le dégradé foncé sous l'arc sont reproduits via `border-radius` et un pseudo-arrière-plan.",
+        "reasoning_content": "Fournir section bas de page codée. Deux lignes de confirmation.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798120230,
+  "id": "20261224215023d0ef6990a6714525",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224215023d0ef6990a6714525",
+  "usage": {
+    "completion_tokens": 422,
+    "completion_tokens_details": {
+      "reasoning_tokens": 18
+    },
+    "prompt_tokens": 1669,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2091
+  }
+}

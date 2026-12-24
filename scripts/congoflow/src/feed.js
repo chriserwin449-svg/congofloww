@@ -353,7 +353,7 @@ function promoCardHTML() {
     if (!s.myLikes.includes(e.id)) { s.myLikes.push(e.id); save(); }
     bumpStat(e.id, 'likes');
     if (viaBtn) { fly(1, e); return; }
-    toast(t('feed.addedToMine') + ' ♥', 'ok');
+    toast(t('feed.addedToMine'), 'ok');
   }
   function pass(e) {
     if (!s.myPasses.includes(e.id)) { s.myPasses.push(e.id); save(); }
@@ -517,7 +517,7 @@ export function renderEventPage(root, nav, id) {
     </div>
 
     <div class="evp-actions">
-      <button class="btn ${liked ? 'btn-dark' : 'btn-primary'}" id="dLike">${liked ? '♥ ' + t('detail.likedEvent') : '♡ ' + t('detail.likeEvent')}</button>
+      <button class="btn ${liked ? 'btn-dark' : 'btn-primary'}" id="dLike"><span class="cf-heart">${icon('heart', 16)}<i class="cf-liquid" aria-hidden="true"></i></span> ${liked ? t('detail.likedEvent') : t('detail.likeEvent')}</button>
       <button class="btn btn-ghost" id="dAgenda">${inAgenda ? t('mine.reminderOn') : t('detail.addToAgenda')}</button>
       ${e.allowMessages && e.organizer !== s.user.id ? `<button class="btn btn-ghost" id="dMsg">${t('detail.message')}</button>` : ''}
       <button class="btn btn-ghost danger" id="dReport">${t('detail.report')}</button>
@@ -528,7 +528,13 @@ export function renderEventPage(root, nav, id) {
   root.querySelector('#evpShareBtn').addEventListener('click', () => shareSheet(e));
   root.querySelector('#dLike').addEventListener('click', function () {
     if (s.myLikes.includes(e.id)) { s.myLikes = s.myLikes.filter(x => x !== e.id); bumpStat(e.id, 'likes', -1); this.textContent = '♡ ' + t('detail.likeEvent'); this.classList.replace('btn-dark', 'btn-primary'); toast(t('mine.removed')); }
-    else { s.myLikes.push(e.id); bumpStat(e.id, 'likes'); this.innerHTML = '♥ ' + t('detail.likedEvent'); this.classList.replace('btn-primary', 'btn-dark'); this.classList.add('heart-pop'); toast(t('feed.addedToMine') + ' ♥', 'ok'); }
+    else {
+      s.myLikes.push(e.id); bumpStat(e.id, 'likes');
+      this.innerHTML = `<span class="cf-heart">${icon('heart', 16)}<i class="cf-liquid" aria-hidden="true"></i></span> ${t('detail.likedEvent')}`;
+      this.classList.replace('btn-primary', 'btn-dark'); this.classList.add('heart-pop');
+      if (window.__cfLiquidHeart) window.__cfLiquidHeart(this.querySelector('.cf-heart'), true);
+      toast(t('feed.addedToMine'), 'ok');
+    }
     save();
   });
   root.querySelector('#dAgenda').addEventListener('click', function () {
@@ -559,7 +565,7 @@ export function renderEventPage(root, nav, id) {
 // ————— Partage (dont WhatsApp) —————
 export function shareSheet(e) {
   const url = location.origin + location.pathname + '#/ev/' + e.id;
-  const text = t('detail.shareText') + ' ' + tx(e.title) + ' 🎉 ' + url;
+  const text = t('detail.shareText') + ' ' + tx(e.title) + ' — ' + url;
   const c = sheet(`
     <h2 class="t-h3 center">${t('detail.share')}</h2>
     <div class="share-grid mt-16">

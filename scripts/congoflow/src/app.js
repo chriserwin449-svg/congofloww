@@ -20,6 +20,19 @@ function nav(view, arg) {
 }
 
 
+// ——— §4.3-2 : onglet glissant ÉLASTIQUE (délégation sur tous les onglets) ———
+document.addEventListener('click', e => {
+  const btn = e.target.closest && e.target.closest('.tabs button');
+  if (!btn) return;
+  const ink = btn.parentElement && (btn.parentElement.querySelector('.tab-ink') || btn.parentElement.querySelector('#dockBubble'));
+  if (!ink) return;
+  const from = ink.getBoundingClientRect();
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const to = ink.getBoundingClientRect();
+    if (window.__cfElasticInk && from.width) window.__cfElasticInk(ink, from, to);
+  }));
+}, true);
+
 // ——— Barrière d'erreur : une page qui plante n'efface plus l'écran ———
 function errorBoundaryUI(err) {
   return `

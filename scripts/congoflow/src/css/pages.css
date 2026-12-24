@@ -141,8 +141,8 @@
   border-radius: 0 0 var(--r-lg) var(--r-lg);
   overflow: hidden;
 }
-.pc-wax { position: absolute; inset: 0; background-image: var(--wax); opacity: .5; }
-.pc-wax::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 80% 110%, rgba(217,138,43,.22), transparent 55%); }
+.pc-wax { position: absolute; inset: 0; background-image: var(--flow); background-size: 120px 120px; opacity: .35; }   /* §3.5 : motif flow */
+.pc-wax::after { content: none; }
 .pc-set {
   position: absolute; top: 14px; right: 14px; z-index: 3;
   width: 42px; height: 42px; border-radius: 50%;

@@ -82,11 +82,7 @@
 
 /* ——— Téléphone réaliste (façon klapads) ——— */
 .hero-phone-zone { position: relative; display: flex; justify-content: center; padding: 30px 0 0; }
-.hero-glow {
-  position: absolute; top: 42%; left: 50%; width: 480px; height: 480px; transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(155,28,40,.28), rgba(217,138,43,.12) 55%, transparent 70%);
-  filter: blur(16px); z-index: 0; pointer-events: none;
-}
+.hero-glow { display: none; }   /* §2.2 : halo décoratif supprimé */
 /* ——— Téléphone hero façon klapads : coque titane en couches ———
    .hero-phone = coque extérieure (titan brossé, coins 15.5%/7.4%)
    .kp-frame   = cerclage métallique + assombrissement des bords
@@ -235,7 +231,11 @@
   .hero-phone { width: min(73vw, 272px); }
   .hero { padding-top: 88px; padding-bottom: 28px; }
   .hero-phone-zone { padding-top: 16px; }
-  #hero .t-display { font-size: clamp(2rem, 8.6vw, 2.6rem); }
+  /* §6 : typographie d'affiche — clamp(56px, 11vw, 176px), interligne 0.88, serrage -0.04em */
+  #hero .t-display { font-size: var(--fs-hero); line-height: .88; letter-spacing: -.04em; font-weight: 800; }
+  #hero .hero-l1 { text-transform: uppercase; }
+  #hero .hero-l2 { text-transform: uppercase; color: var(--red); }
+  #hero .hero-l3 { font-size: clamp(30px, 5vw, 72px); margin-top: .18em; }
   .hero-sub { font-size: .98rem; margin-top: 12px; }
   .hero-typeline { font-size: .95rem; margin-top: 9px; }
   .hero-ctas { margin-top: 18px; }
@@ -253,9 +253,16 @@
 .manifesto-text { font-size: clamp(1.5rem, 4.6vw, 2.6rem); font-weight: 700; line-height: 1.32; letter-spacing: -.02em; text-align: center; }
 .mw { color: rgba(14,14,16,.16); transition: color 500ms var(--cf-ease); }
 .mw.lit { color: var(--ink); }
-.pillars { display: grid; gap: 14px; margin-top: 54px; }
-@media (min-width: 820px) { .pillars { grid-template-columns: repeat(3, 1fr); } }
-.pillar { padding: 26px 22px; }
+/* §2.2 : plus de grille de cartes identiques — liste éditoriale par filets */
+.pillars { margin-top: 40px; border-top: 1px solid var(--filet); }
+.pillar {
+  display: flex; gap: 22px; align-items: baseline;
+  padding: 26px 4px; border-bottom: 1px solid var(--filet);
+}
+.pillar:nth-child(even) { flex-direction: row-reverse; text-align: right; }   /* alternance */
+.pillar-num { font-size: clamp(28px, 4vw, 44px); font-weight: 800; color: var(--red); letter-spacing: -.03em; flex-shrink: 0; }
+.pillar .t-h3 { font-size: clamp(22px, 2.6vw, 34px); }
+.pillar .t-body { margin-top: 8px; font-size: .98rem; max-width: 52ch; }
 .pillar-ico {
   width: 46px; height: 46px; border-radius: 14px; background: rgba(155,28,40,.1); color: var(--red);
   display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
@@ -359,12 +366,23 @@
 .faq-a p { padding: 0 20px 20px; }
 
 /* ——— CTA finale ——— */
-.cta-final { text-align: center; padding: 70px 18px 100px; position: relative; }
+.cta-final {
+  text-align: center; padding: 96px 18px 110px; position: relative;
+  background: var(--bordeaux);   /* §6 : fond bordeaux + motif flow */
+  overflow: hidden;
+}
+.cta-final::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: var(--flow-light); background-size: 130px 130px; opacity: .06;   /* filigrane 6 % */
+}
+.cta-final > * { position: relative; }
+.cta-final .t-display, .cta-final h2 { color: var(--bg); }
+.cta-final .serif-accent { color: var(--rose); }
 .cta-btn { margin-top: 28px; }
 
 /* ——— Footer ——— */
 .footer { background: var(--ink); color: var(--bg); position: relative; overflow: hidden; }
-.footer::before { content: ''; position: absolute; inset: 0; background-image: var(--wax-light); opacity: .5; pointer-events: none; }
+.footer::before { content: ''; position: absolute; left: 0; right: 0; top: 24px; height: 34px; background-image: var(--wax-light); background-size: 88px 88px; background-repeat: repeat-x; opacity: .5; pointer-events: none; }   /* §3.5 : fine bande wax */
 .footer-inner { position: relative; max-width: 1120px; margin: 0 auto; padding: 60px 20px 26px; }
 .footer-brand { max-width: 320px; }
 .footer-brand p { color: rgba(247,244,239,.7); margin-top: 12px; font-size: .95rem; }
@@ -409,3 +427,37 @@
   .hero-phone-zone { padding-top: 10px; }
   .hero-phone { margin-bottom: clamp(-24px, -2vw, -10px); }
 }
+
+/* ——— Bandeau défilant en gros caractères contour (§3.3) ——— */
+.l-band { overflow: hidden; border-top: 1px solid var(--filet); border-bottom: 1px solid var(--filet); padding: 18px 0; background: var(--bg); }
+.l-band .band-track { display: flex; gap: 3rem; white-space: nowrap; will-change: transform; animation: band-scroll 26s linear infinite; }
+.l-band .band-txt {
+  font-family: var(--display); font-weight: 800; font-size: clamp(40px, 7vw, 96px);
+  letter-spacing: -0.03em; text-transform: uppercase; line-height: 1;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(14,14,16,.82);
+}
+.l-band .band-dot { color: var(--red); -webkit-text-stroke: 0; align-self: center; font-size: clamp(20px, 3vw, 40px); }
+@keyframes band-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .l-band .band-track { animation: none; } }   /* statique */
+@media (prefers-reduced-motion: reduce) { .l-band .band-txt { -webkit-text-stroke-width: 1.2px; } }
+
+.pillar-ico { display: none; }
+
+
+/* §6 : « CongoFlow » en immense (~20 vw), coupé en bas du footer */
+.footer-giant {
+  display: block; width: 100%; overflow: hidden; line-height: .78; margin-top: 40px;
+  font-family: var(--display); font-weight: 800; font-size: 20vw; letter-spacing: -.04em;
+  color: rgba(247,244,239,.07); text-align: center; white-space: nowrap;
+  transform: translateY(24%);   /* coupé en bas de page */
+  user-select: none; pointer-events: none;
+}
+
+.hero-l1, .hero-l2, .hero-l3 { display: block; }
+#hero .hero-l3 { font-size: clamp(30px, 5vw, 72px); margin-top: .18em; }
+
+/* §6 : typographie d'affiche du héros — règle RACINE (toutes largeurs) */
+#hero .t-display { font-size: var(--fs-hero); line-height: .88; letter-spacing: -.04em; font-weight: 800; }
+#hero .hero-l1, #hero .hero-l2 { display: block; text-transform: uppercase; }
+#hero .hero-l2 { color: var(--red); }
+#hero .hero-l3 { display: block; font-size: clamp(30px, 5vw, 72px); margin-top: .18em; }

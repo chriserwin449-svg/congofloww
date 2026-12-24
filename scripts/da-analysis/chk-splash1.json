@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1. Image 1 : oui, on voit un logo blanc composé d'un point central, d'un anneau et d'un arc ouvert, sur fond noir.\n2. Aucune copie fantôme translucide n'est visible — le logo apparaît net et unique.\n3. Image 2 : non, aucun mot « CongoFlow » n'apparaît ; seul le logo est présent sans texte.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798118419,
+  "id": "20261224212017b30f83c6750d4617",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224212017b30f83c6750d4617",
+  "usage": {
+    "completion_tokens": 87,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 527,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 614
+  }
+}

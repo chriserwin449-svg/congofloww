@@ -4,6 +4,7 @@ export default {
   meta: { code: 'ln', name: 'Lingala ⚠︎' },
 
   common: {
+  done: 'Esili',
     see: 'Tala',
     appName: 'CongoFlow',
     tagline: 'Flow ya makambo ya Congo',
@@ -65,15 +66,21 @@ export default {
   },
 
   landing: {
+  bandWords: 'BASIKUFI · MIZIKI · MATCH · CONFERENCE · MAKAMBO YA NKOWA',
+  numManifesto: 'MONYENGI',
+  numWhy: 'MBE PO NA CONGOFLOW',
+  numFaq: 'MITUNA YA SOLO',
+
     features: 'Misala',
     faq: 'Mituna',
     login: 'Kokota',
     start: 'Banda sikoyo',
     heroBadge: 'Esika ya liboso ya makambo ya Congo',
     heroTitleTop: 'Ville na yo ezali koloba.',
+    heroTitleBoom: 'EZA KO BOSO.',
     heroTitleBottomLead: 'Landá',
     heroTitleBottomAccent: 'flow',
-    heroSubFull: 'Swipe, bolinga mpe bokende. CongoFlow esangisaka makambo ya ville na yo na esika moko, mpe etiki yo obimisa ya yo na minute mike.',
+    heroSubFull: 'Ba soirée, miziki, match mpe makutani ya Kinshasa, Lubumbashi mpe Boma, na motinga na yo.',
     heroLine: 'Luka',
     heroWords: ['baparty', 'ba-concert', 'ba-conférence', 'bilenge', 'ba-foire', 'ba-réunion'],
     heroLineEnd: 'pembeni ya ndako na yo.',
@@ -221,7 +228,8 @@ export default {
   },
   // ——— Près de chez toi (carte)
   map: {
-  missingKeyTitle: 'Ndelo ya carte ezali te',
+    othersHere: '+ {n} YA SANKA AWA',
+missingKeyTitle: 'Ndelo ya carte ezali te',
   missingKeyText: 'Carte ya solo esengaka ndelo ya mopetei (Google Maps to MapTiler). Tia yango na ba réglages ya Vercel — kino na wana, salela version ya pete.',
   useSimple: 'Version ya pete',
   loadErrorTitle: 'Carte ekoki te',

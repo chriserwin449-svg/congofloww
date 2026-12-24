@@ -138,6 +138,10 @@ export function tx(obj) {
   return obj[S?.lang] || obj.fr || Object.values(obj)[0] || '';
 }
 
+// exposition pour le module cartographique isolé (map-provider.js)
+window.__CF_T = () => t;
+window.__CF_IMG = IMG;
+
 // Image inline (défini par le build ; marqueur si absente)
 function IMG(id) { return (typeof CF_IMG !== 'undefined' && CF_IMG[id]) || ('__IMG_' + id + '__'); }
 export { IMG };

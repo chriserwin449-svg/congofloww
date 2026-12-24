@@ -5,6 +5,7 @@ export default {
 
   // ——— Global
   common: {
+  done: 'Terminé',
     see: 'Voir',
     appName: 'CongoFlow',
     tagline: 'Le flow des événements du Congo',
@@ -67,6 +68,11 @@ export default {
 
   // ——— Landing page
   landing: {
+  bandWords: 'FÊTES · CONCERTS · MATCHS · CONFÉRENCES · SOIRÉES',
+  numManifesto: 'LE MANIFESTE',
+  numWhy: 'POURQUOI CONGOFLOW',
+  numFaq: 'QUESTIONS FRÉQUENTES',
+
     // Nav
     features: 'Fonctionnalités',
     faq: 'FAQ',
@@ -75,10 +81,11 @@ export default {
     // Hero
     heroBadge: 'Le n°1 de l\u2019événementiel congolais',
     heroTitleTop: 'Ta ville bouge.',
+    heroTitleBoom: 'BOUGE.',
     heroTitleBottomLead: 'Suis le',
     heroTitleBottomAccent: 'flow',
     heroSub: 'Suis le',
-    heroSubFull: 'Swipe, aime et sors. CongoFlow rassemble les événements de ta ville au même endroit, et te laisse publier les tiens en quelques minutes.',
+    heroSubFull: 'Les soirées, concerts, matchs et rencontres de Kinshasa, Lubumbashi et Boma, dans ta poche.',
     heroLine: 'Trouve des',
     heroWords: ['fêtes', 'concerts', 'conférences', 'sorties', 'foires', 'réunions'],
     heroLineEnd: 'près de chez toi.',
@@ -241,7 +248,8 @@ export default {
   },
   // ——— Près de chez toi (carte)
   map: {
-  missingKeyTitle: 'Clé de carte manquante',
+    othersHere: '+ {n} AUTRES ICI',
+missingKeyTitle: 'Clé de carte manquante',
   missingKeyText: 'La vraie carte interactive nécessite une clé de fournisseur (Google Maps ou MapTiler). Renseigne-la dans les réglages Vercel — en attendant, tu peux utiliser la version simplifiée.',
   useSimple: 'Version simplifiée',
   loadErrorTitle: 'Carte indisponible',

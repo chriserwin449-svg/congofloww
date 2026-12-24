@@ -3,6 +3,7 @@ export default {
   meta: { code: 'en', name: 'English' },
 
   common: {
+  done: 'Done',
     see: 'View',
     appName: 'CongoFlow',
     tagline: 'The flow of Congo\u2019s events',
@@ -64,15 +65,21 @@ export default {
   },
 
   landing: {
+  bandWords: 'PARTIES · CONCERTS · MATCHES · CONFERENCES · NIGHTS',
+  numManifesto: 'THE MANIFESTO',
+  numWhy: 'WHY CONGOFLOW',
+  numFaq: 'COMMON QUESTIONS',
+
     features: 'Features',
     faq: 'FAQ',
     login: 'Log in',
     start: 'Get started',
     heroBadge: 'Congo\u2019s #1 events platform',
     heroTitleTop: 'Your city moves.',
+    heroTitleBoom: 'MOVES.',
     heroTitleBottomLead: 'Follow the',
     heroTitleBottomAccent: 'flow',
-    heroSubFull: 'Swipe, like and go out. CongoFlow brings your city\u2019s events together in one place, and lets you publish yours in minutes.',
+    heroSubFull: 'The parties, concerts, matches and meet-ups of Kinshasa, Lubumbashi and Boma, in your pocket.',
     heroLine: 'Find',
     heroWords: ['parties', 'concerts', 'conferences', 'outings', 'fairs', 'meetups'],
     heroLineEnd: 'near you.',
@@ -220,7 +227,8 @@ export default {
   },
   // ——— Près de chez toi (carte)
   map: {
-  missingKeyTitle: 'Missing map key',
+    othersHere: '+ {n} MORE HERE',
+missingKeyTitle: 'Missing map key',
   missingKeyText: 'The real interactive map needs a provider key (Google Maps or MapTiler). Add it in the Vercel settings — meanwhile you can use the simplified version.',
   useSimple: 'Simplified version',
   loadErrorTitle: 'Map unavailable',

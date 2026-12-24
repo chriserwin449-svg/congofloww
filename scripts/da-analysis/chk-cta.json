@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```html\n<html>\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>CongoFlow — FAQ</title>\n<script src=\"https://cdn.tailwindcss.com\"></script>\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link href=\"https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap\" rel=\"stylesheet\">\n<style>\n  body { font-family: 'Poppins', sans-serif; background:#f5f1ee; }\n  .serif-it { font-family:'Playfair Display', serif; font-style:italic; }\n  .arcs-bg {\n    background-color:#5e1020;\n    background-image: repeating-radial-gradient(circle at 20% 120%, transparent 0 58px, rgba(255,255,255,0.045) 58px 60px),\n                      repeating-radial-gradient(circle at 85% -20%, transparent 0 48px, rgba(255,255,255,0.04) 48px 50px);\n  }\n  .faq-item { transition: box-shadow .18s ease, transform .18s ease; }\n  .faq-item:hover { box-shadow: 0 6px 18px rgba(0,0,0,0.06); }\n  .faq-item svg { transition: transform .2s ease; }\n  .faq-item.open svg { transform: rotate(180deg); }\n  .faq-item .answer { max-height:0; overflow:hidden; transition:max-height .25s ease, padding .25s ease; }\n  .faq-item.open .answer { max-height:120px; }\n</style>\n</head>\n<body>\n  <!-- FAQ Section -->\n  <section class=\"w-full bg-[#f5f1ee] pt-16 pb-24 px-6\">\n    <h2 class=\"text-center text-[#111111] font-bold text-5xl md:text-6xl tracking-tight mb-14\">Frequently asked questions</h2>\n    <div class=\"max-w-3xl mx-auto space-y-5\" id=\"faq-list\">\n      <!-- items injected -->\n    </div>\n  </section>\n\n  <!-- Footer -->\n  <footer class=\"w-full arcs-bg text-white px-6 pt-24 pb-16\">\n    <div class=\"max-w-5xl mx-auto text-center\">\n      <p class=\"font-bold leading-tight tracking-tight text-5xl md:text-7xl text-[#f5e9e4]\">\n        Tonight, something is happening. <span class=\"serif-it font-semibold text-[#e8c9c0]\">Be there.</span>\n      </p>\n      <a href=\"#\" class=\"inline-block mt-12 bg-[#8c1d33] hover:bg-[#a0253f] transition-colors duration-200 text-white font-semibold rounded-full px-10 py-4 text-lg\">Create your event</a>\n      <div class=\"mt-14 text-sm text-[#d9b8b8]/80 flex flex-col md:flex-row items-center justify-center gap-4 md:gap-10\">\n        <span>© 2025 CongoFlow</span>\n        <a href=\"#\" class=\"hover:text-white transition-colors\">Privacy</a>\n        <a href=\"#\" class=\"hover:text-white transition-colors\">Terms</a>\n        <a href=\"#\" class=\"hover:text-white transition-colors\">Contact</a>\n      </div>\n    </div>\n  </footer>\n\n<script>\n  const faqs = [\n    \"Is CongoFlow free?\",\n    \"Who can post an event?\",\n    \"What is hype?\",\n    \"Which cities are covered?\",\n    \"How do I report a suspicious event?\",\n    \"Will there be a mobile app?\"\n  ];\n  const answers = [\n    \"Yes, browsing and attending events is completely free for everyone.\",\n    \"Any verified community organizer can submit an event for approval.\",\n    \"Hype is our热度 score showing how much buzz an event is generating.\",\n    \"We currently cover Kinshasa, Lubumbashi, Goma and Bukavu.\",\n    \"Use the report button on any event page and our team will review it.\",\n    \"Yes, an iOS and Android app is coming in 2026.\"\n  ];\n  const list = document.getElementById('faq-list');\n  faqs.forEach((q, i) => {\n    const item = document.createElement('div');\n    item.className = 'faq-item bg-white rounded-full px-7 py-6 cursor-pointer';\n    item.innerHTML = `\n      <div class=\"flex items-center justify-between\">\n        <span class=\"font-semibold text-[#111111]\">${q}</span>\n        <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#8c1d33\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"6 9 12 15 18 9\"/></svg>\n      </div>\n      <div class=\"answer text-[#555] text-sm leading-relaxed\"><p class=\"pt-3\">${answers[i]}</p></div>`;\n    item.addEventListener('click', () => item.classList.toggle('open'));\n    list.appendChild(item);\n  });\n</script>\n</body>\n</html>\n```",
+        "reasoning_content": "Build FAQ section + footer with wine background, arcs pattern, big headline \"Tonight, something is happening. Be there.\" with italic serif accent, pill button.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798120200,
+  "id": "20261224214943e105289c90a14ca8",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261224214943e105289c90a14ca8",
+  "usage": {
+    "completion_tokens": 1198,
+    "completion_tokens_details": {
+      "reasoning_tokens": 33
+    },
+    "prompt_tokens": 1676,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2874
+  }
+}

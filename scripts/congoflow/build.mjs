@@ -12,10 +12,14 @@ const FONTS = '/home/z/my-project/scripts/congoflow/fonts';
 const OUT = '/home/z/my-project/download/congoflow.html';
 
 // ————— 1. Bundle JS —————
-const files = ['feed-config.js', 'core.js', 'landing.js', 'auth.js', 'feed.js', 'publish.js', 'pages.js', 'map-provider.js', 'nearby.js', 'search-config.js', 'screens.js', 'search.js', 'explore.js', 'app.js'];
+const files = ['feed-config.js', 'core.js', 'motion.js', 'landing.js', 'auth.js', 'feed.js', 'publish.js', 'pages.js', 'map-provider.js', 'nearby.js', 'search-config.js', 'screens.js', 'search.js', 'explore.js', 'app.js'];
 // intro : démarre AVANT le reste (léger, inline, aucune dépendance)
-const introCss = fs.readFileSync(path.join(SRC, '..', 'src/css/intro.css'), 'utf8');
-const introJs = fs.readFileSync(path.join(SRC, '..', 'src/intro.js'), 'utf8');
+// §5 : code d'intro ≤ 8 Ko → minifié avant inline (source lisible conservée)
+const miniJS = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/[^\n]*/g, '').replace(/\n\s*/g, '\n').replace(/\s*([{};,:])\s*/g, '$1').replace(/\n/g, '').trim();
+const miniCSS = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*([{}:;,>])\s*/g, '$1').replace(/;}/g, '}').trim();
+const introCss = miniCSS(fs.readFileSync(path.join(SRC, '..', 'src/css/intro.css'), 'utf8'));
+const introJs = miniJS(fs.readFileSync(path.join(SRC, '..', 'src/intro.js'), 'utf8'));
+if (introJs.length + introCss.length > 8192) console.warn('⚠ intro = ' + (introJs.length + introCss.length) + ' o > 8 Ko');
 const skeletonJs = fs.readFileSync(path.join(SRC, '..', 'src/skeleton.js'), 'utf8');
 
 // dictionnaires i18n : « export default » doit garder un nom de variable
@@ -41,30 +45,27 @@ for (const f of files) {
 js = js.replace(/import\('\.\/feed\.js'\)\.then\(m\s*=>\s*m\.([^)]+)\)/g, '$1');
 js = js.replace(/import\('\.\/core\.js'\)\.then\(m\s*=>\s*m\.([^)]+)\)/g, '$1');
 
+// ————— 1bis. Clé de carte (§9) : variable d'environnement CF_MAP_KEY, JAMAIS
+// dans le dépôt. Placeholder __MAP_KEY__ si absente → état « Clé manquante ».
+const MAP_KEY = process.env.CF_MAP_KEY || '__MAP_KEY__';
+
 // ————— 2. CSS —————
 const cssFiles = ['theme.css', 'landing.css', 'auth.css', 'feed.css', 'publish.css', 'pages.css', 'app.css', 'nearby.css', 'explore.css', 'skeleton.css'];
 let css = cssFiles.map(f => fs.readFileSync(path.join(SRC, 'css', f), 'utf8')).join('\n');
 const b64 = f => fs.readFileSync(f).toString('base64');
 
-// polices (typographie copiée de trendsaas.ai : Bricolage Grotesque + Instrument Sans + Spline Sans Mono)
+// polices V1.5 « Affiche & Billet » : Bricolage (titres) + Hanken Grotesk
+// variable (corps) + Fraunces italique (accent) + CF Lingala (ɛ ɔ ŋ, repli glyphe)
+// Budget total vérifié : 116,9 Ko < 120 Ko (§10).
 const fontFace = (fam, weight, file, style = 'normal') =>
   `@font-face{font-family:'${fam}';font-weight:${weight};font-style:${style};src:url(data:font/woff2;base64,${b64(path.join(FONTS, file))}) format('woff2');font-display:swap;}`;
 let fontCss = '';
-fontCss += fontFace('Bricolage Grotesque', 400, 'bg-regular.woff2');
-fontCss += fontFace('Bricolage Grotesque', 500, 'bg-500.woff2');
-fontCss += fontFace('Bricolage Grotesque', 600, 'bg-600.woff2');
 fontCss += fontFace('Bricolage Grotesque', 700, 'bg-700.woff2');
 fontCss += fontFace('Bricolage Grotesque', 800, 'bg-800.woff2');
-fontCss += fontFace('Instrument Sans', 400, 'is-regular.woff2');
-fontCss += fontFace('Instrument Sans', 500, 'is-500.woff2');
-fontCss += fontFace('Instrument Sans', 600, 'is-600.woff2');
-fontCss += fontFace('Instrument Sans', 700, 'is-700.woff2');
-fontCss += fontFace('Spline Sans Mono', 400, 'ss-regular.woff2');
-fontCss += fontFace('Spline Sans Mono', 500, 'ss-500.woff2');
-// Instrument Serif italique conservée pour les accents éditoriaux (un mot-clé par titre)
-const serifFile = path.join(FONTS, 'serif-italic.woff2');
-if (fs.existsSync(serifFile)) fontCss += fontFace('Instrument Serif', 400, 'serif-italic.woff2', 'italic');
-
+fontCss += fontFace('Hanken Grotesk', '400 600', 'hg-var.woff2');   // variable, 1 fichier
+fontCss += fontFace('Fraunces', 400, 'frn-i.woff2', 'italic');
+fontCss += fontFace('CF Lingala', 400, 'cfl-400.woff2');   // ɛ ɔ ŋ ɑ Ɛ Ɔ
+fontCss += fontFace('CF Lingala', 600, 'cfl-600.woff2');
 // ————— 3. Images base64 —————
 const webpIds = fs.readdirSync(IMG).filter(f => f.endsWith('.webp')).map(f => f.replace('.webp', ''));
 let imgs = '';
@@ -130,6 +131,7 @@ ${skeletonJs}
 <script>
 // Images inline (WebP + icônes PNG, base64)
 const CF_IMG = {};
+window.__CF_MAP_KEY = '${MAP_KEY}';
 ${imgs}
 ${icon192 ? `CF_IMG['icon-192']='${icon192}';` : ''}
 ${icon512 ? `CF_IMG['icon-512']='${icon512}';` : ''}

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Oui, le mot « CongoFlow » est entièrement visible, net et bien lisible sous le logo.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798118421,
+  "id": "202612242120193a2091ceec8b4ce5",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612242120193a2091ceec8b4ce5",
+  "usage": {
+    "completion_tokens": 24,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 490,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 514
+  }
+}

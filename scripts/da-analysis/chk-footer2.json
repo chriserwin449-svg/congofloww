@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```html\n<footer style=\"background:#000;overflow:hidden;\">\n  <h1 style=\"color:#6b6b6b;font-size:20vw;line-height:0.75;margin:0;text-align:center;transform:translateY(25%);font-weight:800;\">CongoFlow</h1>\n</footer>\n```\n\nAstuce : `overflow:hidden` + `translateY(25%)` fait « couper » le bas du mot par le bord de l'écran, comme dans votre maquette.",
+        "reasoning_content": "User wants: black footer with huge gray \"CongoFlow\" text cut by bottom edge. Provide HTML/CSS code? They asked \"2 lignes\" maybe meaning reply in two lines? Ambiguous — likely they describe a design element; respond with code snippet.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798120234,
+  "id": "2026122421503012f94664bc844c50",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "2026122421503012f94664bc844c50",
+  "usage": {
+    "completion_tokens": 164,
+    "completion_tokens_details": {
+      "reasoning_tokens": 55
+    },
+    "prompt_tokens": 1668,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 1832
+  }
+}

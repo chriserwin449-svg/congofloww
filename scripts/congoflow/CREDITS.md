@@ -1,4 +1,11 @@
-# CREDITS.md — Images CongoFlow (V1.4)
+# CREDITS.md — Images CongoFlow (V1.5)
+
+V1.5 : aucune image ajoutée — les 21 photos réelles de la V1.4 sont conservées
+(photographies Wikimedia Commons, licences CC BY / CC BY-SA / domaine public,
+crédits ci-dessous). Aucune image générée par IA dans l'app ni la landing.
+Traitement : étalonnage chaud, grain léger, recompression WebP ≤ 167 Ko.
+
+# Historique V1.4
 
 Toutes les images ci-dessous sont des **photographies réelles** (aucune image générée par IA),
 issues de Wikimedia Commons sous licences permettant l’usage commercial (CC BY / CC BY-SA / domaine public).

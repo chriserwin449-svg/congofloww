@@ -42,6 +42,10 @@ export function renderLanding(root, opts = {}) {
 
   // Images du bandeau défilant (2 rangées) : affiches + ambiances, format paysage
   const marqueePool = ['w-scene-crowd', 'w-scene-friends', 'w-scene-dancers', 'w-scene-hall', 'w-poster-rumba', 'w-poster-foot', 'w-poster-wax', 'w-poster-gospel'];
+  // §3.3 : bandeau défilant en gros caractères contour (FÊTES · CONCERTS · …)
+  const bandWords = t('landing.bandWords').split('·').map(w => w.trim()).filter(Boolean);
+  const bandHTML = `<div class="l-band" aria-hidden="true"><div class="band-track">${(bandWords.length ? bandWords : ['FÊTES']).map(w =>
+    `<span class="band-txt">${w}</span><span class="band-dot">·</span>`).join('').repeat(2)}</div></div>`;
   const marqueeImgs = (from) => marqueePool.slice(from, from + 4).concat(marqueePool.slice(from, from + 4))
     .map(id => `<div class="mcell"><img src="${IMG(id)}" alt="" loading="lazy" decoding="async"></div>`).join('');
 
@@ -58,7 +62,7 @@ export function renderLanding(root, opts = {}) {
       <div class="lnav-actions">
         <div class="lang-menu" id="langTop"></div>
         <a href="#/auth" class="lnav-login">${t('landing.login')}</a>
-        <a href="#/auth" class="btn btn-primary btn-sm btn-magnet">${t('landing.start')}</a>
+        <a href="#/auth" class="btn btn-primary btn-magnet btn-sm btn-magnet">${t('landing.start')}</a>
         <button class="lnav-burger" id="lnavBurger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
       </div>
     </header>
@@ -66,31 +70,30 @@ export function renderLanding(root, opts = {}) {
       <a href="#features">${t('landing.features')}</a>
       <a href="#faq">${t('landing.faq')}</a>
       <a href="#/auth">${t('landing.login')}</a>
-      <a href="#/auth" class="btn btn-primary">${t('landing.start')}</a>
+      <a href="#/auth" class="btn btn-primary btn-magnet">${t('landing.start')}</a>
     </div>
 
     <!-- Hero -->
     <section class="hero" id="hero">
       <div class="hero-inner">
         <div class="hero-copy">
-          <p class="hero-badge mono-label reveal">${icon('sparkle', 14)} ${t('landing.heroBadge')}</p>
-          <h1 class="t-display reveal">
+          <h1 class="t-display reveal-title">
             <span class="hero-l1">${t('landing.heroTitleTop')}</span>
-            <span class="hero-l2">${t('landing.heroTitleBottomLead')} <span class="serif-accent">${t('landing.heroTitleBottomAccent')}</span>.</span>
+            <span class="hero-l2">${t('landing.heroTitleBoom')}</span>
+            <span class="hero-l3">${t('landing.heroTitleBottomLead')} <span class="serif-accent">${t('landing.heroTitleBottomAccent')}</span>.</span>
           </h1>
           <p class="hero-sub t-body reveal">${t('landing.heroSubFull')}</p>
-          <p class="hero-typeline reveal">
+          <p class="hero-typeline reveal-txt">
             <span>${t('landing.heroLine')}</span> <span class="tw-word serif-accent" id="twWord"></span><span class="typewriter-cursor" aria-hidden="true"></span> <span>${t('landing.heroLineEnd')}</span>
           </p>
           <div class="hero-ctas reveal">
-            <a href="#/auth" class="btn btn-primary btn-lg btn-magnet">${t('landing.heroCta')}</a>
+            <a href="#/auth" class="btn btn-primary btn-magnet btn-magnet btn-lg btn-magnet">${t('landing.heroCta')}</a>
             <a href="#features" class="btn btn-ghost btn-lg">${t('landing.heroCta2')}</a>
           </div>
           <p class="hero-note t-small reveal">${t('landing.heroNote')}</p>
         </div>
 
         <div class="hero-phone-zone" aria-hidden="true">
-          <div class="hero-glow"></div>
           <!-- Téléphone façon klapads : coque titane en couches, cerclage, îlot dynamique,
                barre de statut, barre de nav et home indicator (mêmes proportions) -->
           <div class="hero-phone" id="heroPhone">
@@ -152,15 +155,23 @@ export function renderLanding(root, opts = {}) {
     </section>
 
     <!-- Manifeste -->
+    ${bandHTML}
+
     <section class="manifesto" id="manifesto">
+      <div class="l-num reveal-txt"><b>01</b> — ${t('landing.numManifesto')}</div>
       <p class="manifesto-text" id="manifestoText">${t('landing.manifesto')}</p>
-      <div class="pillars stagger" id="pillars">
-        ${pillars.map(p => `<div class="pillar card"><div class="pillar-ico">${icon(PILLAR_ICONS[p.title] || 'sparkle', 22)}</div><h3 class="t-h3">${p.title}</h3><p class="t-body">${p.text}</p></div>`).join('')}
+      <div class="pillars" id="pillars">
+        ${pillars.map((p, i) => `
+        <div class="pillar" style="--i:${i}">
+          <div class="pillar-num l-num"><b>0${i + 1}</b></div>
+          <div class="pillar-txt"><h3 class="t-h3">${p.title}</h3><p class="t-body">${p.text}</p></div>
+        </div>`).join('')}
       </div>
     </section>
 
     <!-- Pourquoi CongoFlow : bandeau défilant en arrière-plan derrière les cartes -->
     <section class="why" id="features">
+      <div class="l-num reveal-txt" style="margin-bottom:10px"><b>02</b> — ${t('landing.numWhy')}</div>
       <div class="marquee-band" aria-hidden="true">
         <div class="mrow mrow-top"><div class="mtrack">${marqueeImgs(0)}${marqueeImgs(0)}</div></div>
         <div class="mrow mrow-bottom"><div class="mtrack rev">${marqueeImgs(4)}${marqueeImgs(4)}</div></div>
@@ -180,6 +191,7 @@ export function renderLanding(root, opts = {}) {
 
     <!-- FAQ -->
     <section class="faq" id="faq">
+      <div class="l-num reveal-txt" style="margin-bottom:10px"><b>03</b> — ${t('landing.numFaq')}</div>
       <h2 class="t-h2 reveal center">${t('landing.faqTitle')}</h2>
       <div class="faq-list" id="faqList">
         ${faqs.map((f, i) => `
@@ -195,17 +207,18 @@ export function renderLanding(root, opts = {}) {
     <!-- CTA finale -->
     <section class="cta-final reveal">
       <h2 class="t-display">${t('landing.ctaTitleLead')} <span class="serif-accent">${t('landing.ctaTitleAccent')}</span>${t('landing.ctaTitleEnd')}</h2>
-      <a href="#/auth" class="btn btn-primary btn-lg btn-magnet cta-btn">${t('landing.ctaButton')}</a>
+      <a href="#/auth" class="btn btn-primary btn-magnet btn-lg cta-btn">${t('landing.ctaButton')}</a>
     </section>
 
     <!-- Footer -->
     <footer class="footer">
+      <span class="footer-giant" aria-hidden="true">CongoFlow</span>
       <div class="footer-inner">
         <div class="footer-brand">
           ${LOGO_CREAM}
           <p class="t-body">${t('landing.footerPhrase')}</p>
           <p class="footer-cta t-small">${t('landing.footerCta')}</p>
-          <a href="#/auth" class="btn btn-primary btn-sm footer-cta-btn">${t('landing.footerCtaBtn')}</a>
+          <a href="#/auth" class="btn btn-primary btn-magnet btn-sm footer-cta-btn">${t('landing.footerCtaBtn')}</a>
         </div>
         <div class="footer-cols">
           <div><h4>${t('landing.footerProduct')}</h4>

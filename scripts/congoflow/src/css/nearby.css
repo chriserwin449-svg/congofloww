@@ -4,21 +4,15 @@
    ============================================================ */
 
 .nb2-page {
-  display: flex; flex-direction: column; gap: 10px;
-  padding: 10px 14px calc(120px + env(safe-area-inset-bottom));
-  max-width: 720px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 12px calc(130px + env(safe-area-inset-bottom));
+  max-width: none; margin: 0;   /* §9 : carte plein écran */
 }
 
 /* ——— filtres du haut ——— */
-.nb2-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.nb2-f {
-  border: 1.5px solid rgba(14, 14, 16, .1); background: var(--card);
-  border-radius: 999px; font: inherit; font-size: .78rem; font-weight: 700; color: var(--ink);
-  padding: 7px 13px; cursor: pointer;
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  transition: background .18s, color .18s, border-color .18s;
-}
-.nb2-f.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* (supprimé V1.5 §9) */
+/* (supprimé V1.5 §9) */
+/* (supprimé V1.5 §9) */
 .nb2-geo-note {
   font-size: .78rem; color: #A3640F; background: rgba(240, 161, 43, .12);
   border-radius: 12px; padding: 8px 12px; margin-top: 4px;
@@ -40,22 +34,17 @@
 @keyframes nb2-pulse { 0% { box-shadow: 0 0 0 0 rgba(29, 111, 232, .4); } 100% { box-shadow: 0 0 0 12px transparent; } }
 
 /* ——— pins : cluster de vignettes en éventail ——— */
-.nb2-pins { position: absolute; inset: 0; pointer-events: none; }
-.nb2-pin {
-  position: absolute; transform: translate(-50%, -50%);
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  border: none; background: none; font: inherit; padding: 0; cursor: pointer;
-  pointer-events: auto; transition: transform .18s var(--cf-ease), filter .18s;
-}
-.nb2-pin:hover, .nb2-pin:focus-visible { transform: translate(-50%, -54%) scale(1.08); filter: drop-shadow(0 6px 14px rgba(14, 14, 16, .3)); outline: none; }
-.nb2-pin:active { transform: translate(-50%, -52%) scale(.94); }
+/* (supprimé V1.5 §9) */
+/* (supprimé V1.5 §9) */
+/* (supprimé V1.5 §9) */
+/* (supprimé V1.5 §9) */
 .nb2-stack { position: relative; width: 46px; height: 46px; }
 .nb2-stack img {
   position: absolute; width: 40px; height: 40px; border-radius: 10px; object-fit: cover;
   border: 2px solid #fff; background: var(--dot); box-shadow: 0 3px 10px rgba(14, 14, 16, .28);
   transform: rotate(var(--r)) translateX(var(--d)); transition: transform .18s var(--cf-ease);
 }
-.nb2-pin:hover .nb2-stack img { transform: rotate(calc(var(--r) * 1.4)) translateX(calc(var(--d) * 1.5)); }
+/* (supprimé V1.5 §9) */
 .nb2-label {
   display: none;                                       /* DA : visible au survol/clic uniquement */
   max-width: 150px; font-size: .66rem; font-weight: 700; color: var(--ink);
@@ -63,7 +52,7 @@
   line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   box-shadow: 0 2px 8px rgba(14, 14, 16, .14);
 }
-.nb2-pin:hover .nb2-label, .nb2-pin:focus-visible .nb2-label, .nb2-pin.on .nb2-label { display: block; }
+/* (supprimé V1.5 §9) */
 .nb2-pin.on .nb2-stack { transform: scale(1.15); }
 .nb2-label em { font-style: normal; color: var(--gray); font-weight: 600; }
 
@@ -133,9 +122,113 @@
 }
 
 @media (max-width: 480px) {
-  .nb2-stage { height: min(78vh, 620px); }
+  /* (hauteur : gérée par plein écran §9) */
   .nb2-stack { width: 42px; height: 42px; }
   .nb2-stack img { width: 36px; height: 36px; }
   .nb2-label { max-width: 120px; font-size: .6rem; }
   .nb2s-head > img { width: 54px; flex-basis: 54px; }
+}
+
+/* ============================================================
+   V1.5 §9 — VRAIE carte : marqueurs-affiches, panneau, tiroir
+   ============================================================ */
+.nb2-title { padding: 6px 4px 2px; letter-spacing: .16em; }
+
+/* ——— marqueurs : piles d'affiches + titre + flamme ——— */
+.gmk {
+  position: absolute; left: 0; top: 0; width: 92px;
+  background: none; border: 0; padding: 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  transition: transform 240ms var(--ease-spring);
+}
+.gmk-stack { position: relative; width: 58px; height: 70px; }
+.gmk-stack img {
+  position: absolute; left: 50%; top: 0; width: 56px; height: 68px; object-fit: cover;
+  border-radius: 8px; border: 2px solid #fff; background: #fff;
+  box-shadow: 0 4px 12px rgba(14,14,16,.35);
+  transform: translateX(-50%) rotate(var(--r)) translateX(var(--d));
+}
+.gmk-title {
+  font-family: var(--sans); font-size: .72rem; font-weight: 600; color: #0E0E10;
+  background: rgba(255,253,249,.92); border-radius: 999px; padding: 2px 8px;
+  max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(14,14,16,.22);
+}
+.gmk-title em { font-style: normal; color: var(--red); }
+.gmk-flame {
+  position: absolute; top: -7px; right: -9px; z-index: 2;
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--amber); color: #fff;
+}
+.gmk.big .gmk-stack { width: 74px; height: 90px; }
+.gmk.big .gmk-stack img { width: 72px; height: 88px; border-radius: 10px; }
+.gmk:hover { transform: scale(1.06); z-index: 3; }
+.gmk.on { transform: scale(1.16); z-index: 4; }   /* le marqueur cliqué grossit */
+.gmk:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; border-radius: 10px; }
+/* point bleu MapLibre */
+.mlk-user { width: 16px; height: 16px; border-radius: 50%; background: #1D6FE8; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(29,111,232,.25); }
+
+/* ——— état clé manquante / erreur / hors ligne ——— */
+.map-missing { max-width: 420px; margin: 22vh auto 0; text-align: center; padding: 30px 24px; }
+
+/* ——— panneau : ordinateur à gauche (400 px) / mobile tiroir 3 positions ——— */
+.map-panel {
+  position: absolute; z-index: 30; background: var(--card);
+  display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: var(--sh-3);
+}
+.map-panel.desk {   /* ordinateur : glisse depuis la gauche */
+  left: 0; top: 0; bottom: 0; width: min(410px, 38vw);
+  border-radius: 0 22px 22px 0;
+  transform: translateX(-102%); transition: transform 360ms var(--ease-out);
+}
+.map-panel.desk[data-snap="open"] { transform: translateX(0); }
+.map-panel.mob {   /* mobile : tiroir du bas, 3 positions */
+  left: 0; right: 0; bottom: 0; max-height: 92%;
+  border-radius: 22px 22px 0 0;
+  transition: transform 320ms var(--ease-spring);
+  transform: translateY(calc(100% - var(--snap-h, 12%)));
+}
+.map-panel.mob[data-snap="peek"] { transform: translateY(88%); }
+.map-panel.mob[data-snap="half"] { transform: translateY(50%); }
+.map-panel.mob[data-snap="full"] { transform: translateY(0); }
+.map-panel.mob[data-snap="drag"] { transition: none; transform: translateY(calc(100% - min(92%, calc(100% - var(--dragY, 88%))))); }
+.mp-grip { display: flex; justify-content: center; padding: 10px 0 6px; touch-action: none; cursor: grab; }
+.mp-grip span { width: 44px; height: 5px; border-radius: 999px; background: rgba(14,14,16,.18); }
+.map-panel.desk .mp-grip { display: none; }
+.mp-close { position: absolute; top: 12px; right: 12px; z-index: 5; background: rgba(247,244,239,.9); border-radius: 50%; }
+.mp-scroll { overflow-y: auto; overscroll-behavior: contain; }
+.mp-hero { position: relative; margin: 12px; }
+.mp-hero img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 14px; }
+.map-panel.desk .mp-hero img { aspect-ratio: 4/3; }
+.mp-head { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 8px; align-items: center; }
+.mp-body { padding: 4px 16px 8px; }
+.mp-meta { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.mp-desc { margin-top: 10px; }
+.mp-others { padding: 12px 16px 4px; }
+.mp-list { padding: 0 12px; }
+.mp-row { display: flex; gap: 10px; width: 100%; text-align: left; background: none; border: 0; padding: 8px; border-radius: 12px; cursor: pointer; }
+.mp-row:hover { background: rgba(14,14,16,.05); }
+.mp-row img { width: 44px; height: 54px; object-fit: cover; border-radius: 8px; }
+.mp-row div { display: flex; flex-direction: column; gap: 2px; }
+.mp-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); }
+@media (prefers-reduced-motion: reduce) { .map-panel, .gmk { transition: none; } }
+
+
+/* §9 : une seule carte plein écran */
+.nb2-stage { position: relative; flex: 1; height: calc(100vh - 220px); min-height: 420px; border-radius: 20px; overflow: hidden; }
+/* skeleton pendant le chargement du fond de carte */
+.nb2-map.skel { background: #EDE8E0; }
+.nb2-map.skel::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(247,244,239,.55) 50%, transparent 70%);
+  animation: map-skel 1.2s var(--ease-in-out) infinite;
+}
+@keyframes map-skel { from { transform: translateX(-40%); } to { transform: translateX(40%); } }
+@media (prefers-reduced-motion: reduce) { .nb2-map.skel::before { animation: none; } }
+/* contrôles en verre §3.8 */
+.nb2-bar .nb2-btn.round {
+  background: rgba(255,255,255,.08); backdrop-filter: blur(10px);
+  border: 1.4px solid rgba(247,244,239,.2);
 }
