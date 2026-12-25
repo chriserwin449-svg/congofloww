@@ -235,6 +235,14 @@ export function renderExplore(root, nav) {
       x.classList.toggle('on', on); x.setAttribute('aria-selected', on);
     });
     renderDay();
+    // la date choisie mène automatiquement à la LISTE des événements du jour
+    const sheet = $('#xpSheet');
+    if (sheet) {
+      sheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      sheet.classList.remove('pulse');
+      void sheet.offsetWidth;
+      sheet.classList.add('pulse');
+    }
   }));
 
   root.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => {

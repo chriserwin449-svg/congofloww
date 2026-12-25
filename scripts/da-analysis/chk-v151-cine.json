@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```html\n<html>\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<script src=\"https://cdn.tailwindcss.com\"></script>\n<style>body{font-family:'Poppins',system-ui,sans-serif;}</style>\n<link href=\"https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap\" rel=\"stylesheet\">\n</head>\n<body class=\"bg-[#f2f0eb]\">\n\n<!-- Section hero : image de foule en fond, fondu vers le bas -->\n<section class=\"relative\">\n  <div class=\"absolute inset-0\">\n    <img src=\"https://loremflickr.com/1600/500/crowd,concert?lock=7\" alt=\"Foule\" class=\"w-full h-full object-cover grayscale\">\n    <!-- voile sombre + fondu vers le fond crème -->\n    <div class=\"absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-transparent\"></div>\n    <div class=\"absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#f2f0eb]\"></div>\n  </div>\n\n  <div class=\"relative px-8 md:px-24 pt-6 pb-24 max-w-3xl\">\n    <h1 class=\"text-white font-bold text-6xl md:text-7xl tracking-tight\">Découvre</h1>\n    <p class=\"text-white/90 text-lg md:text-xl mt-6 leading-relaxed max-w-xl\">Toutes les affiches de ta ville dans ta main. Swipe, garde, partage.</p>\n  </div>\n</section>\n\n<!-- espace crème entre les deux sections -->\n<div class=\"h-24\"></div>\n\n<!-- Section grande image avec bords supérieurs arrondis -->\n<section class=\"relative\">\n  <div class=\"rounded-t-[48px] overflow-hidden\">\n    <img src=\"https://loremflickr.com/1600/900/streetfood,africa?lock=12\" alt=\"Vendeuse de rue\" class=\"w-full h-[85vh] object-cover\">\n    <!-- léger voile sombre pour la lisibilité -->\n    <div class=\"absolute inset-0 bg-black/10 pointer-events-none rounded-t-[48px]\"></div>\n    <!-- numéro en contour -->\n    <div class=\"absolute bottom-8 right-8 select-none\">\n      <span class=\"text-[8rem] md:text-[12rem] font-bold leading-none\" style=\"color:transparent;-webkit-text-stroke:3px rgba(255,255,255,0.85);\">01</span>\n    </div>\n  </div>\n</section>\n\n</body>\n</html>\n```",
+        "reasoning_content": "Build page: top section with crowd b/w image background fading to cream, \"Découvre\" title, subtitle. Then large rounded-top image section of street food vendor.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798213058,
+  "id": "20261225233729a3b1c552820e4f96",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261225233729a3b1c552820e4f96",
+  "usage": {
+    "completion_tokens": 629,
+    "completion_tokens_details": {
+      "reasoning_tokens": 36
+    },
+    "prompt_tokens": 1701,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 2330
+  }
+}

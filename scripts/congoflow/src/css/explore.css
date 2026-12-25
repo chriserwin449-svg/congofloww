@@ -148,3 +148,8 @@
   .xp-page { max-width: 720px; }
   .xrow-img, .xrow-img > img { flex-basis: 92px; width: 92px; }
 }
+
+/* date choisie → la feuille du jour se signale doucement */
+.xp-sheet.pulse { animation: xp-pulse 700ms var(--ease-out) 1; }
+@keyframes xp-pulse { 0% { box-shadow: 0 -8px 30px rgba(14,14,16,.08), inset 0 2px 0 rgba(155,28,40,.32); } 100% { box-shadow: 0 -8px 30px rgba(14,14,16,.08); } }
+@media (prefers-reduced-motion: reduce) { .xp-sheet.pulse { animation: none; } }

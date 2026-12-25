@@ -1,10 +1,14 @@
-// CongoFlow V1.5 — ÉCRAN D'OUVERTURE (§5, timeline exacte) — « le billet qui s'ouvre »
-// 0,0-0,5 point tombe + rebond • 0,5-0,85 anneau « boum » • 0,85-1,2 grand arc •
-// 1,2-2,5 rotation +1080°/-720° (fantômes 25 %/12 %) • 2,5-2,75 boum + onde •
-// 2,65-3,15 mot lettre par lettre • 3,15-3,85 relais : cercle clip-path révèle la
-// page, logo glisse vers la barre • 3,9 fin. Une fois par session, ignorable
-// (clic/toucher/Échap), version courte 1,2 s si mouvement réduit / économie de
-// données / appareil faible. Réglages : localStorage cf_splash_off=1 ou ?intro=off.
+// CongoFlow V1.5.1 — ÉCRAN D'OUVERTURE, chorégraphie exacte :
+// ① le point tombe du dessus, rebondit légèrement, se fixe ;
+// ② l'anneau intérieur arrive depuis la DROITE à vitesse normale ;
+// ③ le grand arc arrive depuis la GAUCHE, même vitesse ;
+// ④ les deux tournent comme une roue TRÈS VITE puis ralentissent lentement
+//    (fantômes 25 %/12 % pour la sensation de vitesse) ;
+// ⑤ « CongoFlow » apparaît à la fin, lettre par lettre ;
+// ⑥ on entre dans la LP : cercle qui révèle la page, logo glisse vers la barre.
+// Une fois par session, ignorable (clic/toucher/Échap), version courte si
+// mouvement réduit / économie de données / appareil faible.
+// Réglages : localStorage cf_splash_off=1 ou ?intro=off ; ?intro=premium force.
 (function () {
   'use strict';
   try {
@@ -37,7 +41,7 @@
       '<div class="cfi-stage">' +
         '<div class="cfi-ghost gh2">' + ARCS(12) + '</div>' +
         '<div class="cfi-ghost gh1">' + ARCS(6) + '</div>' +
-        '<div class="cfi-logo">' + ARCS(0) + '<span class="cfi-wave"></span></div>' +
+        '<div class="cfi-logo">' + ARCS(0) + '</div>' +
         '<div class="cfi-word" id="cfiWord"></div>' +
       '</div>';
     document.documentElement.style.overflow = 'hidden';
@@ -51,7 +55,7 @@
     var app = document.getElementById('app');
     var done = false, relayed = false;
 
-    // ——— le mot, lettre par lettre (35 ms de décalage, animation CSS) ———
+    // « CongoFlow » : lettre par lettre (35 ms de décalage)
     'CongoFlow'.split('').forEach(function (ch, i) {
       var s = document.createElement('span');
       s.textContent = ch;
@@ -67,12 +71,11 @@
         app.style.clipPath = ''; app.style.zIndex = ''; app.style.position = '';
       }
     }
-    // ignorable : clic, toucher (le clic couvre le toucher), Échap
-    function skip() { if (!relayed) relay(320); }
+    function skip() { if (!relayed) relay(320); }   // ignorable : clic/toucher/Échap
     L.addEventListener('click', skip);
     addEventListener('keydown', function (e) { if (e.key === 'Escape') skip(); });
 
-    // ——— relais (§5, 3,15→3,85) : cercle qui révèle la page, logo vers la barre ———
+    // ——— ⑥ entrée dans la LP : cercle qui révèle la page + logo vers la barre ———
     function relay(dur) {
       if (relayed) return; relayed = true;
       dur = dur || 700;
@@ -93,7 +96,6 @@
       } catch (e) {}
       if (app) {
         try {
-          // l'app passe au-dessus du fond encre : le cercle la révèle (0 → 150 vmax)
           app.style.position = 'relative'; app.style.zIndex = '10000';
           app.animate([
             { clipPath: 'circle(0% at 50% 44%)', filter: 'blur(10px)', transform: 'scale(1.04)' },
@@ -112,7 +114,7 @@
       logo.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 340, easing: 'ease-out' });
       T(360, function () { relay(840); });
     } else {
-      // 0,00 → 0,50 : le point tombe de 14 vh, rebondit une fois (écrasement), se pose
+      // ① 0 → 0,5 s : le point tombe du dessus, rebondit légèrement, se fixe
       dot.animate([
         { transform: 'translateY(-14vh) scale(.6)', opacity: 0 },
         { transform: 'translateY(0) scale(1)', opacity: 1, offset: .8 },
@@ -120,38 +122,43 @@
         { transform: 'translateY(0) scale(.94,1.12)', opacity: 1 },
         { transform: 'translateY(0) scale(1)', opacity: 1 }
       ], { duration: 500, easing: 'cubic-bezier(.55,0,.7,.4)', fill: 'forwards' });
-      // 0,50 → 0,85 : anneau intérieur (boum printanier)
-      T(500, function () { ring.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 350, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'forwards' }); });
-      // 0,85 → 1,20 : grand arc (deuxième position)
-      T(850, function () { arc.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 350, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'forwards' }); });
-      // 1,20 → 2,50 : rotations — UNE SEULE animation chacune, sens inverses
-      T(1200, function () {
-        var E = 'cubic-bezier(.7,0,.2,1)';
+      // ② 0,55 → 1 s : l'anneau arrive depuis la DROITE (vitesse normale)
+      T(550, function () {
+        ring.animate([
+          { transform: 'translateX(64px)', opacity: 0 },
+          { transform: 'translateX(0)', opacity: 1 }
+        ], { duration: 450, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+      });
+      // ③ 1,05 → 1,5 s : le grand arc arrive depuis la GAUCHE (même vitesse)
+      T(1050, function () {
+        arc.animate([
+          { transform: 'translateX(-64px)', opacity: 0 },
+          { transform: 'translateX(0)', opacity: 1 }
+        ], { duration: 450, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+      });
+      // ④ 1,55 → 3,05 s : la roue tourne TRÈS VITE puis ralentit lentement
+      //    (fort départ, longue décélération — orientation finale = logo exact)
+      T(1550, function () {
+        var E = 'cubic-bezier(.14,.58,.16,1)';
         [ring].concat(ghosts.map(function (g) { return g.querySelector('.cfi-ring'); })).forEach(function (el) {
-          el.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(1080deg)' }], { duration: 1300, easing: E, fill: 'forwards' });
+          el.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(1080deg)' }], { duration: 1500, easing: E, fill: 'forwards' });
         });
         [arc].concat(ghosts.map(function (g) { return g.querySelector('.cfi-arc'); })).forEach(function (el) {
-          el.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(-720deg)' }], { duration: 1300, easing: E, fill: 'forwards' });
+          el.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(-720deg)' }], { duration: 1500, easing: E, fill: 'forwards' });
         });
         ghosts.forEach(function (g) { g.style.opacity = g.classList.contains('gh1') ? .25 : .12; });
       });
-      // 2,50 → 2,75 : boum (échelle 1→1,07→1) + onde rouge sombre + fantômes s'effacent
-      T(2500, function () {
-        logo.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)', offset: .5 }, { transform: 'scale(1)' }], { duration: 250, easing: 'ease-out' });
-        ghosts.forEach(function (g) { g.animate([{ opacity: getComputedStyle(g).opacity }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); });
-        L.querySelector('.cfi-wave').animate([{ transform: 'scale(1)', opacity: .7 }, { transform: 'scale(2.4)', opacity: 0 }], { duration: 600, easing: 'ease-out', fill: 'forwards' });
-      });
-      // 2,65 → 3,15 : « CongoFlow » lettre par lettre
-      T(2650, function () { word.classList.add('go'); });
-      // 3,15 → 3,85 : relais — si la page n'est pas prête : respiration (max 6 s)
-      T(3150, function () {
+      // ⑤ 3,0 → 3,45 s : « CongoFlow » apparaît À LA FIN, lettre par lettre
+      T(3000, function () { word.classList.add('go'); });
+      // ⑥ 3,45 s : entrée dans la LP — page prête ? sinon respiration (max 6 s)
+      T(3450, function () {
         if (document.readyState === 'complete' || document.querySelector('.l-band, .hero')) relay();
         else {
           logo.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: 1500, iterations: 3, easing: 'ease-in-out' });
           var waited = 0;
           (function breathe() {
             if (done) return;
-            if (document.readyState === 'complete' || waited >= 2850) relay();
+            if (document.readyState === 'complete' || waited >= 2550) relay();
             else { waited += 250; setTimeout(breathe, 250); }
           })();
         }

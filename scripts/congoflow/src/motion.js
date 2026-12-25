@@ -20,7 +20,7 @@
   if (CFG.magnet && FINE && !REDUCED) {
     const R = 80, MAX = 10;
     document.addEventListener('pointermove', e => {
-      document.querySelectorAll('.btn-magnet, .dock-add').forEach(btn => {
+      document.querySelectorAll('.btn-magnet').forEach(btn => {
         const r = btn.getBoundingClientRect();
         const dx = e.clientX - (r.left + r.width / 2);
         const dy = e.clientY - (r.top + r.height / 2);
@@ -50,13 +50,19 @@
     window.__cfElasticInk = function (ink, from, to) {
       if (!ink || !from || !to) return;
       try {
+        const right = to.left > from.left + 1;    // vers la droite ?
         const dx = from.left - to.left;
         const sx = from.width / to.width;
+        // vers la droite : le bord AVANT (droit) part le premier — l'arrière
+        // reste en place ; vers la gauche : le bord gauche part le premier.
+        const mid = right
+          ? { transform: `translateX(${dx}px) scaleX(${(to.width - dx) / to.width})` }   // arrière immobile, avant au nouveau bord
+          : { transform: `translateX(0px) scaleX(${(from.width + -dx) / to.width})` };  // avant (gauche) déjà parti
         ink.animate([
-          { transform: `translateX(${dx}px) scaleX(${sx})`, transformOrigin: 'left center', offset: 0 },
-          { transform: `translateX(${dx * 0.2}px) scaleX(${(from.width + (to.width - from.width) * 0.8) / to.width})`, transformOrigin: 'left center', offset: 0.55 },
-          { transform: 'translateX(0) scaleX(1)', transformOrigin: 'left center', offset: 1 }
-        ], { duration: 350, easing: 'cubic-bezier(.3,.9,.3,1)' });
+          { transform: `translateX(${dx}px) scaleX(${sx})`, offset: 0 },
+          { ...mid, offset: 0.62 },
+          { transform: 'translateX(0) scaleX(1)', offset: 1 }
+        ], { duration: 340, easing: 'cubic-bezier(.3,.9,.3,1)' });
       } catch (e) {}
     };
   }
@@ -84,10 +90,10 @@
           bar.animate([{ width: '84%' }, { width: '100%' }], { duration: 160, fill: 'forwards' });
         } catch (e) {}
         setTimeout(() => {
-          const done = window.__CF_T ? window.__CF_T()('common.done') : '✓';
+          const done = window.__CF_T ? window.__CF_T()('common.done') : 'Terminé';
           btn.classList.remove('is-progress');
           btn.classList.add('is-done');
-          btn.innerHTML = done;
+          btn.innerHTML = '<svg class="cfp-check" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg> ' + done;
           setTimeout(() => restore(label), 800);
         }, 180);
         return res;

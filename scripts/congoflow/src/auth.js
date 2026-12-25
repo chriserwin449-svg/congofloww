@@ -280,35 +280,39 @@ export function renderAuth(root, nav) {
   // ————— Connexion / inscription (e-mail) —————
   function goLogin(isSignup, email, pwd, name, phone) {
     const btn = body.querySelector('#authGo');
-    const label = btn.querySelector('.ago-label');
     const slowT = setTimeout(() => body.querySelector('#slowHint')?.classList.add('show'), 4000);
-    btn.disabled = true; label.style.display = 'none';
-    btn.insertAdjacentHTML('afterbegin', '<span class="btn-spinner" aria-hidden="true"></span>');
-    setTimeout(() => {
-      clearTimeout(slowT);
-      const st = state();
-      // compte déjà connu ? (inscrit précédemment sur cet appareil)
-      const knownAccount = st.users.find(u => u.email === email.toLowerCase()) || null;
-      const known = ['demo@congoflow.cd', 'grace@congoflow.cd'].includes(email.toLowerCase());
-      const wrongPwd = pwd !== 'demo1234' && !knownAccount && !known;
-      if (!isSignup && wrongPwd) {
-        // mot de passe incorrect → limite de tentatives + vibration
-        fails++;
-        if (fails >= 5) lockUntil = Date.now() + 2 * 60000; // 2 minutes
-        btn.querySelector('.btn-spinner')?.remove(); label.style.display = ''; btn.disabled = false;
-        $('#authCard').classList.add('cf-vibrate');
-        setTimeout(() => $('#authCard').classList.remove('cf-vibrate'), 500);
-        const f = body.querySelector('[data-field="password"]');
-        const m = f.querySelector('.field-msg');
-        m.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> ${t('auth.errWrongPassword')}`;
-        m.classList.add('show'); f.classList.add('invalid');
-        return;
-      }
-      // coche de réussite
-      btn.querySelector('.btn-spinner')?.remove();
-      btn.insertAdjacentHTML('afterbegin', '<svg class="check-draw play" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5.5 5.5L20 6.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-      setTimeout(() => finalize(isSignup, email, pwd, name || 'Nouveau Kinois', 'me_' + Math.random().toString(36).slice(2, 7), phone), 650);
-    }, 900 + Math.random() * 500);
+    btn.disabled = true;
+    // AUCUN spinner : le bouton devient une barre de progression (§4.3-4)
+    const work = new Promise((resolve, reject) => {
+      setTimeout(() => {
+        clearTimeout(slowT);
+        const st = state();
+        // compte déjà connu ? (inscrit précédemment sur cet appareil)
+        const knownAccount = st.users.find(u => u.email === email.toLowerCase()) || null;
+        const known = ['demo@congoflow.cd', 'grace@congoflow.cd'].includes(email.toLowerCase());
+        const wrongPwd = pwd !== 'demo1234' && !knownAccount && !known;
+        if (!isSignup && wrongPwd) reject(new Error('pwd'));
+        else resolve();
+      }, 900 + Math.random() * 500);
+    });
+    const onErr = () => {
+      btn.disabled = false;
+      // mot de passe incorrect → limite de tentatives + vibration
+      fails++;
+      if (fails >= 5) lockUntil = Date.now() + 2 * 60000; // 2 minutes
+      $('#authCard').classList.add('cf-vibrate');
+      setTimeout(() => $('#authCard').classList.remove('cf-vibrate'), 500);
+      const f = body.querySelector('[data-field="password"]');
+      const m = f.querySelector('.field-msg');
+      m.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> ${t('auth.errWrongPassword')}`;
+      m.classList.add('show'); f.classList.add('invalid');
+    };
+    const onOk = () => {
+      // laisser voir la coche « Terminé » puis entrer dans l'app
+      setTimeout(() => finalize(isSignup, email, pwd, name || 'Nouveau Kinois', 'me_' + Math.random().toString(36).slice(2, 7), phone), 450);
+    };
+    if (window.__cfProgress) __cfProgress(btn, work).then(onOk, onErr);
+    else work.then(onOk, onErr);
   }
 
   function finalize(isSignup, email, pwd, name, userId, phone) {

@@ -19,12 +19,6 @@
 /* fantômes (vitesse) : copies décalées 6°/12°, opacité 25 %/12 % */
 #cf-intro .cfi-ghost { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 #cf-intro .cfi-ghost svg { position: absolute; inset: 0; width: 100%; height: auto; }
-/* onde rouge sombre du « boum » : cercle très fin */
-#cf-intro .cfi-wave {
-  position: absolute; left: 50%; top: 50%; width: 168%; height: 168%;
-  margin: -84% 0 0 -84%; border-radius: 50%;
-  border: 2px solid #9B1C28; opacity: 0; pointer-events: none;
-}
 /* ——— « CongoFlow » : lettre par lettre (35 ms, 0,5 em, flou 8 → 0) ——— */
 #cf-intro .cfi-word {
   display: flex; color: #F7F4EF;

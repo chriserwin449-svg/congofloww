@@ -66,9 +66,15 @@ export default {
   },
 
   landing: {
+    howSteps: [
+    { title: 'Monka', text: 'Ba affiche ya enginda na yo nyonso na maboko na yo. Swipe, gbaka, partaga.' },
+    { title: 'Banda', text: 'Evenement na yo na ligne na minute 2, na telefone na yo.' },
+    { title: 'Bima', text: 'Plan ya butu ya sika, na mimeke misato. Kende na baninga.' },
+    ],
   bandWords: 'BASIKUFI · MIZIKI · MATCH · CONFERENCE · MAKAMBO YA NKOWA',
   numManifesto: 'MONYENGI',
   numWhy: 'MBE PO NA CONGOFLOW',
+  numHow: 'NDENGE EZA KOSALEMA',
   numFaq: 'MITUNA YA SOLO',
 
     features: 'Misala',
@@ -76,11 +82,11 @@ export default {
     login: 'Kokota',
     start: 'Banda sikoyo',
     heroBadge: 'Esika ya liboso ya makambo ya Congo',
-    heroTitleTop: 'Ville na yo ezali koloba.',
-    heroTitleBoom: 'EZA KO BOSO.',
+    heroTitleTop: 'Enginda na yo',
+    heroTitleBoom: 'ezali kolala te.',
     heroTitleBottomLead: 'Landá',
     heroTitleBottomAccent: 'flow',
-    heroSubFull: 'Ba soirée, miziki, match mpe makutani ya Kinshasa, Lubumbashi mpe Boma, na motinga na yo.',
+    heroSubFull: 'Soirée, miziki, match mpe makutani — nyonso oyo ezali kobeta na Kinshasa, Lubumbashi mpe Boma, na motinga na yo.',
     heroLine: 'Luka',
     heroWords: ['baparty', 'ba-concert', 'ba-conférence', 'bilenge', 'ba-foire', 'ba-réunion'],
     heroLineEnd: 'pembeni ya ndako na yo.',

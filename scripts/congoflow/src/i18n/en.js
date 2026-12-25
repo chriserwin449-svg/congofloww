@@ -65,9 +65,15 @@ export default {
   },
 
   landing: {
+    howSteps: [
+    { title: 'Discover', text: 'Every poster of your city in your hand. Swipe, save, share.' },
+    { title: 'Post', text: 'Your event live in 2 minutes, right from your phone.' },
+    { title: 'Go out', text: 'Tonight\'s plan, found in three swipes. Bring your friends.' },
+    ],
   bandWords: 'PARTIES · CONCERTS · MATCHES · CONFERENCES · NIGHTS',
   numManifesto: 'THE MANIFESTO',
   numWhy: 'WHY CONGOFLOW',
+  numHow: 'HOW IT WORKS',
   numFaq: 'COMMON QUESTIONS',
 
     features: 'Features',
@@ -75,11 +81,11 @@ export default {
     login: 'Log in',
     start: 'Get started',
     heroBadge: 'Congo\u2019s #1 events platform',
-    heroTitleTop: 'Your city moves.',
-    heroTitleBoom: 'MOVES.',
+    heroTitleTop: 'Your city',
+    heroTitleBoom: 'never sleeps.',
     heroTitleBottomLead: 'Follow the',
     heroTitleBottomAccent: 'flow',
-    heroSubFull: 'The parties, concerts, matches and meet-ups of Kinshasa, Lubumbashi and Boma, in your pocket.',
+    heroSubFull: 'Parties, concerts, matches and meet-ups — everything moving in Kinshasa, Lubumbashi and Boma, in your pocket.',
     heroLine: 'Find',
     heroWords: ['parties', 'concerts', 'conferences', 'outings', 'fairs', 'meetups'],
     heroLineEnd: 'near you.',

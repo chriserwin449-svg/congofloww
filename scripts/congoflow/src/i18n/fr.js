@@ -68,9 +68,15 @@ export default {
 
   // ——— Landing page
   landing: {
+    howSteps: [
+    { title: 'Découvre', text: 'Toutes les affiches de ta ville dans ta main. Swipe, garde, partage.' },
+    { title: 'Publie', text: 'Ton événement en ligne en 2 minutes, depuis ton téléphone.' },
+    { title: 'Sors', text: 'Le bon plan du soir, trouvé en trois gestes. Vas-y avec tes amis.' },
+    ],
   bandWords: 'FÊTES · CONCERTS · MATCHS · CONFÉRENCES · SOIRÉES',
   numManifesto: 'LE MANIFESTE',
   numWhy: 'POURQUOI CONGOFLOW',
+  numHow: 'COMMENT ÇA MARCHE',
   numFaq: 'QUESTIONS FRÉQUENTES',
 
     // Nav
@@ -80,12 +86,12 @@ export default {
     start: 'Démarrer maintenant',
     // Hero
     heroBadge: 'Le n°1 de l\u2019événementiel congolais',
-    heroTitleTop: 'Ta ville bouge.',
-    heroTitleBoom: 'BOUGE.',
+    heroTitleTop: 'Ta ville',
+    heroTitleBoom: 'ne dort jamais.',
     heroTitleBottomLead: 'Suis le',
     heroTitleBottomAccent: 'flow',
     heroSub: 'Suis le',
-    heroSubFull: 'Les soirées, concerts, matchs et rencontres de Kinshasa, Lubumbashi et Boma, dans ta poche.',
+    heroSubFull: 'Soirées, concerts, matchs et rencontres — tout ce qui bouge à Kinshasa, Lubumbashi et Boma, dans ta poche.',
     heroLine: 'Trouve des',
     heroWords: ['fêtes', 'concerts', 'conférences', 'sorties', 'foires', 'réunions'],
     heroLineEnd: 'près de chez toi.',

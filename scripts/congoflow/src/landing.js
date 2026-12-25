@@ -42,10 +42,31 @@ export function renderLanding(root, opts = {}) {
 
   // Images du bandeau défilant (2 rangées) : affiches + ambiances, format paysage
   const marqueePool = ['w-scene-crowd', 'w-scene-friends', 'w-scene-dancers', 'w-scene-hall', 'w-poster-rumba', 'w-poster-foot', 'w-poster-wax', 'w-poster-gospel'];
-  // §3.3 : bandeau défilant en gros caractères contour (FÊTES · CONCERTS · …)
+  // §3.3 : bandeau défilant — mots alternés pleins/contour (rouge + encre)
   const bandWords = t('landing.bandWords').split('·').map(w => w.trim()).filter(Boolean);
-  const bandHTML = `<div class="l-band" aria-hidden="true"><div class="band-track">${(bandWords.length ? bandWords : ['FÊTES']).map(w =>
-    `<span class="band-txt">${w}</span><span class="band-dot">·</span>`).join('').repeat(2)}</div></div>`;
+  // « Comment ça marche » : pages cinématiques plein écran, une image par étape
+  const howSteps = t('landing.howSteps');
+  const howImgs = ['w-scene-crowd', 'w-scene-hall', 'w-scene-dancers'];
+  const bandLooks = ['solid', 'red', 'ghost'];
+  const bandHTML = `<div class="l-band" aria-hidden="true"><div class="band-track">${(bandWords.length ? bandWords : ['FÊTES']).map((w, i) =>
+    `<span class="band-txt ${bandLooks[i % bandLooks.length]}">${w}</span><span class="band-dot">·</span>`).join('').repeat(2)}</div></div>`;
+  const cineHTML = `
+  <section class="cine" id="how">
+    <div class="cine-label l-num reveal-txt"><b>02</b> — ${t('landing.numHow')}</div>
+    <div class="cine-track" id="cineTrack">
+      ${howSteps.map((st, i) => `
+      <article class="cine-panel" style="--i:${i}">
+        <div class="cine-media"><img src="${IMG(howImgs[i] || 'w-scene-crowd')}" alt="" decoding="async"></div>
+        <div class="cine-veil" aria-hidden="true"></div>
+        <div class="cine-copy">
+          <span class="cine-num" aria-hidden="true">0${i + 1}</span>
+          <h3 class="cine-title">${st.title}</h3>
+          <p class="cine-text">${st.text}</p>
+        </div>
+        <div class="cine-fade" aria-hidden="true"></div>
+      </article>`).join('')}
+    </div>
+  </section>`;
   const marqueeImgs = (from) => marqueePool.slice(from, from + 4).concat(marqueePool.slice(from, from + 4))
     .map(id => `<div class="mcell"><img src="${IMG(id)}" alt="" loading="lazy" decoding="async"></div>`).join('');
 
@@ -62,7 +83,7 @@ export function renderLanding(root, opts = {}) {
       <div class="lnav-actions">
         <div class="lang-menu" id="langTop"></div>
         <a href="#/auth" class="lnav-login">${t('landing.login')}</a>
-        <a href="#/auth" class="btn btn-primary btn-magnet btn-sm btn-magnet">${t('landing.start')}</a>
+        <a href="#/auth" class="btn btn-primary btn-magnet btn-sm">${t('landing.start')}</a>
         <button class="lnav-burger" id="lnavBurger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
       </div>
     </header>
@@ -87,8 +108,8 @@ export function renderLanding(root, opts = {}) {
             <span>${t('landing.heroLine')}</span> <span class="tw-word serif-accent" id="twWord"></span><span class="typewriter-cursor" aria-hidden="true"></span> <span>${t('landing.heroLineEnd')}</span>
           </p>
           <div class="hero-ctas reveal">
-            <a href="#/auth" class="btn btn-primary btn-magnet btn-magnet btn-lg btn-magnet">${t('landing.heroCta')}</a>
-            <a href="#features" class="btn btn-ghost btn-lg">${t('landing.heroCta2')}</a>
+            <a href="#/auth" class="btn btn-primary btn-magnet btn-lg btn-magnet">${t('landing.heroCta')}</a>
+            <a href="#how" class="btn btn-ghost btn-lg">${t('landing.heroCta2')}</a>
           </div>
           <p class="hero-note t-small reveal">${t('landing.heroNote')}</p>
         </div>
@@ -156,6 +177,7 @@ export function renderLanding(root, opts = {}) {
 
     <!-- Manifeste -->
     ${bandHTML}
+    ${cineHTML}
 
     <section class="manifesto" id="manifesto">
       <div class="l-num reveal-txt"><b>01</b> — ${t('landing.numManifesto')}</div>
@@ -171,7 +193,7 @@ export function renderLanding(root, opts = {}) {
 
     <!-- Pourquoi CongoFlow : bandeau défilant en arrière-plan derrière les cartes -->
     <section class="why" id="features">
-      <div class="l-num reveal-txt" style="margin-bottom:10px"><b>02</b> — ${t('landing.numWhy')}</div>
+      <div class="l-num reveal-txt" style="margin-bottom:10px"><b>03</b> — ${t('landing.numWhy')}</div>
       <div class="marquee-band" aria-hidden="true">
         <div class="mrow mrow-top"><div class="mtrack">${marqueeImgs(0)}${marqueeImgs(0)}</div></div>
         <div class="mrow mrow-bottom"><div class="mtrack rev">${marqueeImgs(4)}${marqueeImgs(4)}</div></div>
@@ -191,7 +213,7 @@ export function renderLanding(root, opts = {}) {
 
     <!-- FAQ -->
     <section class="faq" id="faq">
-      <div class="l-num reveal-txt" style="margin-bottom:10px"><b>03</b> — ${t('landing.numFaq')}</div>
+      <div class="l-num reveal-txt" style="margin-bottom:10px"><b>04</b> — ${t('landing.numFaq')}</div>
       <h2 class="t-h2 reveal center">${t('landing.faqTitle')}</h2>
       <div class="faq-list" id="faqList">
         ${faqs.map((f, i) => `
@@ -340,6 +362,48 @@ export function renderLanding(root, opts = {}) {
     if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); }
   }), { threshold: .18, rootMargin: '0px 0px -40px 0px' });
   $$('.reveal, .stagger').forEach(el => ro.observe(el));
+
+  // ——— « Comment ça marche » : scroll cinématique lissé ———
+  // Chaque panneau : zoom 1.14→1 + texte révélé selon la progression du scroll,
+  // interpolés image par image (lerp) pour un rendu parfaitement fluide.
+  const cine = document.getElementById('cineTrack');
+  if (cine && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const panels = [...cine.querySelectorAll('.cine-panel')];
+    const vh = () => innerHeight;
+    // état courant (lissé) et cible (calculée) par panneau
+    const st = panels.map(() => ({ p: 0, t: 0 }));
+    let running = false;
+    const ease = x => 1 - Math.pow(1 - x, 3);   // easeOutCubic
+    function target() {
+      panels.forEach((el, i) => {
+        const r = el.getBoundingClientRect();
+        // progression : 0 quand le panneau touche le bas de l'écran → 1 quand il est en place
+        st[i].t = Math.max(0, Math.min(1, (vh() - r.top) / (vh() * 0.92)));
+      });
+    }
+    function apply() {
+      panels.forEach((el, i) => {
+        const s = st[i];
+        s.p += (s.t - s.p) * 0.16;                 // lissage (fluidité)
+        const e = ease(s.p);
+        el.style.setProperty('--z', (1.14 - 0.14 * e).toFixed(4));
+        el.style.setProperty('--o', (0.15 + 0.85 * e).toFixed(3));
+        el.style.setProperty('--ty', Math.round(38 * (1 - e)) + 'px');
+      });
+    }
+    function loop() {
+      if (!running) return;
+      target(); apply();
+      requestAnimationFrame(loop);
+    }
+    // ne tourne que quand la section est à l'écran (économie + fluidité)
+    const cineIO = new IntersectionObserver(es => es.forEach(e => {
+      const on = e.isIntersecting;
+      if (on && !running) { running = true; requestAnimationFrame(loop); }
+      if (!on) running = false;
+    }), { rootMargin: '20% 0px' });
+    cineIO.observe(cine);
+  }
   const cleanupFns = [];
   // Deck « Pourquoi » (façon trackmoney) : cartes sticky qui glissent l'une sur
   // l'autre au scroll ; seul le fondu d'entrée (translateY 24px + opacité) est
