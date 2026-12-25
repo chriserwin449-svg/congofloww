@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Non, il n'y a pas de grand titre « TA VILLE NE DORT JAMAIS » ni de phrase italique « Suis le flow » visibles sur cette capture. On voit seulement une nav « CongoFlow », un texte descriptif en bas à gauche et un mockup de téléphone à droite. Le rendu semble propre mais la section manque visiblement des éléments titre/sous-titre demandés.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798223615,
+  "id": "20261226023332d5aa2b6cc8824ca1",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "20261226023332d5aa2b6cc8824ca1",
+  "usage": {
+    "completion_tokens": 89,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 1691,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 1780
+  }
+}

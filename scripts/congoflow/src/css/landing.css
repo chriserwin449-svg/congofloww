@@ -250,7 +250,7 @@
 
 /* ——— Manifeste ——— */
 .manifesto { padding: 70px 18px 30px; max-width: 880px; margin: 0 auto; }
-.manifesto-text { font-size: clamp(1.5rem, 4.6vw, 2.6rem); font-weight: 700; line-height: 1.32; letter-spacing: -.02em; text-align: center; }
+.manifesto-text { font-size: 1.08rem; font-weight: 400; line-height: 1.65; letter-spacing: 0; text-align: center; max-width: 58ch; margin: 0 auto; }
 .mw { color: rgba(14,14,16,.16); transition: color 500ms var(--cf-ease); }
 .mw.lit { color: var(--ink); }
 /* §2.2 : plus de grille de cartes identiques — liste éditoriale par filets */
@@ -456,14 +456,16 @@
   border-radius: 30px 30px 0 0;          /* bords hauts arrondis */
   will-change: transform;
 }
-.cine-panel + .cine-panel { margin-top: 18vh; }   /* temps de lecture avant la suivante */
+.cine-panel + .cine-panel { margin-top: 0; }   /* plus aucun espacement blanc */
 .cine-media { position: absolute; inset: 0; }
 .cine-media img {
   width: 100%; height: 100%; object-fit: cover; display: block;
   transform: scale(var(--z, 1.14)); will-change: transform;
 }
-/* voile noir en bas (lisibilité du texte) — autorisé (§2.2) */
-.cine-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,14,16,.34), transparent 30%, transparent 52%, rgba(14,14,16,.82) 88%); }
+/* voile noir (lisibilité) — contraste entre panneaux : impairs plus sombres, pairs plus clairs */
+.cine-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,14,16,.42), rgba(14,14,16,.08) 30%, rgba(14,14,16,.1) 52%, rgba(14,14,16,.88) 88%); }
+.cine-panel:nth-child(even) .cine-veil { background: linear-gradient(180deg, rgba(14,14,16,.16), transparent 34%, rgba(14,14,16,0) 55%, rgba(14,14,16,.78) 90%); }
+.cine-panel + .cine-panel { box-shadow: 0 -2px 0 rgba(14,14,16,.28); }   /* filet d'encre entre les images */
 .cine-copy {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
   padding: 0 6vw calc(9vh + env(safe-area-inset-bottom));
@@ -486,3 +488,29 @@
   .cine-panel + .cine-panel { margin-top: 14px; }
   .cine-media img { transform: none; }
 }
+
+/* ——— règles restaurées V1.5.2 (supprimées par erreur en V1.5.1) ——— */
+.pillar-ico { display: none; }
+
+/* §6 : « CongoFlow » en immense (~20 vw), coupé en bas du footer */
+.footer-giant {
+  display: block; width: 100%; overflow: hidden; line-height: .78; margin-top: 40px;
+  font-family: var(--display); font-weight: 800; font-size: 20vw; letter-spacing: -.04em;
+  color: rgba(247,244,239,.07); text-align: center; white-space: nowrap;
+  transform: translateY(24%);   /* coupé en bas de page */
+  user-select: none; pointer-events: none;
+}
+
+.hero-l1, .hero-l2, .hero-l3 { display: block; }
+#hero .hero-l3 { font-size: clamp(30px, 5vw, 72px); margin-top: .18em; }
+
+/* §6 : typographie d'affiche du héros — règle RACINE (toutes largeurs) */
+#hero .t-display { font-size: var(--fs-hero); line-height: .88; letter-spacing: -.04em; font-weight: 800; }
+#hero .hero-l1, #hero .hero-l2 { display: block; text-transform: uppercase; }
+#hero .hero-l2 { color: var(--red); }
+#hero .hero-l3 { display: block; font-size: clamp(30px, 5vw, 72px); margin-top: .18em; }
+
+/* V1.5.2 : l'accroche « NE DORT JAMAIS. » est plus longue que « BOUGE. » —
+   taille d'affiche ajustée + wrap équilibré (2 lignes propres, pas 3). */
+#hero .t-display { font-size: clamp(40px, 7vw, 104px); }
+#hero .hero-l2 { text-wrap: balance; }

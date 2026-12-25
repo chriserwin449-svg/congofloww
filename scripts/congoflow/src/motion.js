@@ -8,7 +8,7 @@
 // localStorage cf_motion_off=1 (§0 : réglage facile à désactiver).
 (function () {
   'use strict';
-  const CFG = { magnet: true, elastic: true, tilt: true, heart: true, progress: true };
+  const CFG = { magnet: false, elastic: true, tilt: true, heart: true, progress: true };  // magnet retiré (demande utilisateur)
   try {
     if (localStorage.getItem('cf_motion_off') === '1') Object.keys(CFG).forEach(k => { CFG[k] = false; });
   } catch (e) {}

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1. En haut, une barre de navigation sombre « CongoFlow » avec liens Fonctionnalités, FAQ, Connexion et bouton rouge « Démarrer maintenant ».\n2. À gauche : grand titre « TA VILLE » en noir puis « NE DORT JAMAIS. » en rouge, la phrase « Suis le *flow*. » (italique sur « flow »), un paragraphe descriptif, « Trouve des [emoji] près de chez toi », deux boutons (rouge « Commencer maintenant » et blanc « Voir comment ça marche ») et mentions « Gratuit · Sans engagement · Prêt en 1 minute ».\n3. À droite, un smartphone affichant une app avec photo de foule « Concerts », badges « Hype +18% » et « Ce soir », le tout sur fond beige à pois.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1798223865,
+  "id": "202612260237415dd3ea1b9cb54058",
+  "model": "glm-5.3-flash",
+  "object": "chat.completion",
+  "request_id": "202612260237415dd3ea1b9cb54058",
+  "usage": {
+    "completion_tokens": 185,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1
+    },
+    "prompt_tokens": 1712,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 1897
+  }
+}

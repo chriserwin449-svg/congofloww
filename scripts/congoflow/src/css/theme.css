@@ -138,8 +138,7 @@ h1, h2, h3, h4 { line-height: 1.08; letter-spacing: -.025em; font-weight: 700; f
 
 /* Bouton magnétique : translation douce au survol (desktop) */
 @media (hover:hover) {
-  .btn-magnet { transition: transform 200ms var(--cf-ease), background var(--t-fast), box-shadow var(--t-med); }
-}
+  }
 
 /* ——— Champs ——— */
 .field { position: relative; }
@@ -488,13 +487,6 @@ button.tag-chip:active { transform: scale(.94); }
    §4.3 — Micro-interactions (motion.js)
    ============================================================ */
 /* 1. bouton magnétique : le bouton suit, le texte suit 1,6×, retour rebond 400 ms */
-.btn-magnet { will-change: transform; }
-.btn-magnet.magnet-on {
-  transform: translate(var(--mx, 0), var(--my, 0));
-  transition: transform 90ms linear;
-}
-.btn-magnet.magnet-on > * { transform: translate(var(--mtx, 0), var(--mty, 0)); }
-.btn-magnet:not(.magnet-on) { transition: transform 400ms cubic-bezier(.2,.9,.3,1.3); }
 /* 4. bouton → barre de progression 6 px */
 .btn.is-progress { padding: 0; height: 40px; display: inline-flex; align-items: center; overflow: hidden; cursor: progress; }
 .btn.is-progress .cfp-bar { display: block; width: 100%; height: 6px; background: rgba(255,255,255,.25); border-radius: 999px; overflow: hidden; position: relative; }

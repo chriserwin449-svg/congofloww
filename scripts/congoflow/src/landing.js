@@ -361,7 +361,15 @@ export function renderLanding(root, opts = {}) {
   const ro = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); }
   }), { threshold: .18, rootMargin: '0px 0px -40px 0px' });
-  $$('.reveal, .stagger').forEach(el => ro.observe(el));
+  // V1.5.2 : reveal-title (titre héros) et reveal-txt (ligne machine + numéros
+  // de sections) n'étaient JAMAIS activés depuis la V1.5 → invisibles. Observés ici.
+  $$('.reveal, .stagger, .reveal-txt').forEach(el => ro.observe(el));
+  // NB : le h1 du héros porte un clip-path inset(0 0 100% 0) qui le rend
+  // invisible AUSSI pour l'IntersectionObserver (ratio 0) → on l'allume
+  // directement : il est toujours à l'écran au chargement de la LP.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelectorAll('#hero .reveal-title').forEach(x => x.classList.add('in'));
+  }));
 
   // ——— « Comment ça marche » : scroll cinématique lissé ———
   // Chaque panneau : zoom 1.14→1 + texte révélé selon la progression du scroll,
@@ -420,17 +428,6 @@ export function renderLanding(root, opts = {}) {
     });
   });
 
-  // Boutons magnétiques (desktop)
-  if (!reduce && matchMedia('(hover:hover)').matches) {
-    $$('.btn-magnet').forEach(b => {
-      b.addEventListener('mousemove', e => {
-        const r = b.getBoundingClientRect();
-        const dx = (e.clientX - r.left - r.width / 2) / r.width, dy = (e.clientY - r.top - r.height / 2) / r.height;
-        b.style.transform = `translate(${dx * 7}px, ${dy * 5}px)`;
-      });
-      b.addEventListener('mouseleave', () => { b.style.transform = ''; });
-    });
-  }
 
   // Sélecteurs de langue (barre + footer) — un seul ouvert à la fois
   const mountLang = (elId, dark) => {
