@@ -139,7 +139,7 @@ h1, h2, h3, h4 { line-height: 1.08; letter-spacing: -.025em; font-weight: 700; f
 /* ——— Boutons ——— */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  border-radius: 12px; padding: 13px 26px; font-weight: 600; font-size: .98rem;
+  border-radius: var(--r-pill); padding: 13px 26px; font-weight: 600; font-size: .98rem;
   transition: transform var(--t-fast) var(--cf-ease), background var(--t-fast), box-shadow var(--t-med), color var(--t-fast);
   will-change: transform; user-select: none; white-space: nowrap;
 }
@@ -391,12 +391,7 @@ button.tag-chip:active { transform: scale(.94); }
 @keyframes check-draw { to { stroke-dashoffset: 0; } }
 
 /* ——— Spinner connexion (bouton) ——— */
-.btn-spinner {
-  width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
-  border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff;
-  animation: spin 700ms linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
+ }
 
 /* ——— Cœur like : grossit puis rebondit ——— */
 @keyframes heart-pop {
@@ -514,13 +509,13 @@ button.tag-chip:active { transform: scale(.94); }
    §4.3 — Micro-interactions (motion.js)
    ============================================================ */
 /* 1. bouton magnétique : le bouton suit, le texte suit 1,6×, retour rebond 400 ms */
-.btn-magnet, .dock-add { will-change: transform; }
-.btn-magnet.magnet-on, .dock-add.magnet-on {
+.btn-magnet { will-change: transform; }
+.btn-magnet.magnet-on {
   transform: translate(var(--mx, 0), var(--my, 0));
   transition: transform 90ms linear;
 }
-.btn-magnet.magnet-on > *, .dock-add.magnet-on > * { transform: translate(var(--mtx, 0), var(--mty, 0)); }
-.btn-magnet:not(.magnet-on), .dock-add:not(.magnet-on) { transition: transform 400ms cubic-bezier(.2,.9,.3,1.3); }
+.btn-magnet.magnet-on > * { transform: translate(var(--mtx, 0), var(--mty, 0)); }
+.btn-magnet:not(.magnet-on) { transition: transform 400ms cubic-bezier(.2,.9,.3,1.3); }
 /* 4. bouton → barre de progression 6 px */
 .btn.is-progress { padding: 0; height: 40px; display: inline-flex; align-items: center; overflow: hidden; cursor: progress; }
 .btn.is-progress .cfp-bar { display: block; width: 100%; height: 6px; background: rgba(255,255,255,.25); border-radius: 999px; overflow: hidden; position: relative; }
@@ -539,9 +534,18 @@ button.tag-chip:active { transform: scale(.94); }
   content: ''; position: absolute; left: -20%; right: -20%; top: 0; bottom: -60%;
   background: var(--red);
   border-radius: 45%;
-  animation: cf-wave 1.1s ease-in-out infinite;   /* bord ondulé qui oscille */
+  /* le liquide monte, oscille deux fois, puis se pose (animation FINIE) */
+  animation: cf-wave 1.9s cubic-bezier(.45,0,.3,1) 1 forwards;
 }
-@keyframes cf-wave { 0% { transform: rotate(0deg); } 25% { transform: rotate(3deg); } 50% { transform: rotate(-1deg); } 75% { transform: rotate(2deg); } 100% { transform: rotate(0deg); } }
+@keyframes cf-wave {
+  0% { transform: rotate(0deg); }
+  12% { transform: rotate(4deg); }     /* monte, penche à droite */
+  30% { transform: rotate(-3.5deg); }   /* oscillation 1 */
+  46% { transform: rotate(2.5deg); }    /* oscillation 2, plus faible */
+  60% { transform: rotate(-1.2deg); }   /* s'amortit… */
+  75% { transform: rotate(.5deg); }     /* …et se pose */
+  100% { transform: rotate(0deg); }     /* immobile */
+}
 @media (prefers-reduced-motion: reduce) { .cf-liquid::before { animation: none; } }
 
 /* ============================================================
@@ -590,7 +594,7 @@ button.tag-chip:active { transform: scale(.94); }
   transition: opacity var(--t-med) var(--cf-ease), transform var(--t-med) var(--cf-ease);
 }
 .lnav-drawer.show { opacity: 1; transform: none; pointer-events: auto; }
-.lnav-drawer a { color: var(--bg); padding: 13px 16px; border-radius: 16px; font-weight: 600; }
+.lnav-drawer a:not(.btn) { color: var(--bg); padding: 13px 16px; border-radius: 16px; font-weight: 600; }
 .lnav-drawer a:hover { background: rgba(247,244,239,.1); }
 .lnav-drawer .btn { margin: 8px 6px 4px; }
 
@@ -974,39 +978,64 @@ button.tag-chip:active { transform: scale(.94); }
   .hero-phone { margin-bottom: clamp(-24px, -2vw, -10px); }
 }
 
-/* ——— Bandeau défilant en gros caractères contour (§3.3) ——— */
-.l-band { overflow: hidden; border-top: 1px solid var(--filet); border-bottom: 1px solid var(--filet); padding: 18px 0; background: var(--bg); }
-.l-band .band-track { display: flex; gap: 3rem; white-space: nowrap; will-change: transform; animation: band-scroll 26s linear infinite; }
+/* ——— Bandeau défilant (§3.3, V1.5.1) : mots pleins + contour, rouge + encre ——— */
+.l-band { overflow: hidden; border-top: 1px solid var(--filet); border-bottom: 1px solid var(--filet); padding: 22px 0; background: var(--bg); }
+.l-band .band-track { display: flex; gap: 2.6rem; white-space: nowrap; will-change: transform; animation: band-scroll 30s linear infinite; }
 .l-band .band-txt {
-  font-family: var(--display); font-weight: 800; font-size: clamp(40px, 7vw, 96px);
-  letter-spacing: -0.03em; text-transform: uppercase; line-height: 1;
-  color: transparent; -webkit-text-stroke: 1.5px rgba(14,14,16,.82);
+  font-family: var(--display); font-weight: 800; font-size: clamp(44px, 7.4vw, 110px);
+  letter-spacing: -0.035em; text-transform: uppercase; line-height: 1;
 }
-.l-band .band-dot { color: var(--red); -webkit-text-stroke: 0; align-self: center; font-size: clamp(20px, 3vw, 40px); }
+.l-band .band-txt.solid { color: var(--ink); }
+.l-band .band-txt.red { color: var(--red); }
+.l-band .band-txt.ghost { color: transparent; -webkit-text-stroke: 1.5px rgba(14,14,16,.55); }
+.l-band .band-dot { align-self: center; font-size: clamp(22px, 3vw, 42px); color: var(--rose); font-weight: 800; }
 @keyframes band-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .l-band .band-track { animation: none; } }   /* statique */
-@media (prefers-reduced-motion: reduce) { .l-band .band-txt { -webkit-text-stroke-width: 1.2px; } }
-
-.pillar-ico { display: none; }
+@media (prefers-reduced-motion: reduce) { .l-band .band-track { animation: none; } }
 
 
-/* §6 : « CongoFlow » en immense (~20 vw), coupé en bas du footer */
-.footer-giant {
-  display: block; width: 100%; overflow: hidden; line-height: .78; margin-top: 40px;
-  font-family: var(--display); font-weight: 800; font-size: 20vw; letter-spacing: -.04em;
-  color: rgba(247,244,239,.07); text-align: center; white-space: nowrap;
-  transform: translateY(24%);   /* coupé en bas de page */
-  user-select: none; pointer-events: none;
+/* ============================================================
+   « Comment ça marche » — pages cinématiques plein écran (V1.5.1)
+   Chaque panneau est épinglé (sticky) : le suivant glisse par-dessus.
+   Le zoom 1.14→1 et le texte sont pilotés par le scroll (JS lissé).
+   ============================================================ */
+.cine { position: relative; }
+.cine-label { padding: 0 6vw 14px; }
+.cine-panel {
+  position: sticky; top: 0; height: 100svh; overflow: hidden;
+  background: var(--ink);
+  border-radius: 30px 30px 0 0;          /* bords hauts arrondis */
+  will-change: transform;
 }
-
-.hero-l1, .hero-l2, .hero-l3 { display: block; }
-#hero .hero-l3 { font-size: clamp(30px, 5vw, 72px); margin-top: .18em; }
-
-/* §6 : typographie d'affiche du héros — règle RACINE (toutes largeurs) */
-#hero .t-display { font-size: var(--fs-hero); line-height: .88; letter-spacing: -.04em; font-weight: 800; }
-#hero .hero-l1, #hero .hero-l2 { display: block; text-transform: uppercase; }
-#hero .hero-l2 { color: var(--red); }
-#hero .hero-l3 { display: block; font-size: clamp(30px, 5vw, 72px); margin-top: .18em; }
+.cine-panel + .cine-panel { margin-top: 18vh; }   /* temps de lecture avant la suivante */
+.cine-media { position: absolute; inset: 0; }
+.cine-media img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transform: scale(var(--z, 1.14)); will-change: transform;
+}
+/* voile noir en bas (lisibilité du texte) — autorisé (§2.2) */
+.cine-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,14,16,.34), transparent 30%, transparent 52%, rgba(14,14,16,.82) 88%); }
+.cine-copy {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  padding: 0 6vw calc(9vh + env(safe-area-inset-bottom));
+  color: #F7F4EF;
+  opacity: var(--o, 1); transform: translateY(var(--ty, 0px));
+}
+.cine-num {
+  display: block; font-family: var(--display); font-weight: 800;
+  font-size: clamp(70px, 15vw, 170px); line-height: .82; letter-spacing: -.04em;
+  color: transparent; -webkit-text-stroke: 2px rgba(247,244,239,.9);
+  margin-bottom: .3rem;
+}
+.cine-title { font-family: var(--display); font-weight: 800; font-size: clamp(36px, 6.4vw, 84px); line-height: .95; letter-spacing: -.03em; }
+.cine-text { max-width: 46ch; margin-top: 14px; font-size: clamp(16px, 1.6vw, 21px); color: rgba(247,244,239,.94); }
+.cine-text::first-letter { color: var(--rose); font-weight: 600; }
+/* fondu bas : l'image se fond dans le papier du site */
+.cine-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 16vh; z-index: 3; background: linear-gradient(180deg, transparent, var(--bg)); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cine-panel { position: static; height: 78svh; margin-top: 14px; }
+  .cine-panel + .cine-panel { margin-top: 14px; }
+  .cine-media img { transform: none; }
+}
 
 /* ============================================================
    CongoFlow — Auth + onboarding
@@ -2806,6 +2835,11 @@ button.tag-chip:active { transform: scale(.94); }
   .xrow-img, .xrow-img > img { flex-basis: 92px; width: 92px; }
 }
 
+/* date choisie → la feuille du jour se signale doucement */
+.xp-sheet.pulse { animation: xp-pulse 700ms var(--ease-out) 1; }
+@keyframes xp-pulse { 0% { box-shadow: 0 -8px 30px rgba(14,14,16,.08), inset 0 2px 0 rgba(155,28,40,.32); } 100% { box-shadow: 0 -8px 30px rgba(14,14,16,.08); } }
+@media (prefers-reduced-motion: reduce) { .xp-sheet.pulse { animation: none; } }
+
 /* ============================================================
    CongoFlow — skeletons (à la place des spinners de chargement
    de page/section). Dimensions = celles du contenu final (aucun
@@ -2874,14 +2908,14 @@ button.tag-chip:active { transform: scale(.94); }
 @keyframes skel-in { to { filter: blur(0); } }
 @media (prefers-reduced-motion: reduce) { .skel-reveal { filter: none; animation: none; } }
 
-#cf-intro{position:fixed;inset:0;z-index:9999;background:#0E0E10;display:flex;align-items:center;justify-content:center;cursor:pointer}#cf-intro .cfi-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:30px}#cf-intro .cfi-logo{position:relative;width:clamp(110px,26vmin,168px)}#cf-intro .cfi-logo svg{display:block;width:100%;height:auto;overflow:visible}#cf-intro .cfi-dot{fill:#F7F4EF;transform-origin:100px 100px;opacity:0}#cf-intro .cfi-ring{fill:none;stroke:#F7F4EF;stroke-width:9;transform-origin:100px 100px;opacity:0}#cf-intro .cfi-arc{fill:none;stroke:#F7F4EF;stroke-width:9;transform-origin:100px 100px;opacity:0}#cf-intro .cfi-ghost{position:absolute;inset:0;opacity:0;pointer-events:none}#cf-intro .cfi-ghost svg{position:absolute;inset:0;width:100%;height:auto}#cf-intro .cfi-wave{position:absolute;left:50%;top:50%;width:168%;height:168%;margin:-84% 0 0 -84%;border-radius:50%;border:2px solid #9B1C28;opacity:0;pointer-events:none}#cf-intro .cfi-word{display:flex;color:#F7F4EF;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(26px,6vmin,44px);letter-spacing:-.02em}#cf-intro .cfi-word span{display:inline-block;opacity:0;transform:translateY(.5em);filter:blur(8px)}#cf-intro .cfi-word.go span{animation:cfi-letter 300ms cubic-bezier(.16,1,.3,1) forwards}@keyframes cfi-letter{to{opacity:1;transform:translateY(0);filter:blur(0)}}@media (prefers-reduced-motion:reduce){#cf-intro .cfi-word span{animation:none;transition:opacity .3s}#cf-intro .cfi-word.go span{opacity:1;transform:none;filter:none}}
+#cf-intro{position:fixed;inset:0;z-index:9999;background:#0E0E10;display:flex;align-items:center;justify-content:center;cursor:pointer}#cf-intro .cfi-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:30px}#cf-intro .cfi-logo{position:relative;width:clamp(110px,26vmin,168px)}#cf-intro .cfi-logo svg{display:block;width:100%;height:auto;overflow:visible}#cf-intro .cfi-dot{fill:#F7F4EF;transform-origin:100px 100px;opacity:0}#cf-intro .cfi-ring{fill:none;stroke:#F7F4EF;stroke-width:9;transform-origin:100px 100px;opacity:0}#cf-intro .cfi-arc{fill:none;stroke:#F7F4EF;stroke-width:9;transform-origin:100px 100px;opacity:0}#cf-intro .cfi-ghost{position:absolute;inset:0;opacity:0;pointer-events:none}#cf-intro .cfi-ghost svg{position:absolute;inset:0;width:100%;height:auto}#cf-intro .cfi-word{display:flex;color:#F7F4EF;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(26px,6vmin,44px);letter-spacing:-.02em}#cf-intro .cfi-word span{display:inline-block;opacity:0;transform:translateY(.5em);filter:blur(8px)}#cf-intro .cfi-word.go span{animation:cfi-letter 300ms cubic-bezier(.16,1,.3,1) forwards}@keyframes cfi-letter{to{opacity:1;transform:translateY(0);filter:blur(0)}}@media (prefers-reduced-motion:reduce){#cf-intro .cfi-word span{animation:none;transition:opacity .3s}#cf-intro .cfi-word.go span{opacity:1;transform:none;filter:none}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
 // Intro « tourbillon » : avant tout le reste, ne retarde pas la page
-(function (){'use strict';try{var q = location.search || '';var FORCE = /intro=(premium|simple|off)/.exec(q);if (localStorage.getItem('cf_splash_off') === '1' && !FORCE) return;if (FORCE && FORCE[1] === 'off') return;var hash = location.hash || '#/';if (hash !== '#/' && hash !== '#' && hash !== '') return;if (sessionStorage.getItem('cf_splash_v15') && !FORCE) return;sessionStorage.setItem('cf_splash_v15','1');var conn = navigator.connection ||{};var weak = matchMedia('(prefers-reduced-motion:reduce)').matches|| conn.saveData || (navigator.deviceMemory || 4) <= 2 || (navigator.hardwareConcurrency || 4) <= 2;var SHORT = FORCE ? (FORCE[1] === 'simple'):weak;var PREM = !SHORT && (!FORCE || FORCE[1] === 'premium');function ARCS(rot){return '<svg viewBox="0 0 200 200" style="transform:rotate(' + rot + 'deg)">' +'<circle class="cfi-dot" cx="100" cy="100" r="13"/>' +'<circle class="cfi-ring" cx="100" cy="100" r="37"/>' +'<path class="cfi-arc" d="M42 158 A74 74 0 1 1 158 158" stroke-linecap="round"/>' +'</svg>';}var L = document.createElement('div');L.id = 'cf-intro';L.setAttribute('aria-hidden','true');L.innerHTML ='<div class="cfi-stage">' +'<div class="cfi-ghost gh2">' + ARCS(12) + '</div>' +'<div class="cfi-ghost gh1">' + ARCS(6) + '</div>' +'<div class="cfi-logo">' + ARCS(0) + '<span class="cfi-wave"></span></div>' +'<div class="cfi-word" id="cfiWord"></div>' +'</div>';document.documentElement.style.overflow = 'hidden';(document.body || document.documentElement).prepend(L);var dot = L.querySelector('.cfi-logo .cfi-dot');var ring = L.querySelector('.cfi-logo .cfi-ring');var arc = L.querySelector('.cfi-logo .cfi-arc');var logo = L.querySelector('.cfi-logo');var ghosts = [].slice.call(L.querySelectorAll('.cfi-ghost'));var word = L.querySelector('#cfiWord');var app = document.getElementById('app');var done = false,relayed = false;'CongoFlow'.split('').forEach(function (ch,i){var s = document.createElement('span');s.textContent = ch;s.style.animationDelay = (i * 35) + 'ms';word.appendChild(s);});function finish(){if (done) return;done = true;L.remove();document.documentElement.style.overflow = '';if (app){app.style.clipPath = '';app.style.zIndex = '';app.style.position = '';}}function skip(){if (!relayed) relay(320);}L.addEventListener('click',skip);addEventListener('keydown',function (e){if (e.key === 'Escape') skip();});function relay(dur){if (relayed) return;relayed = true;dur = dur || 700;try{var nav = document.querySelector('.lnav-logo svg') || document.querySelector('.lnav-logo');var lr = logo.getBoundingClientRect();if (nav && PREM){var nr = nav.getBoundingClientRect();var sc = Math.max(12,nr.width) / Math.max(1,lr.width);logo.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate(' + (nr.left + nr.width / 2 - (lr.left + lr.width / 2)) + 'px,' + (nr.top + nr.height / 2 - (lr.top + lr.height / 2)) + 'px) scale(' + sc.toFixed(3) + ')',opacity:.95}],{duration:dur,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});}else{logo.animate([{opacity:1},{opacity:0}],{duration:dur,fill:'forwards'});}word.animate([{opacity:1},{opacity:0}],{duration:Math.min(300,dur),fill:'forwards'});}catch (e){}if (app){try{app.style.position = 'relative';app.style.zIndex = '10000';app.animate([{clipPath:'circle(0% at 50% 44%)',filter:'blur(10px)',transform:'scale(1.04)'},{clipPath:'circle(150vmax at 50% 44%)',filter:'blur(0px)',transform:'scale(1)'}],{duration:dur,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});}catch (e){}}setTimeout(finish,dur + 60);}var T = function (ms,fn){setTimeout(fn,ms);};if (SHORT){[dot,ring,arc].forEach(function (el){el.style.opacity = '1';});logo.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'scale(1)'}],{duration:340,easing:'ease-out'});T(360,function (){relay(840);});}else{dot.animate([{transform:'translateY(-14vh) scale(.6)',opacity:0},{transform:'translateY(0) scale(1)',opacity:1,offset:.8},{transform:'translateY(-3vh) scale(1.05,.9)',opacity:1,offset:.9},{transform:'translateY(0) scale(.94,1.12)',opacity:1},{transform:'translateY(0) scale(1)',opacity:1}],{duration:500,easing:'cubic-bezier(.55,0,.7,.4)',fill:'forwards'});T(500,function (){ring.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)'}],{duration:350,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'forwards'});});T(850,function (){arc.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)'}],{duration:350,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'forwards'});});T(1200,function (){var E = 'cubic-bezier(.7,0,.2,1)';[ring].concat(ghosts.map(function (g){return g.querySelector('.cfi-ring');})).forEach(function (el){el.animate([{transform:'rotate(0deg)'},{transform:'rotate(1080deg)'}],{duration:1300,easing:E,fill:'forwards'});});[arc].concat(ghosts.map(function (g){return g.querySelector('.cfi-arc');})).forEach(function (el){el.animate([{transform:'rotate(0deg)'},{transform:'rotate(-720deg)'}],{duration:1300,easing:E,fill:'forwards'});});ghosts.forEach(function (g){g.style.opacity = g.classList.contains('gh1') ? .25:.12;});});T(2500,function (){logo.animate([{transform:'scale(1)'},{transform:'scale(1.07)',offset:.5},{transform:'scale(1)'}],{duration:250,easing:'ease-out'});ghosts.forEach(function (g){g.animate([{opacity:getComputedStyle(g).opacity},{opacity:0}],{duration:300,fill:'forwards'});});L.querySelector('.cfi-wave').animate([{transform:'scale(1)',opacity:.7},{transform:'scale(2.4)',opacity:0}],{duration:600,easing:'ease-out',fill:'forwards'});});T(2650,function (){word.classList.add('go');});T(3150,function (){if (document.readyState === 'complete' || document.querySelector('.l-band,.hero')) relay();else{logo.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:1500,iterations:3,easing:'ease-in-out'});var waited = 0;(function breathe(){if (done) return;if (document.readyState === 'complete' || waited >= 2850) relay();else{waited += 250;setTimeout(breathe,250);}})();}});T(6000,function (){relay(320);});}}catch (e){}})();
+(function (){'use strict';try{var q = location.search || '';var FORCE = /intro=(premium|simple|off)/.exec(q);if (localStorage.getItem('cf_splash_off') === '1' && !FORCE) return;if (FORCE && FORCE[1] === 'off') return;var hash = location.hash || '#/';if (hash !== '#/' && hash !== '#' && hash !== '') return;if (sessionStorage.getItem('cf_splash_v15') && !FORCE) return;sessionStorage.setItem('cf_splash_v15','1');var conn = navigator.connection ||{};var weak = matchMedia('(prefers-reduced-motion:reduce)').matches|| conn.saveData || (navigator.deviceMemory || 4) <= 2 || (navigator.hardwareConcurrency || 4) <= 2;var SHORT = FORCE ? (FORCE[1] === 'simple'):weak;var PREM = !SHORT && (!FORCE || FORCE[1] === 'premium');function ARCS(rot){return '<svg viewBox="0 0 200 200" style="transform:rotate(' + rot + 'deg)">' +'<circle class="cfi-dot" cx="100" cy="100" r="13"/>' +'<circle class="cfi-ring" cx="100" cy="100" r="37"/>' +'<path class="cfi-arc" d="M42 158 A74 74 0 1 1 158 158" stroke-linecap="round"/>' +'</svg>';}var L = document.createElement('div');L.id = 'cf-intro';L.setAttribute('aria-hidden','true');L.innerHTML ='<div class="cfi-stage">' +'<div class="cfi-ghost gh2">' + ARCS(12) + '</div>' +'<div class="cfi-ghost gh1">' + ARCS(6) + '</div>' +'<div class="cfi-logo">' + ARCS(0) + '</div>' +'<div class="cfi-word" id="cfiWord"></div>' +'</div>';document.documentElement.style.overflow = 'hidden';(document.body || document.documentElement).prepend(L);var dot = L.querySelector('.cfi-logo .cfi-dot');var ring = L.querySelector('.cfi-logo .cfi-ring');var arc = L.querySelector('.cfi-logo .cfi-arc');var logo = L.querySelector('.cfi-logo');var ghosts = [].slice.call(L.querySelectorAll('.cfi-ghost'));var word = L.querySelector('#cfiWord');var app = document.getElementById('app');var done = false,relayed = false;'CongoFlow'.split('').forEach(function (ch,i){var s = document.createElement('span');s.textContent = ch;s.style.animationDelay = (i * 35) + 'ms';word.appendChild(s);});function finish(){if (done) return;done = true;L.remove();document.documentElement.style.overflow = '';if (app){app.style.clipPath = '';app.style.zIndex = '';app.style.position = '';}}function skip(){if (!relayed) relay(320);}L.addEventListener('click',skip);addEventListener('keydown',function (e){if (e.key === 'Escape') skip();});function relay(dur){if (relayed) return;relayed = true;dur = dur || 700;try{var nav = document.querySelector('.lnav-logo svg') || document.querySelector('.lnav-logo');var lr = logo.getBoundingClientRect();if (nav && PREM){var nr = nav.getBoundingClientRect();var sc = Math.max(12,nr.width) / Math.max(1,lr.width);logo.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate(' + (nr.left + nr.width / 2 - (lr.left + lr.width / 2)) + 'px,' + (nr.top + nr.height / 2 - (lr.top + lr.height / 2)) + 'px) scale(' + sc.toFixed(3) + ')',opacity:.95}],{duration:dur,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});}else{logo.animate([{opacity:1},{opacity:0}],{duration:dur,fill:'forwards'});}word.animate([{opacity:1},{opacity:0}],{duration:Math.min(300,dur),fill:'forwards'});}catch (e){}if (app){try{app.style.position = 'relative';app.style.zIndex = '10000';app.animate([{clipPath:'circle(0% at 50% 44%)',filter:'blur(10px)',transform:'scale(1.04)'},{clipPath:'circle(150vmax at 50% 44%)',filter:'blur(0px)',transform:'scale(1)'}],{duration:dur,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});}catch (e){}}setTimeout(finish,dur + 60);}var T = function (ms,fn){setTimeout(fn,ms);};if (SHORT){[dot,ring,arc].forEach(function (el){el.style.opacity = '1';});logo.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'scale(1)'}],{duration:340,easing:'ease-out'});T(360,function (){relay(840);});}else{dot.animate([{transform:'translateY(-14vh) scale(.6)',opacity:0},{transform:'translateY(0) scale(1)',opacity:1,offset:.8},{transform:'translateY(-3vh) scale(1.05,.9)',opacity:1,offset:.9},{transform:'translateY(0) scale(.94,1.12)',opacity:1},{transform:'translateY(0) scale(1)',opacity:1}],{duration:500,easing:'cubic-bezier(.55,0,.7,.4)',fill:'forwards'});T(550,function (){ring.animate([{transform:'translateX(64px)',opacity:0},{transform:'translateX(0)',opacity:1}],{duration:450,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});});T(1050,function (){arc.animate([{transform:'translateX(-64px)',opacity:0},{transform:'translateX(0)',opacity:1}],{duration:450,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});});T(1550,function (){var E = 'cubic-bezier(.14,.58,.16,1)';[ring].concat(ghosts.map(function (g){return g.querySelector('.cfi-ring');})).forEach(function (el){el.animate([{transform:'rotate(0deg)'},{transform:'rotate(1080deg)'}],{duration:1500,easing:E,fill:'forwards'});});[arc].concat(ghosts.map(function (g){return g.querySelector('.cfi-arc');})).forEach(function (el){el.animate([{transform:'rotate(0deg)'},{transform:'rotate(-720deg)'}],{duration:1500,easing:E,fill:'forwards'});});ghosts.forEach(function (g){g.style.opacity = g.classList.contains('gh1') ? .25:.12;});});T(3000,function (){word.classList.add('go');});T(3450,function (){if (document.readyState === 'complete' || document.querySelector('.l-band,.hero')) relay();else{logo.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:1500,iterations:3,easing:'ease-in-out'});var waited = 0;(function breathe(){if (done) return;if (document.readyState === 'complete' || waited >= 2550) relay();else{waited += 250;setTimeout(breathe,250);}})();}});T(6000,function (){relay(320);});}}catch (e){}})();
 </script>
 <script>
 // composant skeleton (chargements de page/section)
@@ -3063,9 +3097,15 @@ const I18N ={
 
   // ——— Landing page
   landing: {
+    howSteps: [
+    { title: 'Découvre', text: 'Toutes les affiches de ta ville dans ta main. Swipe, garde, partage.' },
+    { title: 'Publie', text: 'Ton événement en ligne en 2 minutes, depuis ton téléphone.' },
+    { title: 'Sors', text: 'Le bon plan du soir, trouvé en trois gestes. Vas-y avec tes amis.' },
+    ],
   bandWords: 'FÊTES · CONCERTS · MATCHS · CONFÉRENCES · SOIRÉES',
   numManifesto: 'LE MANIFESTE',
   numWhy: 'POURQUOI CONGOFLOW',
+  numHow: 'COMMENT ÇA MARCHE',
   numFaq: 'QUESTIONS FRÉQUENTES',
 
     // Nav
@@ -3075,12 +3115,12 @@ const I18N ={
     start: 'Démarrer maintenant',
     // Hero
     heroBadge: 'Le n°1 de l\u2019événementiel congolais',
-    heroTitleTop: 'Ta ville bouge.',
-    heroTitleBoom: 'BOUGE.',
+    heroTitleTop: 'Ta ville',
+    heroTitleBoom: 'ne dort jamais.',
     heroTitleBottomLead: 'Suis le',
     heroTitleBottomAccent: 'flow',
     heroSub: 'Suis le',
-    heroSubFull: 'Les soirées, concerts, matchs et rencontres de Kinshasa, Lubumbashi et Boma, dans ta poche.',
+    heroSubFull: 'Soirées, concerts, matchs et rencontres — tout ce qui bouge à Kinshasa, Lubumbashi et Boma, dans ta poche.',
     heroLine: 'Trouve des',
     heroWords: ['fêtes', 'concerts', 'conférences', 'sorties', 'foires', 'réunions'],
     heroLineEnd: 'près de chez toi.',
@@ -3900,9 +3940,15 @@ const I18N_EN ={
   },
 
   landing: {
+    howSteps: [
+    { title: 'Discover', text: 'Every poster of your city in your hand. Swipe, save, share.' },
+    { title: 'Post', text: 'Your event live in 2 minutes, right from your phone.' },
+    { title: 'Go out', text: 'Tonight\'s plan, found in three swipes. Bring your friends.' },
+    ],
   bandWords: 'PARTIES · CONCERTS · MATCHES · CONFERENCES · NIGHTS',
   numManifesto: 'THE MANIFESTO',
   numWhy: 'WHY CONGOFLOW',
+  numHow: 'HOW IT WORKS',
   numFaq: 'COMMON QUESTIONS',
 
     features: 'Features',
@@ -3910,11 +3956,11 @@ const I18N_EN ={
     login: 'Log in',
     start: 'Get started',
     heroBadge: 'Congo\u2019s #1 events platform',
-    heroTitleTop: 'Your city moves.',
-    heroTitleBoom: 'MOVES.',
+    heroTitleTop: 'Your city',
+    heroTitleBoom: 'never sleeps.',
     heroTitleBottomLead: 'Follow the',
     heroTitleBottomAccent: 'flow',
-    heroSubFull: 'The parties, concerts, matches and meet-ups of Kinshasa, Lubumbashi and Boma, in your pocket.',
+    heroSubFull: 'Parties, concerts, matches and meet-ups — everything moving in Kinshasa, Lubumbashi and Boma, in your pocket.',
     heroLine: 'Find',
     heroWords: ['parties', 'concerts', 'conferences', 'outings', 'fairs', 'meetups'],
     heroLineEnd: 'near you.',
@@ -4682,9 +4728,15 @@ const I18N_LN ={
   },
 
   landing: {
+    howSteps: [
+    { title: 'Monka', text: 'Ba affiche ya enginda na yo nyonso na maboko na yo. Swipe, gbaka, partaga.' },
+    { title: 'Banda', text: 'Evenement na yo na ligne na minute 2, na telefone na yo.' },
+    { title: 'Bima', text: 'Plan ya butu ya sika, na mimeke misato. Kende na baninga.' },
+    ],
   bandWords: 'BASIKUFI · MIZIKI · MATCH · CONFERENCE · MAKAMBO YA NKOWA',
   numManifesto: 'MONYENGI',
   numWhy: 'MBE PO NA CONGOFLOW',
+  numHow: 'NDENGE EZA KOSALEMA',
   numFaq: 'MITUNA YA SOLO',
 
     features: 'Misala',
@@ -4692,11 +4744,11 @@ const I18N_LN ={
     login: 'Kokota',
     start: 'Banda sikoyo',
     heroBadge: 'Esika ya liboso ya makambo ya Congo',
-    heroTitleTop: 'Ville na yo ezali koloba.',
-    heroTitleBoom: 'EZA KO BOSO.',
+    heroTitleTop: 'Enginda na yo',
+    heroTitleBoom: 'ezali kolala te.',
     heroTitleBottomLead: 'Landá',
     heroTitleBottomAccent: 'flow',
-    heroSubFull: 'Ba soirée, miziki, match mpe makutani ya Kinshasa, Lubumbashi mpe Boma, na motinga na yo.',
+    heroSubFull: 'Soirée, miziki, match mpe makutani — nyonso oyo ezali kobeta na Kinshasa, Lubumbashi mpe Boma, na motinga na yo.',
     heroLine: 'Luka',
     heroWords: ['baparty', 'ba-concert', 'ba-conférence', 'bilenge', 'ba-foire', 'ba-réunion'],
     heroLineEnd: 'pembeni ya ndako na yo.',
@@ -6291,7 +6343,7 @@ function dateBadge(evv) {
   if (CFG.magnet && FINE && !REDUCED) {
     const R = 80, MAX = 10;
     document.addEventListener('pointermove', e => {
-      document.querySelectorAll('.btn-magnet, .dock-add').forEach(btn => {
+      document.querySelectorAll('.btn-magnet').forEach(btn => {
         const r = btn.getBoundingClientRect();
         const dx = e.clientX - (r.left + r.width / 2);
         const dy = e.clientY - (r.top + r.height / 2);
@@ -6321,13 +6373,19 @@ function dateBadge(evv) {
     window.__cfElasticInk = function (ink, from, to) {
       if (!ink || !from || !to) return;
       try {
+        const right = to.left > from.left + 1;    // vers la droite ?
         const dx = from.left - to.left;
         const sx = from.width / to.width;
+        // vers la droite : le bord AVANT (droit) part le premier — l'arrière
+        // reste en place ; vers la gauche : le bord gauche part le premier.
+        const mid = right
+          ? { transform: `translateX(${dx}px) scaleX(${(to.width - dx) / to.width})` }   // arrière immobile, avant au nouveau bord
+          : { transform: `translateX(0px) scaleX(${(from.width + -dx) / to.width})` };  // avant (gauche) déjà parti
         ink.animate([
-          { transform: `translateX(${dx}px) scaleX(${sx})`, transformOrigin: 'left center', offset: 0 },
-          { transform: `translateX(${dx * 0.2}px) scaleX(${(from.width + (to.width - from.width) * 0.8) / to.width})`, transformOrigin: 'left center', offset: 0.55 },
-          { transform: 'translateX(0) scaleX(1)', transformOrigin: 'left center', offset: 1 }
-        ], { duration: 350, easing: 'cubic-bezier(.3,.9,.3,1)' });
+          { transform: `translateX(${dx}px) scaleX(${sx})`, offset: 0 },
+          { ...mid, offset: 0.62 },
+          { transform: 'translateX(0) scaleX(1)', offset: 1 }
+        ], { duration: 340, easing: 'cubic-bezier(.3,.9,.3,1)' });
       } catch (e) {}
     };
   }
@@ -6355,10 +6413,10 @@ function dateBadge(evv) {
           bar.animate([{ width: '84%' }, { width: '100%' }], { duration: 160, fill: 'forwards' });
         } catch (e) {}
         setTimeout(() => {
-          const done = window.__CF_T ? window.__CF_T()('common.done') : '✓';
+          const done = window.__CF_T ? window.__CF_T()('common.done') : 'Terminé';
           btn.classList.remove('is-progress');
           btn.classList.add('is-done');
-          btn.innerHTML = done;
+          btn.innerHTML = '<svg class="cfp-check" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg> ' + done;
           setTimeout(() => restore(label), 800);
         }, 180);
         return res;
@@ -6469,10 +6527,31 @@ function renderLanding(root, opts = {}) {
 
   // Images du bandeau défilant (2 rangées) : affiches + ambiances, format paysage
   const marqueePool = ['w-scene-crowd', 'w-scene-friends', 'w-scene-dancers', 'w-scene-hall', 'w-poster-rumba', 'w-poster-foot', 'w-poster-wax', 'w-poster-gospel'];
-  // §3.3 : bandeau défilant en gros caractères contour (FÊTES · CONCERTS · …)
+  // §3.3 : bandeau défilant — mots alternés pleins/contour (rouge + encre)
   const bandWords = t('landing.bandWords').split('·').map(w => w.trim()).filter(Boolean);
-  const bandHTML = `<div class="l-band" aria-hidden="true"><div class="band-track">${(bandWords.length ? bandWords : ['FÊTES']).map(w =>
-    `<span class="band-txt">${w}</span><span class="band-dot">·</span>`).join('').repeat(2)}</div></div>`;
+  // « Comment ça marche » : pages cinématiques plein écran, une image par étape
+  const howSteps = t('landing.howSteps');
+  const howImgs = ['w-scene-crowd', 'w-scene-hall', 'w-scene-dancers'];
+  const bandLooks = ['solid', 'red', 'ghost'];
+  const bandHTML = `<div class="l-band" aria-hidden="true"><div class="band-track">${(bandWords.length ? bandWords : ['FÊTES']).map((w, i) =>
+    `<span class="band-txt ${bandLooks[i % bandLooks.length]}">${w}</span><span class="band-dot">·</span>`).join('').repeat(2)}</div></div>`;
+  const cineHTML = `
+  <section class="cine" id="how">
+    <div class="cine-label l-num reveal-txt"><b>02</b> — ${t('landing.numHow')}</div>
+    <div class="cine-track" id="cineTrack">
+      ${howSteps.map((st, i) => `
+      <article class="cine-panel" style="--i:${i}">
+        <div class="cine-media"><img src="${IMG(howImgs[i] || 'w-scene-crowd')}" alt="" decoding="async"></div>
+        <div class="cine-veil" aria-hidden="true"></div>
+        <div class="cine-copy">
+          <span class="cine-num" aria-hidden="true">0${i + 1}</span>
+          <h3 class="cine-title">${st.title}</h3>
+          <p class="cine-text">${st.text}</p>
+        </div>
+        <div class="cine-fade" aria-hidden="true"></div>
+      </article>`).join('')}
+    </div>
+  </section>`;
   const marqueeImgs = (from) => marqueePool.slice(from, from + 4).concat(marqueePool.slice(from, from + 4))
     .map(id => `<div class="mcell"><img src="${IMG(id)}" alt="" loading="lazy" decoding="async"></div>`).join('');
 
@@ -6489,7 +6568,7 @@ function renderLanding(root, opts = {}) {
       <div class="lnav-actions">
         <div class="lang-menu" id="langTop"></div>
         <a href="#/auth" class="lnav-login">${t('landing.login')}</a>
-        <a href="#/auth" class="btn btn-primary btn-magnet btn-sm btn-magnet">${t('landing.start')}</a>
+        <a href="#/auth" class="btn btn-primary btn-magnet btn-sm">${t('landing.start')}</a>
         <button class="lnav-burger" id="lnavBurger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
       </div>
     </header>
@@ -6514,8 +6593,8 @@ function renderLanding(root, opts = {}) {
             <span>${t('landing.heroLine')}</span> <span class="tw-word serif-accent" id="twWord"></span><span class="typewriter-cursor" aria-hidden="true"></span> <span>${t('landing.heroLineEnd')}</span>
           </p>
           <div class="hero-ctas reveal">
-            <a href="#/auth" class="btn btn-primary btn-magnet btn-magnet btn-lg btn-magnet">${t('landing.heroCta')}</a>
-            <a href="#features" class="btn btn-ghost btn-lg">${t('landing.heroCta2')}</a>
+            <a href="#/auth" class="btn btn-primary btn-magnet btn-lg btn-magnet">${t('landing.heroCta')}</a>
+            <a href="#how" class="btn btn-ghost btn-lg">${t('landing.heroCta2')}</a>
           </div>
           <p class="hero-note t-small reveal">${t('landing.heroNote')}</p>
         </div>
@@ -6583,6 +6662,7 @@ function renderLanding(root, opts = {}) {
 
     <!-- Manifeste -->
     ${bandHTML}
+    ${cineHTML}
 
     <section class="manifesto" id="manifesto">
       <div class="l-num reveal-txt"><b>01</b> — ${t('landing.numManifesto')}</div>
@@ -6598,7 +6678,7 @@ function renderLanding(root, opts = {}) {
 
     <!-- Pourquoi CongoFlow : bandeau défilant en arrière-plan derrière les cartes -->
     <section class="why" id="features">
-      <div class="l-num reveal-txt" style="margin-bottom:10px"><b>02</b> — ${t('landing.numWhy')}</div>
+      <div class="l-num reveal-txt" style="margin-bottom:10px"><b>03</b> — ${t('landing.numWhy')}</div>
       <div class="marquee-band" aria-hidden="true">
         <div class="mrow mrow-top"><div class="mtrack">${marqueeImgs(0)}${marqueeImgs(0)}</div></div>
         <div class="mrow mrow-bottom"><div class="mtrack rev">${marqueeImgs(4)}${marqueeImgs(4)}</div></div>
@@ -6618,7 +6698,7 @@ function renderLanding(root, opts = {}) {
 
     <!-- FAQ -->
     <section class="faq" id="faq">
-      <div class="l-num reveal-txt" style="margin-bottom:10px"><b>03</b> — ${t('landing.numFaq')}</div>
+      <div class="l-num reveal-txt" style="margin-bottom:10px"><b>04</b> — ${t('landing.numFaq')}</div>
       <h2 class="t-h2 reveal center">${t('landing.faqTitle')}</h2>
       <div class="faq-list" id="faqList">
         ${faqs.map((f, i) => `
@@ -6767,6 +6847,48 @@ function renderLanding(root, opts = {}) {
     if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); }
   }), { threshold: .18, rootMargin: '0px 0px -40px 0px' });
   $$('.reveal, .stagger').forEach(el => ro.observe(el));
+
+  // ——— « Comment ça marche » : scroll cinématique lissé ———
+  // Chaque panneau : zoom 1.14→1 + texte révélé selon la progression du scroll,
+  // interpolés image par image (lerp) pour un rendu parfaitement fluide.
+  const cine = document.getElementById('cineTrack');
+  if (cine && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const panels = [...cine.querySelectorAll('.cine-panel')];
+    const vh = () => innerHeight;
+    // état courant (lissé) et cible (calculée) par panneau
+    const st = panels.map(() => ({ p: 0, t: 0 }));
+    let running = false;
+    const ease = x => 1 - Math.pow(1 - x, 3);   // easeOutCubic
+    function target() {
+      panels.forEach((el, i) => {
+        const r = el.getBoundingClientRect();
+        // progression : 0 quand le panneau touche le bas de l'écran → 1 quand il est en place
+        st[i].t = Math.max(0, Math.min(1, (vh() - r.top) / (vh() * 0.92)));
+      });
+    }
+    function apply() {
+      panels.forEach((el, i) => {
+        const s = st[i];
+        s.p += (s.t - s.p) * 0.16;                 // lissage (fluidité)
+        const e = ease(s.p);
+        el.style.setProperty('--z', (1.14 - 0.14 * e).toFixed(4));
+        el.style.setProperty('--o', (0.15 + 0.85 * e).toFixed(3));
+        el.style.setProperty('--ty', Math.round(38 * (1 - e)) + 'px');
+      });
+    }
+    function loop() {
+      if (!running) return;
+      target(); apply();
+      requestAnimationFrame(loop);
+    }
+    // ne tourne que quand la section est à l'écran (économie + fluidité)
+    const cineIO = new IntersectionObserver(es => es.forEach(e => {
+      const on = e.isIntersecting;
+      if (on && !running) { running = true; requestAnimationFrame(loop); }
+      if (!on) running = false;
+    }), { rootMargin: '20% 0px' });
+    cineIO.observe(cine);
+  }
   const cleanupFns = [];
   // Deck « Pourquoi » (façon trackmoney) : cartes sticky qui glissent l'une sur
   // l'autre au scroll ; seul le fondu d'entrée (translateY 24px + opacité) est
@@ -7112,35 +7234,39 @@ function renderAuth(root, nav) {
   // ————— Connexion / inscription (e-mail) —————
   function goLogin(isSignup, email, pwd, name, phone) {
     const btn = body.querySelector('#authGo');
-    const label = btn.querySelector('.ago-label');
     const slowT = setTimeout(() => body.querySelector('#slowHint')?.classList.add('show'), 4000);
-    btn.disabled = true; label.style.display = 'none';
-    btn.insertAdjacentHTML('afterbegin', '<span class="btn-spinner" aria-hidden="true"></span>');
-    setTimeout(() => {
-      clearTimeout(slowT);
-      const st = state();
-      // compte déjà connu ? (inscrit précédemment sur cet appareil)
-      const knownAccount = st.users.find(u => u.email === email.toLowerCase()) || null;
-      const known = ['demo@congoflow.cd', 'grace@congoflow.cd'].includes(email.toLowerCase());
-      const wrongPwd = pwd !== 'demo1234' && !knownAccount && !known;
-      if (!isSignup && wrongPwd) {
-        // mot de passe incorrect → limite de tentatives + vibration
-        fails++;
-        if (fails >= 5) lockUntil = Date.now() + 2 * 60000; // 2 minutes
-        btn.querySelector('.btn-spinner')?.remove(); label.style.display = ''; btn.disabled = false;
-        $('#authCard').classList.add('cf-vibrate');
-        setTimeout(() => $('#authCard').classList.remove('cf-vibrate'), 500);
-        const f = body.querySelector('[data-field="password"]');
-        const m = f.querySelector('.field-msg');
-        m.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> ${t('auth.errWrongPassword')}`;
-        m.classList.add('show'); f.classList.add('invalid');
-        return;
-      }
-      // coche de réussite
-      btn.querySelector('.btn-spinner')?.remove();
-      btn.insertAdjacentHTML('afterbegin', '<svg class="check-draw play" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5.5 5.5L20 6.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-      setTimeout(() => finalize(isSignup, email, pwd, name || 'Nouveau Kinois', 'me_' + Math.random().toString(36).slice(2, 7), phone), 650);
-    }, 900 + Math.random() * 500);
+    btn.disabled = true;
+    // AUCUN spinner : le bouton devient une barre de progression (§4.3-4)
+    const work = new Promise((resolve, reject) => {
+      setTimeout(() => {
+        clearTimeout(slowT);
+        const st = state();
+        // compte déjà connu ? (inscrit précédemment sur cet appareil)
+        const knownAccount = st.users.find(u => u.email === email.toLowerCase()) || null;
+        const known = ['demo@congoflow.cd', 'grace@congoflow.cd'].includes(email.toLowerCase());
+        const wrongPwd = pwd !== 'demo1234' && !knownAccount && !known;
+        if (!isSignup && wrongPwd) reject(new Error('pwd'));
+        else resolve();
+      }, 900 + Math.random() * 500);
+    });
+    const onErr = () => {
+      btn.disabled = false;
+      // mot de passe incorrect → limite de tentatives + vibration
+      fails++;
+      if (fails >= 5) lockUntil = Date.now() + 2 * 60000; // 2 minutes
+      $('#authCard').classList.add('cf-vibrate');
+      setTimeout(() => $('#authCard').classList.remove('cf-vibrate'), 500);
+      const f = body.querySelector('[data-field="password"]');
+      const m = f.querySelector('.field-msg');
+      m.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> ${t('auth.errWrongPassword')}`;
+      m.classList.add('show'); f.classList.add('invalid');
+    };
+    const onOk = () => {
+      // laisser voir la coche « Terminé » puis entrer dans l'app
+      setTimeout(() => finalize(isSignup, email, pwd, name || 'Nouveau Kinois', 'me_' + Math.random().toString(36).slice(2, 7), phone), 450);
+    };
+    if (window.__cfProgress) __cfProgress(btn, work).then(onOk, onErr);
+    else work.then(onOk, onErr);
   }
 
   function finalize(isSignup, email, pwd, name, userId, phone) {
@@ -11132,6 +11258,14 @@ function renderExplore(root, nav) {
       x.classList.toggle('on', on); x.setAttribute('aria-selected', on);
     });
     renderDay();
+    // la date choisie mène automatiquement à la LISTE des événements du jour
+    const sheet = $('#xpSheet');
+    if (sheet) {
+      sheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      sheet.classList.remove('pulse');
+      void sheet.offsetWidth;
+      sheet.classList.add('pulse');
+    }
   }));
 
   root.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => {
