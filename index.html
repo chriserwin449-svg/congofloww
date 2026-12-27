@@ -111,7 +111,10 @@ body {
   color: var(--ink);
   line-height: 1.55;
   min-height: 100vh;
-  overflow-x: hidden;
+  /* V1.5.3 : plus de overflow-x: hidden ici ! Depuis que html a overflow-x: clip
+     (V1.5), ce hidden faisait du body un conteneur de défilement → tout le
+     position: sticky de la page était mort (deck « Pourquoi » + panneaux ciné).
+     Le clip sur html, body suffit à empêcher le défilement horizontal. */
   -webkit-font-smoothing: antialiased;
 }
 img { max-width: 100%; display: block; }
@@ -539,6 +542,22 @@ button.tag-chip:active { transform: scale(.94); }
   100% { transform: rotate(0deg); }     /* immobile */
 }
 @media (prefers-reduced-motion: reduce) { .cf-liquid::before { animation: none; } }
+
+/* barre de contrôle de la page de test /intro-test (V1.5.3) */
+#cfi-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 2147483003;
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  padding: 8px 10px; background: #FFFFFF; border-bottom: 1px solid rgba(14,14,16,.12);
+  font: 600 13px 'Hanken Grotesk', sans-serif; color: #0E0E10;
+}
+#cfi-bar .cfi-t { font-variant-numeric: tabular-nums; min-width: 74px; }
+#cfi-bar input[type=range] { flex: 1 1 160px; accent-color: #9B1C28; }
+#cfi-bar button {
+  font: 600 13px 'Hanken Grotesk', sans-serif; color: #0E0E10;
+  background: rgba(14,14,16,.06); border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer;
+}
+#cfi-bar button:hover { background: rgba(155,28,40,.12); }
+@media (prefers-reduced-motion: reduce) { #cfi-layer { cursor: default; } }
 
 /* ============================================================
    CongoFlow — Landing page (mobile first)
@@ -977,9 +996,8 @@ button.tag-chip:active { transform: scale(.94); }
   font-family: var(--display); font-weight: 800; font-size: clamp(44px, 7.4vw, 110px);
   letter-spacing: -0.035em; text-transform: uppercase; line-height: 1;
 }
-.l-band .band-txt.solid { color: var(--ink); }
-.l-band .band-txt.red { color: var(--red); }
-.l-band .band-txt.ghost { color: transparent; -webkit-text-stroke: 1.5px rgba(14,14,16,.55); }
+/* V1.5.3 : tous les mots du bandeau en UNE seule couleur (encre) */
+.l-band .band-txt { color: var(--ink); }
 .l-band .band-dot { align-self: center; font-size: clamp(22px, 3vw, 42px); color: var(--rose); font-weight: 800; }
 @keyframes band-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .l-band .band-track { animation: none; } }
@@ -2928,14 +2946,15 @@ button.tag-chip:active { transform: scale(.94); }
 @keyframes skel-in { to { filter: blur(0); } }
 @media (prefers-reduced-motion: reduce) { .skel-reveal { filter: none; animation: none; } }
 
-#cf-intro{position:fixed;inset:0;z-index:9999;background:#0E0E10;display:flex;align-items:center;justify-content:center;cursor:pointer}#cf-intro .cfi-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:30px}#cf-intro .cfi-logo{position:relative;width:clamp(110px,26vmin,168px)}#cf-intro .cfi-logo svg{display:block;width:100%;height:auto;overflow:visible}#cf-intro .cfi-dot{fill:#F7F4EF;transform-origin:100px 100px;opacity:0}#cf-intro .cfi-ring{fill:none;stroke:#F7F4EF;stroke-width:9;transform-origin:100px 100px;opacity:0}#cf-intro .cfi-arc{fill:none;stroke:#F7F4EF;stroke-width:9;transform-origin:100px 100px;opacity:0}#cf-intro .cfi-ghost{position:absolute;inset:0;opacity:0;pointer-events:none}#cf-intro .cfi-ghost svg{position:absolute;inset:0;width:100%;height:auto}#cf-intro .cfi-word{display:flex;color:#F7F4EF;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(26px,6vmin,44px);letter-spacing:-.02em}#cf-intro .cfi-word span{display:inline-block;opacity:0;transform:translateY(.5em);filter:blur(8px)}#cf-intro .cfi-word.go span{animation:cfi-letter 300ms cubic-bezier(.16,1,.3,1) forwards}@keyframes cfi-letter{to{opacity:1;transform:translateY(0);filter:blur(0)}}@media (prefers-reduced-motion:reduce){#cf-intro .cfi-word span{animation:none;transition:opacity .3s}#cf-intro .cfi-word.go span{opacity:1;transform:none;filter:none}}
+#cfi-layer{position:fixed;inset:0;z-index:2147483000;background:#FFFFFF;overflow:hidden;cursor:pointer}#cfi-logo{position:fixed;z-index:2147483002;left:calc(50% - .5 * var(--cfiB));top:calc(50% - .62 * var(--cfiB));width:var(--cfiB);height:var(--cfiB);pointer-events:none}#cfi-logo svg{width:100%;height:100%;display:block;shape-rendering:geometricPrecision;overflow:visible}#logo,#gh1,#gh2{transform-box:view-box;transform-origin:624px 648px}#dot{transform-box:fill-box;transform-origin:50% 100%}#gh1,#gh2{pointer-events:none}#cfi-word{position:fixed;z-index:2147483001;left:0;right:0;top:calc(50% + .54 * var(--cfiB));text-align:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:calc(.2 * var(--cfiB));letter-spacing:-.02em;color:#0E0E10}
 </style>
 </head>
 <body>
+<div id="cfi-svg-tpl" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="169 193 910 910"><g id="logo" fill="#0E0E10"><g id="outer"><path d="M652 1070l-33 0l-46 -4l-42 -8l-34 -10l-34 -13l-38 -19l-28 -17l-42 -32l-32 -29l-23 -26l-24 -32l-21 -35l-16 -33l-15 -40l-12 -45l-6 -36l-3 -36l1 -50l10 -64l13 -44l15 -37l16 -31l22 -35l27 -34l26 -27l30 -26l27 -19l47 -26l34 -14l41 -12l40 -7l3 1l-46 16l-55 29l-49 37l-36 35l-33 41l-25 40l-20 41l-17 51l-11 64l-1 57l4 37l9 42l17 48l29 55l35 48l36 36l42 33l33 20l52 23l54 15l40 6l58 1l51 -6l54 -14l35 -14l53 -29l45 -34l35 -34l30 -36l32 -50l18 -36l15 -40l9 -32l-1 35l-6 37l-9 34l-16 41l-18 35l-23 35l-23 29l-30 31l-37 31l-25 17l-61 32l-63 21l-34 7l-50 5Z"/></g><g id="mid"><path d="M739 913l-3 0l43 -21l31 -20l29 -23l34 -36l20 -28l18 -33l14 -36l11 -45l3 -25l-1 -54l-5 -30l-13 -44l-14 -31l-21 -34l-23 -28l-31 -30l-33 -23l-33 -17l-39 -14l-39 -8l-32 -3l-41 1l-44 8l-34 11l-30 14l-37 23l-34 29l-30 34l-22 33l-17 34l-12 32l-11 45l1 -44l10 -46l19 -49l28 -46l35 -40l40 -33l47 -27l45 -17l32 -7l32 -4l65 2l29 5l29 8l27 10l33 16l30 19l32 26l20 21l25 31l20 32l12 24l20 57l7 34l3 27l0 47l-2 18l-6 31l-9 29l-11 27l-20 36l-15 21l-24 27l-38 32l-28 18l-24 12l-40 15l-28 7Z"/></g><g id="dot"><path d="M635 795l-25 0l-28 -5l-28 -11l-27 -18l-23 -22l-17 -25l-11 -27l-6 -28l-1 -30l4 -28l9 -27l21 -35l20 -21l25 -18l31 -13l29 -6l31 0l26 5l23 9l32 21l25 28l13 21l10 24l7 33l0 33l-5 27l-7 20l-18 31l-20 22l-28 21l-30 13l-32 6Z"/></g></g></svg></div>
 <div id="app"></div>
 <script>
 // Intro « tourbillon » : avant tout le reste, ne retarde pas la page
-(function (){'use strict';try{var q = location.search || '';var FORCE = /intro=(premium|simple|off)/.exec(q);if (localStorage.getItem('cf_splash_off') === '1' && !FORCE) return;if (FORCE && FORCE[1] === 'off') return;var hash = location.hash || '#/';if (hash !== '#/' && hash !== '#' && hash !== '') return;if (sessionStorage.getItem('cf_splash_v15') && !FORCE) return;sessionStorage.setItem('cf_splash_v15','1');var conn = navigator.connection ||{};var weak = matchMedia('(prefers-reduced-motion:reduce)').matches|| conn.saveData || (navigator.deviceMemory || 4) <= 2 || (navigator.hardwareConcurrency || 4) <= 2;var SHORT = FORCE ? (FORCE[1] === 'simple'):weak;var PREM = !SHORT && (!FORCE || FORCE[1] === 'premium');function ARCS(rot){return '<svg viewBox="0 0 200 200" style="transform:rotate(' + rot + 'deg)">' +'<circle class="cfi-dot" cx="100" cy="100" r="13"/>' +'<circle class="cfi-ring" cx="100" cy="100" r="37"/>' +'<path class="cfi-arc" d="M42 158 A74 74 0 1 1 158 158" stroke-linecap="round"/>' +'</svg>';}var L = document.createElement('div');L.id = 'cf-intro';L.setAttribute('aria-hidden','true');L.innerHTML ='<div class="cfi-stage">' +'<div class="cfi-ghost gh2">' + ARCS(12) + '</div>' +'<div class="cfi-ghost gh1">' + ARCS(6) + '</div>' +'<div class="cfi-logo">' + ARCS(0) + '<span class="cfi-wave"></span></div>' +'<div class="cfi-word" id="cfiWord"></div>' +'</div>';document.documentElement.style.overflow = 'hidden';(document.body || document.documentElement).prepend(L);var dot = L.querySelector('.cfi-logo .cfi-dot');var ring = L.querySelector('.cfi-logo .cfi-ring');var arc = L.querySelector('.cfi-logo .cfi-arc');var logo = L.querySelector('.cfi-logo');var ghosts = [].slice.call(L.querySelectorAll('.cfi-ghost'));var word = L.querySelector('#cfiWord');var app = document.getElementById('app');var done = false,relayed = false;'CongoFlow'.split('').forEach(function (ch,i){var s = document.createElement('span');s.textContent = ch;s.style.animationDelay = (i * 35) + 'ms';word.appendChild(s);});function finish(){if (done) return;done = true;L.remove();document.documentElement.style.overflow = '';if (app){app.style.clipPath = '';app.style.zIndex = '';app.style.position = '';try{app.getAnimations().forEach(a => a.cancel());}catch (e){}}}function skip(){if (!relayed) relay(320);}L.addEventListener('click',skip);addEventListener('keydown',function (e){if (e.key === 'Escape') skip();});function relay(dur){if (relayed) return;relayed = true;dur = dur || 700;try{app.style.position = 'relative';app.style.zIndex = '9998';}catch (e){}try{var nav = document.querySelector('.lnav-logo svg') || document.querySelector('.lnav-logo');var lr = logo.getBoundingClientRect();if (nav && PREM){var nr = nav.getBoundingClientRect();var sc = Math.max(12,nr.width) / Math.max(1,lr.width);logo.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate(' + (nr.left + nr.width / 2 - (lr.left + lr.width / 2)) + 'px,' + (nr.top + nr.height / 2 - (lr.top + lr.height / 2)) + 'px) scale(' + sc.toFixed(3) + ')',opacity:.95}],{duration:dur,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});}else{logo.animate([{opacity:1},{opacity:0}],{duration:dur,fill:'forwards'});}word.animate([{opacity:1},{opacity:0}],{duration:Math.min(300,dur),fill:'forwards'});}catch (e){}if (app){try{app.animate([{opacity:0,transform:'scale(1.015)',filter:'blur(6px)'},{opacity:1,transform:'scale(1)',filter:'blur(0px)'}],{duration:dur,easing:'cubic-bezier(.65,0,.35,1)'});}catch (e){}}try{L.animate([{opacity:1},{opacity:0}],{duration:dur,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});}catch (e){}setTimeout(finish,dur + 60);}var T = function (ms,fn){setTimeout(fn,ms);};if (SHORT){[dot,ring,arc].forEach(function (el){el.style.opacity = '1';});logo.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'scale(1)'}],{duration:340,easing:'ease-out'});T(360,function (){relay(840);});}else{dot.animate([{transform:'translateY(-14vh) scale(.6)',opacity:0},{transform:'translateY(0) scale(1)',opacity:1,offset:.8},{transform:'translateY(-3vh) scale(1.05,.9)',opacity:1,offset:.9},{transform:'translateY(0) scale(.94,1.12)',opacity:1},{transform:'translateY(0) scale(1)',opacity:1}],{duration:500,easing:'cubic-bezier(.55,0,.7,.4)',fill:'forwards'});T(500,function (){ring.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)'}],{duration:350,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'forwards'});});T(850,function (){arc.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)'}],{duration:350,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'forwards'});});T(1200,function (){var E = 'cubic-bezier(.7,0,.2,1)';[ring].concat(ghosts.map(function (g){return g.querySelector('.cfi-ring');})).forEach(function (el){el.animate([{transform:'rotate(0deg)'},{transform:'rotate(1080deg)'}],{duration:1300,easing:E,fill:'forwards'});});[arc].concat(ghosts.map(function (g){return g.querySelector('.cfi-arc');})).forEach(function (el){el.animate([{transform:'rotate(0deg)'},{transform:'rotate(-720deg)'}],{duration:1300,easing:E,fill:'forwards'});});ghosts.forEach(function (g){g.style.opacity = g.classList.contains('gh1') ? .25:.12;});});T(2500,function (){logo.animate([{transform:'scale(1)'},{transform:'scale(1.07)',offset:.5},{transform:'scale(1)'}],{duration:250,easing:'ease-out'});ghosts.forEach(function (g){g.animate([{opacity:getComputedStyle(g).opacity},{opacity:0}],{duration:300,fill:'forwards'});});L.querySelector('.cfi-wave').animate([{transform:'scale(1)',opacity:.7},{transform:'scale(2.4)',opacity:0}],{duration:600,easing:'ease-out',fill:'forwards'});});T(2650,function (){word.classList.add('go');});T(3150,function (){if (document.readyState === 'complete' || document.querySelector('.l-band,.hero')) relay();else{logo.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:1500,iterations:3,easing:'ease-in-out'});var waited = 0;(function breathe(){if (done) return;if (document.readyState === 'complete' || waited >= 2850) relay();else{waited += 250;setTimeout(breathe,250);}})();}});T(6000,function (){relay(320);});}}catch (e){}})();
+!function(){"use strict";try{var e=new URLSearchParams(location.search),t="#/intro-test"===location.hash;if("0"===e.get("intro"))return;if((sessionStorage.getItem("cf_intro_v153")||"1"===localStorage.getItem("cf_splash_off"))&&"1"!==e.get("intro")&&!t)return;sessionStorage.setItem("cf_intro_v153","1");var n=!t&&matchMedia("(prefers-reduced-motion: reduce)").matches,r=navigator.connection||{},a=(navigator.deviceMemory||4)<=2||r.saveData||/2g/.test(r.effectiveType||""),o=document.documentElement,i=4700,c=document.getElementById("app")||document.body,l=innerHeight,u=innerWidth,s=Math.max(168,Math.min(360,Math.round(.34*Math.min(u,l)))),d=Math.round(l/2-.12*s);o.style.setProperty("--cfiB",s+"px"),o.style.overflow="hidden";var f=document.createElement("div");f.id="cfi-layer",f.setAttribute("aria-hidden","true");var m=document.createElement("div");m.id="cfi-word",m.textContent="CongoFlow",f.appendChild(m);var p=document.createElement("div");p.id="cfi-logo";var h=document.getElementById("cfi-svg-tpl"),g=h.querySelector("svg");g.setAttribute("aria-hidden","true"),a||g.insertAdjacentHTML("beforeend",'<use id="gh1" href="#logo"/><use id="gh2" href="#logo"/>'),p.appendChild(g),(document.body||document.documentElement).appendChild(f),(document.body||document.documentElement).appendChild(p),h.remove();var v=g.querySelector("#dot"),y=g.querySelector("#mid"),b=g.querySelector("#outer"),w=g.querySelector("#logo"),x=v.getBBox().height/910*s/2,q=910/s,_=(l/2+x)*q,M=(u/2+s)*q,S={fall:"cubic-bezier(.55,0,1,.45)",land:"cubic-bezier(.2,.8,.3,1)",squash:"cubic-bezier(0,.55,.45,1)",settle:"cubic-bezier(.34,1.56,.64,1)",glide:"cubic-bezier(.15,.85,.3,1)",snap:"cubic-bezier(.3,0,.2,1)",tire:"cubic-bezier(.16,.8,.14,1)",back:"cubic-bezier(.3,1.4,.5,1)",wordin:"cubic-bezier(.16,1,.3,1)",circle:"cubic-bezier(.65,0,.35,1)"};function O(e,t,n){var r=t.map(function(e){var t={offset:e[0]/4.7};for(var n in e[1])t[n]=e[1][n];return e[2]&&(t.easing=e[2]),t}),a=e.animate(r,Object.assign({duration:i,fill:"both"},n||{}));return a.pause(),a}var E=[];function R(e,t,n){return{transform:"translateX("+e+"px) rotate("+t+"deg) scale("+n+")"}}E.push({a:O(v,[[0,-1,1,1,S.fall],[.4,0,1,1,S.land],[.45,0,1.2,.78,S.squash],[.66,-.2,.96,1.06,S.fall],[.86,0,1,1,S.land],[.9,0,1.1,.88,S.squash],[1,-.06,.98,1.03,S.fall],[1.1,0,1,1,S.land],[1.14,0,1.04,.96,S.settle],[1.28,0,1,1],[4.7,0,1,1]].map(function(e){return[e[0],{transform:"translateY("+e[1]*_+"px) scale("+e[2]+","+e[3]+")"},e[4]]}))}),E.push({a:O(y,[[0,M,40,1],[.55,M,40,1,S.glide],[1.05,-27,-3,1,S.snap],[1.17,0,0,1.025],[1.3,0,0,1],[4.7,0,0,1]].map(function(e){return[e[0],R(e[1],e[2],e[3]),e[4]]}))}),E.push({a:O(b,[[0,-M,-40,1],[.75,-M,-40,1,S.glide],[1.25,27,3,1,S.snap],[1.37,0,0,1.025],[1.5,0,0,1],[4.7,0,0,1]].map(function(e){return[e[0],R(e[1],e[2],e[3]),e[4]]}))});var z=[[0,{transform:"rotate(0deg)"}],[1.5,{transform:"rotate(0deg)"},S.tire],[2.85,{transform:"rotate(726deg)"},S.back],[3.05,{transform:"rotate(720deg)"}],[4.7,{transform:"rotate(720deg)"}]];E.push({a:O(w,z)}),a||[g.querySelector("#gh1"),g.querySelector("#gh2")].forEach(function(e,t){var n=t?.09:.18,r=[[0,{transform:"rotate(0deg)",opacity:0}]].concat(z.slice(1).map(function(e){return[e[0],e[1]]})).concat([[1.42,{opacity:0},"ease"],[1.58,{opacity:n},"linear"],[2.3,{opacity:n},"ease"],[2.5,{opacity:0}],[4.7,{opacity:0}]]);r.sort(function(e,t){return e[0]-t[0]}),E.push({a:O(e,r),d:45+45*t})}),E.push({a:O(w,[[0,1],[2.85,1,S.settle],[2.98,1.05,S.settle],[3.15,1],[4.7,1]].map(function(e){return[e[0],{transform:"scale("+e[1]+")"},e[2]]}),{composite:"add"})}),E.push({a:O(m,[[0,0,14,6],[3.05,0,14,6,S.wordin],[3.55,1,0,0,"linear"],[3.95,1,0,0,"ease-in"],[4.15,0,0,0],[4.7,0,0,0]].map(function(e){return[e[0],{opacity:e[1],transform:"translateY("+e[2]+"px)",filter:"blur("+e[3]+"px)"},e[4]]}))}),c.style.position="relative",c.style.zIndex="2147483001",E.push({a:O(c,[[0,{clipPath:"circle(0px at 50% "+d+"px)",filter:"blur(10px)",transform:"scale(1.03)"}],[4,{clipPath:"circle(0px at 50% "+d+"px)",filter:"blur(10px)",transform:"scale(1.03)"},S.circle],[4.7,{clipPath:"circle(150vmax at 50% "+d+"px)",filter:"blur(0px)",transform:"scale(1)"}]])});var B=!1;function j(){B=!0;var e=document.querySelector(".lnav-logo svg")||document.querySelector(".lnav-logo");if(!e)return E.push({a:O(g,[[3.95,{opacity:1},"ease"],[4.7,{opacity:0}]])}),void H(C);var t=e.getBoundingClientRect(),n=p.getBoundingClientRect(),r=Math.max(12,t.width)/Math.max(1,n.width),a=t.left+t.width/2-(n.left+n.width/2),o=t.top+t.height/2-(n.top+n.height/2);E.push({a:O(p,[[0,{transform:"translate(0px,0px) scale(1)"}],[3.95,{transform:"translate(0px,0px) scale(1)"},S.circle],[4.7,{transform:"translate("+a+"px,"+o+"px) scale("+r.toFixed(3)+")"}]])}),H(C)}var I=0,C=0,k=1,A=!1,P=!1,T=!1,F=null;function H(e){for(var t=0;t<E.length;t++){var n=E[t];n.a.currentTime=Math.max(0,e-(n.d||0))}}function Y(){var e=function(){return document.querySelector(".lnav-logo, .hero")};if(!e()){A=!1,F=g.animate([{transform:"scale(1)"},{transform:"scale(1.02)"}],{duration:1600,direction:"alternate",iterations:1/0,easing:"ease-in-out"});var t=performance.now();!function n(){P||(e()||performance.now()-t>6e3?(F.cancel(),F=null,I=performance.now()-3950/k,A=!0):requestAnimationFrame(n))}()}}function D(){if(!P){P=!0;try{F&&F.cancel()}catch(e){}try{c.getAnimations().forEach(function(e){e.cancel()})}catch(e){}c.style.position="",c.style.zIndex="",o.style.overflow="",o.style.removeProperty("--cfiB"),f.remove(),p.remove(),removeEventListener("keydown",U),window.__cfIntro&&(window.__cfIntro.done=!0)}}function G(e){P||(A&&(H(C=Math.min(i,(e-I)*k)),window.__cfBarOn&&window.__cfBarOn(C),!B&&(document.querySelector(".lnav-logo")||C>1500)&&j(),C>=3950&&!T&&(T=!0,Y()),C>=i)?D():requestAnimationFrame(G))}function U(){P||T||(T=!0,k=750/350,I=performance.now()-3950/k,A=!0)}if(f.addEventListener("click",U),addEventListener("keydown",U),n)return m.animate([{opacity:0},{opacity:1}],{duration:500,fill:"both"}),setTimeout(function(){[f,p].forEach(function(e){e.animate([{opacity:1},{opacity:0}],{duration:350,fill:"forwards"})}),setTimeout(D,360)},850),void(window.__cfIntro={done:!1,reduced:!0,seek:function(){},play:function(){},time:0});var L=!1;function W(){L||P||(L=!0,H(0),I=performance.now(),A=!0,requestAnimationFrame(G))}try{document.fonts.load("800 "+Math.round(.2*s)+'px "Bricolage Grotesque"').then(W,W)}catch(X){W()}setTimeout(W,800),window.__cfIntro={done:!1,get time(){return C/1e3},get playing(){return A},seek:function(e){e=Math.max(0,Math.min(4.7,e)),(C=1e3*e)>=3950&&(T=!0),A=!1,H(C)},play:function(){A||P||(I=performance.now()-C/k,A=!0)},pause:function(){A=!1},replay:function(){location.href=location.pathname+"?intro=1#/intro-test"}}}catch(J){}}();
 </script>
 <script>
 // composant skeleton (chargements de page/section)
@@ -6554,10 +6573,9 @@ function renderLanding(root, opts = {}) {
   const howImgs = ['w-scene-crowd', 'w-scene-hall', 'w-scene-dancers'];
   const bandLooks = ['solid', 'red', 'ghost'];
   const bandHTML = `<div class="l-band" aria-hidden="true"><div class="band-track">${(bandWords.length ? bandWords : ['FÊTES']).map((w, i) =>
-    `<span class="band-txt ${bandLooks[i % bandLooks.length]}">${w}</span><span class="band-dot">·</span>`).join('').repeat(2)}</div></div>`;
+    `<span class="band-txt">${w}</span><span class="band-dot">·</span>`).join('').repeat(2)}</div></div>`;
   const cineHTML = `
   <section class="cine" id="how">
-    <div class="cine-label l-num reveal-txt"><b>02</b> — ${t('landing.numHow')}</div>
     <div class="cine-track" id="cineTrack">
       ${howSteps.map((st, i) => `
       <article class="cine-panel" style="--i:${i}">
@@ -6685,7 +6703,6 @@ function renderLanding(root, opts = {}) {
     ${cineHTML}
 
     <section class="manifesto" id="manifesto">
-      <div class="l-num reveal-txt"><b>01</b> — ${t('landing.numManifesto')}</div>
       <p class="manifesto-text" id="manifestoText">${t('landing.manifesto')}</p>
       <div class="pillars" id="pillars">
         ${pillars.map((p, i) => `
@@ -6698,7 +6715,6 @@ function renderLanding(root, opts = {}) {
 
     <!-- Pourquoi CongoFlow : bandeau défilant en arrière-plan derrière les cartes -->
     <section class="why" id="features">
-      <div class="l-num reveal-txt" style="margin-bottom:10px"><b>03</b> — ${t('landing.numWhy')}</div>
       <div class="marquee-band" aria-hidden="true">
         <div class="mrow mrow-top"><div class="mtrack">${marqueeImgs(0)}${marqueeImgs(0)}</div></div>
         <div class="mrow mrow-bottom"><div class="mtrack rev">${marqueeImgs(4)}${marqueeImgs(4)}</div></div>
@@ -6718,7 +6734,6 @@ function renderLanding(root, opts = {}) {
 
     <!-- FAQ -->
     <section class="faq" id="faq">
-      <div class="l-num reveal-txt" style="margin-bottom:10px"><b>04</b> — ${t('landing.numFaq')}</div>
       <h2 class="t-h2 reveal center">${t('landing.faqTitle')}</h2>
       <div class="faq-list" id="faqList">
         ${faqs.map((f, i) => `
@@ -11384,6 +11399,7 @@ function router() {
     afterRender('landing');
     return;
   }
+  if (hash === '#/intro-test') { renderIntroTest(app); afterRender('intro-test'); return; }
   if (hash.startsWith('#/legal/')) {
     const kind = hash.split('/')[2];
     app.innerHTML = legalPage(kind);
@@ -11713,6 +11729,45 @@ function boot() {
   initPWA();
   addEventListener('hashchange', router);
   router();
+}
+
+
+// ————— Page de test de l'animation d'ouverture (#/intro-test) —————
+// Barre de contrôle hors de #app : le splash épingle #app avec un cercle,
+// la barre doit vivre au-dessus pour rester visible et cliquable.
+function renderIntroTest(app) {
+  app.innerHTML = `<div class="app-main" style="max-width:720px;margin:0 auto;padding:86px 18px 40px">
+    <h1 class="t-h2">Test de l'animation d'ouverture</h1>
+    <p class="t-body mt-8">Curseur : n'importe quel instant de 0 à 4,70 s. « Rejouer » relance l'animation complète.</p>
+  </div>`;
+  const bar = document.createElement('div');
+  bar.id = 'cfi-bar';
+  bar.innerHTML = `<button id="cfiReplay">Rejouer</button><button id="cfiPlay">Pause</button>
+    <input type="range" id="cfiSeek" min="0" max="4.7" step="0.01" value="0" aria-label="Instant de l'animation">
+    <span class="cfi-t" id="cfiTime">0,00 s</span>`;
+  document.body.appendChild(bar);
+  const seek = bar.querySelector('#cfiSeek'), timeEl = bar.querySelector('#cfiTime'),
+        playBtn = bar.querySelector('#cfiPlay');
+  window.__cfBarOn = (ms) => {
+    if (document.activeElement !== seek) seek.value = (ms / 1000).toFixed(2);
+    timeEl.textContent = (ms / 1000).toFixed(2).replace('.', ',') + ' s';
+    playBtn.textContent = window.__cfIntro && window.__cfIntro.playing ? 'Pause' : 'Lire';
+  };
+  seek.addEventListener('input', () => {
+    if (window.__cfIntro) window.__cfIntro.seek(parseFloat(seek.value));
+  });
+  playBtn.addEventListener('click', () => {
+    const I = window.__cfIntro; if (!I) return;
+    if (I.done) { I.replay(); return; }
+    if (I.playing) I.pause(); else I.play();
+  });
+  bar.querySelector('#cfiReplay').addEventListener('click', () => {
+    if (window.__cfIntro) window.__cfIntro.replay();
+    else location.href = location.pathname + '?intro=1#/intro-test';
+  });
+  // l'intro ne tourne pas (déjà vue) → la relancer au chargement
+  if (!window.__cfIntro) location.href = location.pathname + '?intro=1#/intro-test';
+  return () => { bar.remove(); window.__cfBarOn = null; };
 }
 
 
